@@ -6,73 +6,69 @@ from openpyxl.formatting.rule import FormulaRule
 import os
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "docs", "PhanCongNhiemVu.xlsx")
 
+# Thiết kế hiện tại: quầy trả + 1 hộp chứa đồ do MỘT ESP32 điều khiển (đế vít + breadboard), 2 load cell, 1 servo, camera là điện thoại dư.
 ROLES = [
-    ("TV1", "Nhóm trưởng – tích hợp hệ thống, MQTT, báo cáo"),
-    ("TV2", "Node A (kiosk + khay trả): mạch + firmware ESP32-A"),
-    ("TV3", "Node B (tủ 2 ngăn + hộc pin): mạch + firmware ESP32-B + cơ khí"),
-    ("TV4", "Edge AI: camera, dữ liệu ảnh, mô hình, suy luận trên Pi 4"),
-    ("TV5", "Backend, CSDL, web, thông báo trên Pi 4"),
+    ('TV1', 'Nhóm trưởng: viết toàn bộ code (firmware ESP32, backend, web, dịch vụ AI; Claude hỗ trợ) và huấn luyện mô hình AI; tích hợp hệ thống'),
+    ('TV2', 'Quầy trả: sơ đồ nguyên lý, dựng mạch quầy trên breadboard + đế vít, hàn dây load cell, nguồn chung, hiệu chuẩn và đo cân khay, thẻ RFID'),
+    ('TV3', 'Hộp chứa đồ: sơ đồ nối dây, dựng servo, cân hộp, LED, DHT11 trên breadboard, cơ khí hộp, hiệu chuẩn cân hộp, đếm pin, đo điện'),
+    ('TV4', 'Quầy trả và dữ liệu ảnh: cơ khí quầy, camera điện thoại, vật phẩm, thu thập ảnh huấn luyện'),
+    ('TV5', 'Raspberry Pi 4 và mạng, mua hàng, gán nhãn ảnh, kiểm thử hệ thống, báo cáo, slide, video'),
 ]
 
-# (mã, tuần, người, việc, phụ thuộc, tiêu chí xong)
-T = [
- # ---- Tuần 1: chuẩn bị
- ("T01", 1, "TV1", "Viết đặc tả MQTT: danh sách topic, chiều, QoS/retain, mẫu JSON (theo Bảng 9, gồm slot 3 cho hộc pin và trường n)", "", "File docs/mqtt_spec.md, cả nhóm đã đọc và đồng ý"),
- ("T02", 1, "TV1", "Tạo repo GitHub: firmware/nodeA, firmware/nodeB, pi/backend, pi/ai, hardware/kicad, docs; README khung", "", "Mọi thành viên push được"),
- ("T03", 1, "TV1", "Đặt mua linh kiện theo DanhSachLinhKien.xlsx NGAY NGÀY ĐẦU (gồm thêm pin 18650 có mạch bảo vệ và khay nhựa đựng pin chia cell); kiểm đếm và đo điện áp pin ≥ 3,0 V khi nhận hàng", "", "Đủ hàng, pin đạt ≥ 3,0 V và không phồng"),
- ("T04", 1, "TV5", "Cài Raspberry Pi OS 64-bit, SSH (chỉ khóa công khai); cấu hình hostapd (SSID TramDungCu, kênh 6) + dnsmasq (IP 192.168.4.1, giữ chỗ IP Node A .11 / Node B .12, address=/tram.local/192.168.4.1), chrony + fake-hwclock (Asia/Ho_Chi_Minh), ufw (mở 22/53/67/1883/8000 trên wlan0); cài Mosquitto (user kioska/cabb/backend + ACL) và file /etc/tram/env quyền 600", "", "Laptop vào Wi-Fi TramDungCu, mở được tram.local, mosquitto_pub/sub đúng ACL; Pi ra Internet qua usb0"),
- ("T05", 1, "TV5", "Thiết kế CSDL SQLite: users, tools, slots, transactions, processed_events (hỗ trợ số lượng/nợ pin 18650)", "T01", "File docs/db_schema.md + script tạo bảng"),
- ("T06", 1, "TV2", "Vẽ sơ đồ nguyên lý Node A trên KiCad (theo Bảng 5)", "", "File KiCad + PDF, TV1 duyệt"),
- ("T07", 1, "TV3", "Vẽ sơ đồ nguyên lý Node B trên KiCad (theo Bảng 6, gồm 3 HX711, 3 servo, LED 3 ngăn/hộc và DHT22)", "", "File KiCad + PDF, TV1 duyệt"),
- ("T08", 1, "TV3", "Thiết kế cơ khí: quầy trả + tủ (2 ngăn dụng cụ + 1 hộc pin) ghép thành một khối (khay sát mặt trước tủ); các ngăn và hộc pin có nắp riêng, vị trí load cell, chốt servo; tay đỡ bắt vào thân tủ mang Pi + camera + đèn", "", "Bản vẽ có kích thước, ghi độ cao camera so với khay"),
- ("T09", 1, "TV4", "Chuẩn bị 4 dụng cụ nguội và 6 cell pin 18650 (loại có mạch bảo vệ); cân khối lượng chuẩn từng món, phụ kiện nhẹ nhất và cân thử 10 cell pin trên cân tiểu ly lab để lấy m_unit trung bình và độ lệch chuẩn; xếp 2 món/ngăn chênh nhau ≥ 20 g", "", "Bảng khối lượng chuẩn + dung sai + m_unit pin gửi TV5 nhập CSDL"),
- ("T10", 1, "TV4", "Cài tflite-runtime + Picamera2 trên Pi 4; chạy thử một mô hình mẫu, đo thời gian suy luận", "T04", "Ghi lại thời gian suy luận mẫu"),
- # ---- Tuần 2: phần cứng
- ("T11", 2, "TV2", "Bố trí mạch Node A trên lưới 2,54 mm (KiCad PCB editor), chạy DRC, in bản lật gương", "T06", "Bản in bố trí mạch"),
- ("T12", 2, "TV3", "Bố trí mạch Node B trên lưới 2,54 mm (đủ 3 kênh HX711, 3 servo, LED 3 ngăn/hộc, DHT22), chạy DRC, in bản lật gương", "T07", "Bản in bố trí mạch"),
- ("T13", 2, "TV1", "Thử thẻ sinh viên với RC522; nếu không đọc được báo nhóm đổi RDM6300", "T03", "Kết luận loại đầu đọc"),
- ("T14", 2, "TV2", "Hàn mạch Node A; đo thông mạch 5 V/3,3 V/GND trước khi cắm module", "T11, T03", "Không chập nguồn, ESP32 nạp code được"),
- ("T15", 2, "TV3", "Hàn mạch Node B (gồm header HX711 #3, servo #3, LED hộc pin GPIO 19/23); đo thông mạch trước khi cắm module", "T12, T03", "Không chập nguồn, ESP32 nạp code được"),
- ("T16", 2, "TV2", "Firmware A: đọc UID RC522 (SPI), chống lặp 2 s, in ra Serial", "T14", "Quẹt thẻ hiện UID ổn định"),
- ("T17", 2, "TV2", "Firmware A: LCD 1602 qua I2C (qua BSS138), còi, đèn khay qua MOSFET, nút báo hỏng GPIO 33 (ngắt + chống dội 50 ms)", "T14", "Hiện chữ, còi kêu, đèn bật/tắt theo lệnh Serial"),
- ("T18", 2, "TV3", "Gia công: khay trả, 2 ngăn dụng cụ + 1 hộc pin có nắp (vật liệu không dẫn điện, lót khay nhựa chia từng cell pin tránh chập cực), lắp 4 load cell giữa 2 tấm đế (long đen đệm + ốc chặn 1 mm), 3 chốt servo, tay đỡ camera + Pi, nút báo hỏng", "T08, T03", "Mô hình lắp ráp xong, hộc pin cách điện an toàn"),
- ("T19", 2, "TV4", "Gắn camera + đèn lên giá, cố định nền khay; viết script chụp ảnh hàng loạt để lấy dữ liệu", "T10, T18", "Script chụp lưu ảnh theo tên lớp"),
- ("T20", 2, "TV5", "Backend khung: FastAPI (uvicorn, systemd Restart=always) vừa phục vụ file tĩnh web-ui/ vừa cung cấp REST/WebSocket cổng 8000; paho-mqtt subscribe lab/#, bật SQLite WAL (synchronous=FULL, busy_timeout), ghi bản tin vào bảng log", "T04, T05", "Gửi tin bằng mosquitto_pub thấy xuất hiện trong SQLite; truy cập http://tram.local:8000"),
- # ---- Tuần 3: firmware + AI + backend
- ("T21", 3, "TV2", "Firmware A: HX711 khay – hiệu chuẩn (lưu hệ số vào NVS), lọc trung vị 5 mẫu + trung bình trượt, phát hiện ổn định", "T14", "Sai số ≤ ±2 g với vật mẫu"),
- ("T22", 3, "TV3", "Firmware B: đọc tuần tự 3 HX711 (2 ngăn dụng cụ + hộc pin GPIO 36/21), hiệu chuẩn, deadband 1 g; bù trôi điểm 0 khi khóa và không có giao dịch", "T15, T18", "Sai số ≤ ±2 g mỗi ngăn/hộc"),
- ("T23", 3, "TV3", "Firmware B: 3 servo LEDC 50 Hz mở/khóa 2 ngăn và hộc pin (GPIO 18, không mở cùng lúc), LED đỏ/xanh 3 ngăn/hộc (hộc pin GPIO 19/23)", "T15, T18", "Mở/khóa đúng ngăn/hộc theo lệnh Serial"),
- ("T24", 3, "TV4", "Thu thập ảnh: ≥ 150 ảnh/lớp × 6 lớp (4 dụng cụ + “pin 18650” xếp nhiều kiểu 1–4 cell + “khay trống / vật lạ” gồm khay trống, điện thoại, ví, chìa khóa…), đổi vị trí/góc đặt; gán nhãn; chia train/val/test", "T19", "Bộ dữ liệu 6 lớp trên Drive/repo"),
- ("T25", 3, "TV4", "Huấn luyện mô hình 6 lớp (Colab), xuất TFLite FP32 và INT8, đo accuracy trên tập test", "T24", "Accuracy ≥ 90 % trên tập test"),
- ("T26", 3, "TV5", "Luật nghiệp vụ: quẹt thẻ → kiểm tra quyền (hoặc trả UID khi ở chế độ đăng ký); mượn dụng cụ & mượn pin (1–4 pin, kiểm tra hạn mức và tồn kho, unlock slot 3, quá 30 s hủy); loại trùng eid/cid; báo hỏng → Telegram; nút chỉnh giờ từ trình duyệt khi mất NTP", "T20", "Chạy đúng khi giả lập node bằng mosquitto_pub"),
- ("T27", 3, "TV5", "Web đăng nhập (MSSV+PIN / mật khẩu quản lý), web sinh viên (khối Pin 18650, chọn 1–4) + web quản lý (5 tab: thêm tab Thiết lập gồm mạng, đăng ký thẻ, sao lưu, tắt hệ thống; bảng thiết bị thêm dòng Pi 4), WebSocket đẩy trạng thái", "T20", "Đăng nhập đúng vai trò, trạng thái ngăn và số pin đổi trên web không cần F5"),
- # ---- Tuần 4: kết nối mạng + ghép
- ("T28", 4, "TV2", "Firmware A: Wi-Fi + esp-mqtt (QoS 1, LWT, keepalive 30 s, eid lưu NVS); publish card/tray; nhận cmd LCD/đèn/còi", "T01, T16, T17, T21", "Bản tin đúng đặc tả T01"),
- ("T29", 4, "TV3", "Firmware B: khởi động thì khóa cả 3 servo + bật 3 LED đỏ trước khi vào Wi-Fi; Wi-Fi + MQTT; nhận cmd unlock/lock slot 1–3, gửi ack, publish lại slot/{1,2,3}/state thật (retained; slot 3 kèm trường n ước lượng số pin)", "T01, T22, T23", "Bản tin đúng đặc tả T01"),
- ("T30", 4, "TV4", "Dịch vụ AI trên Pi: nhận yêu cầu từ backend, bật đèn, chụp, suy luận INT8 (6 lớp), trả {lớp, độ tin cậy}, lưu JPEG kèm eid", "T25, T20", "Một lần trả ≤ 0,5 s suy luận"),
- ("T31", 4, "TV5", "Luồng trả: kết hợp khối lượng khay + kết quả AI 6 lớp; nếu trả pin thì đếm n = round(m/m_unit), kiểm tra dung sai 2 g + 1,5 g × n, đối chiếu số pin đang nợ, từ chối nếu để lẫn pin và dụng cụ, xử lý trả thiếu (ghi nợ k pin + báo quản lý)", "T26, T30", "Trả đúng mở đúng ngăn/hộc, trả thiếu/trả lẫn/sai bị xử lý đúng"),
- ("T32", 4, "TV5", "Telegram bot và Email gửi qua đường Internet của điện thoại chia sẻ mạng USB (usb0): nhắc quá hạn (quét 5 phút, tối đa 1 lần/ngày) + cảnh báo pin sắp hết (≤ 2 cell) / trả thiếu / khối lượng bất thường + email báo cáo cuối buổi", "T26", "Nhận được tin nhắn/email thật qua đường usb0"),
- ("T33", 4, "TV1", "Ghép đầu – cuối trên phần cứng thật: quẹt thẻ → mượn/trả dụng cụ và pin 18650; ghi lỗi và giao lại cho người phụ trách", "T28, T29, T31", "Chạy trọn 10 lượt mượn – trả liên tiếp"),
- ("T34", 4, "TV2", "OTA firmware cho 2 node: Pi phục vụ file .bin tại /ota/nodeA.bin, /ota/nodeB.bin và publish lab/{node}/ota {version,url,sha256}; node tải HTTP, kiểm tra SHA-256, ghi phân vùng OTA và rollback ESP-IDF nếu lỗi; chỉ cập nhật khi không có giao dịch mở", "T28", "Cập nhật được qua Wi-Fi không cần cắm cáp, thử kịch bản rollback"),
- # ---- Tuần 5: kiểm thử (Bảng 14, 15)
- ("T35", 5, "TV2", "Kiểm thử cân khay: vật mẫu 10/50/100/500 g, mỗi mức 20 lần, tính sai số", "T21", "Bảng số liệu + sai số"),
- ("T36", 5, "TV3", "Kiểm thử cân 2 ngăn như T35 và kiểm thử đếm pin 18650 trên hộc pin + khay trả với 1–4 cell, mỗi mức lặp 20 lần", "T22", "Đúng 100 % số cell với 1–4 cell + bảng sai số"),
- ("T37", 5, "TV4", "Đánh giá AI 6 lớp: ma trận nhầm lẫn; đo 100 lần suy luận; so FP32 vs INT8 (kích thước, thời gian, accuracy, RAM)", "T30", "Bảng so sánh cho báo cáo"),
- ("T38", 5, "TV5", "Đo độ trễ đầu – cuối: gắn mốc thời gian từng bước theo Bảng 10", "T33", "Bảng độ trễ thực đo"),
- ("T39", 5, "TV1", "Kiểm thử lỗi: ngắt Wi-Fi node, khởi động lại Pi, ngắt nguồn ESP32-B khi ngăn/hộc đang mở, gửi lặp eid; trả nhầm món, bộ tua vít thiếu 1 cây, đặt vật lạ, báo hỏng, đặt lẫn pin và dụng cụ, trả thiếu pin ghi nợ, đặt khối lượng pin ngoài dung sai", "T33", "Không mở sai, không ghi trùng, lỗi pin báo đúng"),
- ("T40", 5, "TV4", "Đo công suất từng khối bằng đồng hồ USB (Bảng 15)", "T33", "Bảng công suất thực đo"),
- ("T41", 5, "TV1", "Đo bộ nhớ ESP32: heap còn trống, kích thước firmware cả 2 node", "T28, T29", "Số liệu RAM/flash"),
- # ---- Tuần 6: hoàn thiện
- ("T42", 6, "TV1", "Viết báo cáo cuối: thay số mục tiêu bằng số đo thật, cập nhật sơ đồ", "T35–T41", "Báo cáo hoàn chỉnh"),
- ("T43", 6, "TV2", "Xuất PDF sơ đồ nguyên lý + ảnh bố trí mạch, chụp 2 mặt mạch hàn Node A (TV3 làm cho Node B)", "T14, T15", "Ảnh và PDF trong hardware/"),
- ("T44", 6, "TV4", "Quay và dựng video demo (quẹt thẻ, mượn/trả dụng cụ và pin 18650, trả sai/thiếu, web, Telegram)", "T33", "Video 3–5 phút"),
- ("T45", 6, "TV5", "Hoàn thiện README, hướng dẫn môi trường phát triển trên laptop (NVS BROKER_HOST/WIFI_SSID, script giả lập mosquitto_pub, triển khai git pull + systemctl restart) và cấu hình mẫu trong pi/backend/config/", "T44", "Thành viên khác và người ngoài đọc README chạy lại được trên laptop/Pi"),
- ("T46", 6, "TV1", "Slide thuyết trình và tập dượt cả nhóm", "T42, T44", "Đã tập ít nhất 1 lần đủ giờ"),
- # ---- Bổ sung hạ tầng, xác thực, sao lưu và kiểm thử thực địa
- ("T47", 4, "TV5", "Xác thực và đăng ký thẻ: đăng nhập MSSV + PIN 6 số (băm hashlib.pbkdf2_hmac), mật khẩu quản lý, phiên cookie ngẫu nhiên 8 giờ, phân quyền sinh_vien / quan_ly; luồng đăng ký thẻ mới qua Node A (mode: enroll, báo trùng UID)", "T20, T26", "Đăng nhập/phân quyền đúng, đăng ký thẻ mới và chặn UID trùng thành công"),
- ("T48", 4, "TV1", "Sao lưu và tắt hệ thống an toàn: cron 02:00 chạy sqlite3 .backup ra USB giữ 7 bản, dọn ảnh quá 30 ngày; nút Tắt hệ thống an toàn trên web; thử khôi phục CSDL từ bản sao lưu USB ít nhất 1 lần", "T20", "Khôi phục thành công từ file USB backup, nút tắt máy hoạt động an toàn"),
- ("T49", 5, "TV4", "Thử thực địa điện thoại Android và iPhone nối Wi-Fi TramDungCu không có Internet: kiểm tra http://tram.local:8000, mã QR trên tủ, ghi nhận hành vi tự chuyển 4G của Android; đo thời gian khởi động Pi và số kết nối đồng thời", "T27, T33", "Có biên bản thử nghiệm Android/iPhone, số đo thời gian boot Pi và kết nối đồng thời"),
+# khóa: (tuần, người, việc, [khóa phụ thuộc], tiêu chí xong). Mã T01... được gán theo thứ tự.
+S = [
+ ('mqtt', 1, 'TV1', 'Chốt đặc tả MQTT cho thiết kế 1 ESP32 điều khiển cả quầy trả và hộp (hai nhóm topic kioskA và cabB, hộp dùng slot 1, thêm trường n; Last Will ở lab/ctrl/status) và quyết 4 mục còn mở trong docs/mqtt_spec.md (nội dung LCD chỉ ASCII 16 ký tự, action chỉ unlock/lock, ack riêng, ngưỡng stable < 1 g trong 1 s)', [], 'docs/mqtt_spec.md cập nhật, cả nhóm đã đọc'),
+ ('repo', 1, 'TV1', 'Thêm 4 thành viên vào repo GitHub (Ferb27/smart-tool-station), cài môi trường code (PlatformIO hoặc ESP-IDF, Python 3, Claude Code); thống nhất quy ước thư mục và cách nộp file (ảnh mạch, PDF, số đo) vào docs/ hoặc hardware/', [], 'Cả 5 người clone và push được'),
+ ('mua', 1, 'TV5', 'Đặt mua linh kiện theo Google Sheet (cột J, K, L), ưu tiên Thế Giới IC; mua đủ trong một đợt: ghi lại hóa đơn và tồn kho. Lưu ý: đế mở rộng ESP32 30 chân cổng vít, breadboard 830 lỗ, S8050 mua tối thiểu 20 con, jack USB-C có dây, điện trở 5,1 kΩ × 2, ống co nhiệt, domino', [], 'Đơn hàng đã đặt, danh sách món chưa mua được đã báo nhóm'),
+ ('hang', 1, 'TV5', 'Kiểm hàng khi nhận và chạy mục A của docs/hardware_checklist.md: ESP32 đúng WROOM-32 30 chân, chân RATE của HX711, cỡ ren load cell, địa chỉ I2C của LCD, đế vít ra đủ chân cần dùng (nhãn theo số GPIO), đo 6 cell pin ≥ 3,0 V và không phồng', ['mua'], 'Mục A điền kết quả, món sai gửi lại'),
+ ('pi', 1, 'TV5', 'Cài Raspberry Pi OS 64-bit, SSH khóa công khai; hostapd (SSID TramDungCu, kênh 6) + dnsmasq (192.168.4.1; giữ IP ESP32 .11 và điện thoại camera .12; tram.local); chrony; ufw; Mosquitto (user kioska/cabb/backend + ACL); file /etc/tram/env quyền 600; dùng file mẫu trong pi/backend/config/', [], 'Laptop vào Wi-Fi TramDungCu, mở được tram.local, mosquitto_pub/sub đúng ACL; Pi ra Internet qua điện thoại chia sẻ USB (usb0)'),
+ ('the', 1, 'TV2', 'Kiểm tra thẻ sinh viên bằng điện thoại có NFC (mục A1: 13,56 MHz hay 125 kHz); nếu không phải 13,56 MHz thì báo nhóm trước khi hàn (đổi sang RDM6300 hoặc mua thẻ MIFARE)', [], 'Kết luận loại thẻ, ảnh chụp kết quả'),
+ ('kicad', 1, 'TV2', 'Vẽ sơ đồ nguyên lý toàn hệ trên KiCad theo Bảng 4 của báo cáo rút gọn: một ESP32 với RC522, LCD qua BSS138, 2 HX711, servo, LED, DHT11, còi và đèn khay qua S8050, nút báo hỏng; nguồn: jack USB-C → domino → ba nhánh (servo riêng, thanh nguồn breadboard, VIN qua 1N5819), polyfuse 2 A', [], 'File KiCad + PDF, TV1 duyệt'),
+ ('noiday', 1, 'TV3', 'Lập bảng nối chân đế vít ESP32 và sơ đồ nối dây breadboard (màu dây, vị trí từng module); ghi rõ: servo chỉ lấy tín hiệu từ ESP32, nguồn 5 V riêng từ domino, GND chung với ESP32, tụ 1000 µF sát servo; 3,3 V cho RC522, HX711, DHT11 lấy từ chân 3V3', [], 'Bản vẽ/sơ đồ nối dây, TV1 duyệt; chân khớp Bảng 4'),
+ ('cokhiB', 1, 'TV3', 'Thiết kế cơ khí hộp chứa đồ: một nắp có bản lề và chốt servo, ngăn pin có vách ngăn nhựa tách khỏi dụng cụ kim loại, khay nhựa chia từng cell, tấm đỡ load cell, chỗ đặt breadboard + đế vít (tổng khối lượng trong hộp kể cả tấm đỡ dưới 0,9 kg)', [], 'Bản vẽ có kích thước, TV1 duyệt'),
+ ('cokhiA', 1, 'TV4', 'Thiết kế cơ khí quầy trả: khay trên load cell (tấm đế, long đen đệm, ốc chặn quá tải 1 mm), đèn khay, giá đỡ điện thoại phía trên khay (ghi độ cao và góc, nền khay một màu), chỗ gắn RFID, LCD, nút báo hỏng', [], 'Bản vẽ có kích thước; độ cao và góc camera ghi rõ (ảnh huấn luyện phải chụp đúng vị trí này)'),
+ ('vatpham', 1, 'TV4', 'Chuẩn bị 4 dụng cụ nguội và 6 cell pin 18650; cân khối lượng chuẩn từng món, phụ kiện nhẹ nhất, cân từng cell pin lấy m_unit trung bình và độ lệch chuẩn; ghi bảng gửi TV1 để nhập CSDL', [], 'Bảng khối lượng chuẩn + dung sai + m_unit'),
+ ('sketch', 1, 'TV1', 'Viết sketch kiểm tra riêng từng module để TV2, TV3 thử trước khi hàn: RC522 đọc UID, LCD hiện chữ, HX711 in giá trị thô, servo mở/khóa, DHT11, LED, còi, đèn khay, nút', [], 'Mỗi module có một sketch chạy được, hướng dẫn nạp ngắn trong firmware/README'),
+ ('camdt', 2, 'TV4', 'Cài ứng dụng IP camera cục bộ (ví dụ IP Webcam) trên điện thoại dư: bắt Wi-Fi TramDungCu, IP .12, tắt khóa màn hình và tiết kiệm pin, sạc bằng cổng USB-C còn lại của củ sạc; từ Pi dùng curl lấy ảnh JPEG; đo thời gian lấy một khung hình', ['pi'], 'Pi lấy được ảnh JPEG, ghi độ phân giải và thời gian lấy ảnh'),
+ ('dungA', 2, 'TV2', 'Thử từng module bằng sketch của TV1 (mục B của checklist); hàn dây load cell vào HX711 khay (4 dây) và chân header cho module chưa hàn sẵn; cắm ESP32 vào đế vít và dựng phần quầy trả trên breadboard (RC522, LCD qua BSS138, HX711 khay, còi, đèn khay, nút)', ['kicad', 'hang', 'sketch'], 'Phần quầy chạy được bằng sketch, không chập nguồn'),
+ ('dungB', 2, 'TV3', 'Hàn dây load cell vào HX711 hộp (4 dây), dựng phần hộp trên cùng breadboard (HX711 hộp, servo nguồn riêng chung GND, LED đỏ/xanh, DHT11) và kiểm tra bằng sketch của TV1', ['noiday', 'hang', 'sketch', 'dungA'], 'Phần hộp chạy được bằng sketch; servo không làm ESP32 khởi động lại'),
+ ('giacongB', 2, 'TV3', 'Gia công hộp chứa đồ (Formex 5 mm): nắp, bản lề, chốt servo gắn vào khung cố định, vách ngăn pin, lắp load cell giữa 2 tấm đế; cân tấm đỡ thật và báo TV1', ['cokhiB', 'hang'], 'Hộp lắp xong, tấm đỡ nhẹ, servo không đè lên phần cân (mục C3, C4)'),
+ ('giacongA', 2, 'TV4', 'Gia công quầy trả: khay, tấm đế load cell, đèn khay, giá đỡ điện thoại (chắc, không rung), gắn RFID, LCD, nút báo hỏng', ['cokhiA', 'hang'], 'Quầy lắp xong, điện thoại đặt đúng độ cao và góc đã ghi'),
+ ('nguon', 2, 'TV2', 'Đi dây nguồn chung: củ sạc 65 W → jack USB-C → domino → ba nhánh (servo riêng có tụ 1000 µF, thanh nguồn 5 V breadboard, VIN ESP32 qua 1N5819); nối chung GND; đo 5 V đúng cực bằng VOM; đo 5 V khi servo chạy (không tụt dưới 4,7 V); nếu củ không ra 5 V thì hàn 2 điện trở 5,1 kΩ vào CC', ['dungA', 'dungB'], 'ESP32, servo và breadboard chạy bằng một nguồn, mục D1, D2 của checklist điền kết quả'),
+ ('be', 2, 'TV1', 'Backend khung: FastAPI (uvicorn, systemd Restart=always) phục vụ web và REST/WebSocket cổng 8000, paho-mqtt subscribe lab/#, SQLite WAL, bảng users, tools, transactions, processed_events (hỗ trợ số lượng và nợ pin)', ['mqtt', 'pi'], 'Gửi tin bằng mosquitto_pub thấy xuất hiện trong SQLite; truy cập được http://tram.local:8000'),
+ ('fw1', 2, 'TV1', 'Firmware bản 1: đọc UID RC522 (chống lặp 2 s), LCD qua I2C, còi và đèn khay qua S8050, nút báo hỏng (ngắt + chống dội 50 ms); đưa servo về vị trí khóa và bật LED đỏ ngay khi khởi động, mở/khóa servo, LED, DHT11 (cách nhau ≥ 1 s)', ['dungA'], 'Quẹt thẻ hiện UID, còi/đèn/servo theo lệnh Serial, DHT11 đọc được'),
+ ('chup', 3, 'TV4', 'Chụp ảnh huấn luyện theo docs/HuongDanChupAnh.md: bằng đúng điện thoại, độ cao, góc, khay và đèn khay bật như khi demo; mỗi lớp ít nhất 150 ảnh, chia thành ít nhất 5 phiên (mỗi phiên dựng lại khay: đổi vị trí, hướng đặt, ánh sáng phòng); 6 lớp: kìm cắt, kìm tuốt dây, bộ tua vít, nhíp, pin 18650 (1 - 4 cell, nhiều kiểu xếp), khay trống / vật lạ (điện thoại, ví, chìa khóa, bút); lưu thẳng vào thư mục đúng lớp, tên file dạng kimcat_s03_017.jpg', ['camdt', 'giacongA', 'vatpham'], 'Thư mục ảnh thô dataset_raw/<lớp>/ có tên file theo quy ước, bảng đếm ảnh từng lớp và từng phiên'),
+ ('nhan', 3, 'TV5', 'Duyệt và làm sạch ảnh cho TV1 huấn luyện (không cần phần mềm gán nhãn, nhãn chính là tên thư mục): xem ảnh thu nhỏ từng thư mục, xóa ảnh mờ, vật bị cắt, trùng gần giống, có hai loại lẫn nhau, chuyển ảnh nằm sai thư mục; chia train/val/test 70/15/15 theo phiên chụp (ảnh cùng phiên không nằm ở hai tập) bằng cách chép vào dataset/train, val, test; đếm lại số ảnh. Nhờ TV2, TV3 kiểm chéo mỗi người 2 lớp', ['chup'], 'Bộ dữ liệu 6 lớp sạch dataset/train|val|test/<lớp>/ trên Drive, bảng đếm ảnh, mỗi lớp ≥ 150 ảnh sau khi lọc, ảnh trùng phiên không xuất hiện ở hai tập'),
+ ('train', 3, 'TV1', 'Huấn luyện và chọn model (Colab): thử MobileNetV2 (hệ số 0,5 và 1,0) và EfficientNet-Lite0 trên cùng dữ liệu, xuất TFLite INT8, so độ chính xác, kích thước và thời gian suy luận trên Pi 4; chốt model nhẹ nhất đạt ≥ 90 %', ['nhan', 'pi'], 'Bảng so sánh model, file .tflite đã chốt trong pi/ai/'),
+ ('fw2', 3, 'TV1', 'Firmware bản 2: hai HX711 (khay và hộp, DOUT 34/SCK 32 và DOUT 35/SCK 33): hiệu chuẩn hai điểm (lưu hệ số vào NVS), lọc trung vị 5 mẫu + trung bình trượt, phát hiện ổn định, ngưỡng kích hoạt 5 g ở khay, deadband 1 g và bù trôi điểm 0 ở hộp', ['fw1', 'giacongA'], 'Giá trị hai cân ổn định in ra Serial, tự phát hiện stable'),
+ ('calA', 3, 'TV2', 'Hiệu chuẩn và đo thực tế cân khay: vật mẫu 10/50/100/500 g, 5 vị trí trên khay (mục C1), trôi sau 10 phút (C2); ghi bảng số liệu', ['fw2'], 'Sai số ≤ ±2 g ở mọi vị trí; trôi ≤ 1 g'),
+ ('calB', 3, 'TV3', 'Hiệu chuẩn và đo thực tế cân hộp: vật mẫu, trôi, tải thật (4 dụng cụ + 6 cell), thả nhẹ vật nặng thử ốc chặn quá tải (C4); lấy một cell ra/vào 20 lần kiểm tra đếm', ['fw2'], 'Sai số ≤ ±2 g, hộp đầy vẫn dưới tải 1 kg'),
+ ('rule', 3, 'TV1', 'Backend luật nghiệp vụ: quẹt thẻ → quyền; mượn dụng cụ và mượn pin (1 - 4 cell, hạn mức, tồn kho, mở hộp, hủy nếu quá 30 s); so độ đổi khối lượng của hộp với món đã chọn; loại trùng eid/cid; báo hỏng', ['be'], 'Chạy đúng khi giả lập ESP32 bằng mosquitto_pub'),
+ ('auth', 3, 'TV1', 'Đăng nhập (MSSV + PIN băm pbkdf2, mật khẩu quản lý, cookie phiên 8 giờ), phân quyền, luồng đăng ký thẻ mới; web sinh viên và web quản lý dùng giao diện mẫu trong web-ui/, WebSocket đẩy trạng thái', ['be'], 'Đăng nhập đúng vai trò, trạng thái hộp và số pin đổi trên web không cần tải lại trang'),
+ ('fw3', 4, 'TV1', 'Firmware bản 3: Wi-Fi + esp-mqtt (QoS 1, Last Will lab/ctrl/status, keepalive 30 s, eid lưu NVS); publish kioskA/card, kioskA/tray, cabB/slot/1/state (retained, kèm n ước lượng); nhận lệnh LCD, đèn, còi, unlock/lock, gửi ack; khởi động lại vẫn khóa', ['fw2', 'mqtt', 'pi'], 'Bản tin đúng đặc tả, khởi động lại vẫn khóa'),
+ ('ai', 4, 'TV1', 'Dịch vụ AI trên Pi: backend yêu cầu → bật đèn khay → lấy một khung hình JPEG từ điện thoại (HTTP) → suy luận INT8 → trả {lớp, độ tin cậy}, lưu ảnh kèm eid', ['train', 'be', 'camdt'], 'Một lần trả suy luận ≤ 0,5 s trên Pi'),
+ ('tra', 4, 'TV1', 'Luồng trả hoàn chỉnh: khối lượng khay + AI 6 lớp + dung sai; mở hộp, chờ độ tăng khối lượng đúng món, khóa lại; trả pin: đếm n, kiểm tra dung sai, từ chối nếu lẫn dụng cụ, xử lý trả thiếu', ['rule', 'ai', 'fw3'], 'Trả đúng mở đúng, trả sai / thiếu / lẫn bị xử lý đúng'),
+ ('tele', 4, 'TV5', 'Tạo Telegram bot và tài khoản email gửi thông báo; lưu token trong /etc/tram/env (không đưa lên Git); thử gửi tin qua đường Internet của điện thoại chia sẻ USB (usb0)', ['pi'], 'Nhận được tin nhắn và email thật từ Pi'),
+ ('thongbao', 4, 'TV1', 'Thông báo Telegram/Email (nhắc quá hạn, pin sắp hết, trả thiếu, báo hỏng), sao lưu 02:00 ra USB giữ 7 bản, dọn ảnh quá 30 ngày, nút tắt hệ thống an toàn; thử khôi phục CSDL từ USB', ['rule', 'tele'], 'Nhận thông báo thật, khôi phục thành công từ bản sao lưu'),
+ ('ota', 4, 'TV1', 'OTA cho 2 node: Pi phục vụ file .bin, node tải qua HTTP, kiểm tra SHA-256, rollback nếu lỗi; chỉ cập nhật khi không có giao dịch mở', ['fw3'], 'Cập nhật được qua Wi-Fi và thử rollback'),
+ ('ghep', 4, 'TV1', 'Ghép đầu – cuối trên phần cứng thật: quẹt thẻ → mượn/trả dụng cụ và pin; TV2, TV3, TV4 thao tác thực tế, ghi lỗi và giao lại; chạy 10 lượt liên tiếp', ['tra', 'nguon'], '10 lượt mượn - trả liên tiếp không lỗi'),
+ ('webdt', 4, 'TV5', 'Thử web trên điện thoại Android và iPhone nối Wi-Fi TramDungCu không có Internet: http://tram.local:8000, mã QR dán trên hộp, hành vi tự chuyển 4G (mục E4, E5); ghi biên bản và số kết nối đồng thời', ['auth'], 'Biên bản thử nghiệm Android/iPhone'),
+ ('testA', 5, 'TV2', 'Kiểm thử cân khay: vật mẫu 10/50/100/500 g, mỗi mức 20 lần; đo thời gian ổn định; đọc thẻ ở 3 cm 20 lần; điền vào bảng đánh giá', ['calA', 'fw3'], 'Bảng số liệu và sai số'),
+ ('testB', 5, 'TV3', 'Kiểm thử cân hộp và đếm pin: lấy/trả 1 - 4 cell, mỗi mức 20 lần; đo dòng đỉnh của ESP32 và servo, điện áp 5 V khi servo chạy, nhiệt bộ điều áp (mục D1 - D3)', ['calB', 'ghep'], 'Đúng 100 % số cell, bảng điện'),
+ ('testAI', 5, 'TV4', 'Chụp tập kiểm thử riêng (30 ảnh mỗi lớp, ánh sáng và vị trí khác, thêm vật lạ) và chạy script đánh giá của TV1; ghi ma trận nhầm lẫn', ['ai'], 'Ma trận nhầm lẫn và độ chính xác trên tập chưa dùng khi huấn luyện'),
+ ('aieval', 5, 'TV1', 'Đánh giá AI: so FP32 và INT8 (kích thước, thời gian, độ chính xác, RAM); đo 100 lần suy luận trên Pi; cải thiện dữ liệu nếu < 90 %', ['ai'], 'Bảng so sánh cho báo cáo'),
+ ('trelat', 5, 'TV5', 'Đo độ trễ đầu – cuối từ lúc đặt đồ lên khay đến lúc mở hộp (đối chiếu mốc thời gian trong log ESP32 và backend), đo thời gian phát hiện node mất kết nối', ['ghep'], 'Bảng độ trễ thực đo, so với 3 s và 60 s'),
+ ('congsuat', 5, 'TV5', 'Đo công suất bằng đồng hồ đo công suất USB (Pi 4 và mạch ESP32); theo dõi vcgencmd get_throttled khi chạy AI và phát Wi-Fi (mục D4)', ['ghep'], 'Bảng công suất, so với 10 W'),
+ ('loi', 5, 'TV1', 'Kiểm thử lỗi: ngắt Wi-Fi của ESP32, khởi động lại Pi, ngắt nguồn ESP32 khi hộp đang mở, gửi lặp eid; trả nhầm món, bộ tua vít thiếu 1 cây, đặt vật lạ, đặt lẫn pin và dụng cụ, trả thiếu pin', ['ghep'], 'Không mở sai, không ghi trùng, lỗi pin báo đúng'),
+ ('vA', 6, 'TV2', 'Viết phần quầy trả cho báo cáo (mạch, nguồn, hiệu chuẩn cân khay, kết quả đo); xuất PDF sơ đồ nguyên lý KiCad, chụp ảnh breadboard và đế vít phần quầy', ['testA', 'dungA'], 'Phần viết + ảnh/PDF trong hardware/'),
+ ('vB', 6, 'TV3', 'Viết phần hộp chứa đồ và cơ khí cho báo cáo (nối dây, cơ khí, đếm pin, đo điện); xuất sơ đồ nối dây, chụp ảnh breadboard phần hộp', ['testB', 'dungB'], 'Phần viết + ảnh/PDF trong hardware/'),
+ ('vAI', 6, 'TV4', 'Viết phần camera điện thoại và dữ liệu ảnh cho báo cáo (cách thu, số ảnh, tập test); quay và dựng video demo 3 - 5 phút (quẹt thẻ, mượn/trả dụng cụ và pin, trả sai/thiếu, web, Telegram)', ['testAI', 'ghep'], 'Phần viết + video'),
+ ('vcode', 6, 'TV1', 'Viết phần phần mềm và AI cho báo cáo (kiến trúc, MQTT, model đã chọn và vì sao, kết quả); hoàn thiện README và hướng dẫn chạy lại', ['aieval', 'loi'], 'Phần viết + README chạy lại được'),
+ ('bc', 6, 'TV5', 'Tổng hợp báo cáo cuối: ghép các phần của 4 bạn, điền kết quả đo vào bảng đánh giá, chỗ nào chưa đạt thì giải thích nguyên nhân và cách cải tiến; kiểm tra số liệu khớp với số đo thật', ['vA', 'vB', 'vAI', 'vcode', 'trelat', 'congsuat'], 'Báo cáo hoàn chỉnh, mọi con số có số đo'),
+ ('slide', 6, 'TV5', 'Làm slide và tổ chức tập dượt cả nhóm, chuẩn bị trả lời câu hỏi (vì sao chọn linh kiện, vì sao dùng điện thoại làm camera, xử lý lỗi mạng, vì sao không dùng LoRa/Zigbee)', ['bc', 'vAI'], 'Đã tập ít nhất 1 lần đủ giờ'),
 ]
+code = {s[0]: f"T{i:02d}" for i, s in enumerate(S, 1)}
+T = [(code[k], wk, who, task, ", ".join(code[d] for d in deps), done) for k, wk, who, task, deps, done in S]
 
 wb = Workbook()
 ws = wb.active
@@ -84,7 +80,7 @@ week_fill = {1: "EAF1FB", 2: "EAF6EC", 3: "FFF4E0", 4: "F3EAF7", 5: "FDECEA", 6:
 
 ws["A1"] = "PHÂN CÔNG NHIỆM VỤ – TRẠM MƯỢN TRẢ DỤNG CỤ THÔNG MINH (nhóm 5 người, 6 tuần)"
 ws["A1"].font = Font(name=F, bold=True, size=14)
-ws["A2"] = "Điền tên thật vào sheet “Thành viên”. Cột Trạng thái chọn từ danh sách; việc “Xong” tự gạch. Lọc theo cột Người phụ trách để giao việc."
+ws["A2"] = "Thiết kế hiện tại: quầy trả + 1 hộp chứa đồ, camera điện thoại. Điền tên thật vào sheet “Thành viên”. Cột Trạng thái chọn từ danh sách; việc “Xong” tự gạch. Lọc theo cột Người phụ trách để giao việc."
 ws["A2"].font = Font(name=F, italic=True, size=10, color="555555")
 
 hdr = ["Mã", "Tuần", "Người phụ trách", "Tên thành viên", "Công việc", "Phụ thuộc (làm sau)", "Tiêu chí xong", "Trạng thái", "Ghi chú"]

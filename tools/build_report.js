@@ -1,90 +1,16 @@
 const fs = require("fs");
+const path = require("path");
 const {
   Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, ImageRun,
   AlignmentType, WidthType, BorderStyle, ShadingType, LevelFormat, VerticalAlign,
   Footer, PageNumber, CheckBox,
 } = require("docx");
-
-const path = require("path");
-const SCR = __dirname;
-const IMG = path.join(__dirname, "..", "docs", "images");
 const OUT = path.join(__dirname, "..", "docs", "BaoCaoYTuong.docx");
-
-const FONT = "Times New Roman";
-const SZ = 24;
-const CW = 9412;
-
-const run = (text, o = {}) => new TextRun({ text, font: FONT, size: SZ, ...o });
-const B = (t) => run(t, { bold: true });
-const I = (t) => run(t, { italics: true });
-const C = (t) => new TextRun({ text: t, font: "Consolas", size: 20 });
-const kids = (c) => (Array.isArray(c) ? c : [run(c)]);
-
-const numberingConfigs = [
-  { reference: "bul", levels: [{ level: 0, format: LevelFormat.BULLET, text: "–", alignment: AlignmentType.LEFT, style: { paragraph: { indent: { left: 640, hanging: 280 } } } }] },
-];
-let nref = 0;
-const numList = (items) => {
-  const ref = "n" + nref++;
-  numberingConfigs.push({ reference: ref, levels: [{ level: 0, format: LevelFormat.DECIMAL, text: "%1.", alignment: AlignmentType.LEFT, style: { paragraph: { indent: { left: 720, hanging: 340 } } } }] });
-  return items.map((c) => new Paragraph({ numbering: { reference: ref, level: 0 }, spacing: { after: 50, line: 288 }, alignment: AlignmentType.JUSTIFIED, children: kids(c) }));
-};
-const p = (c, o = {}) => new Paragraph({ spacing: { after: 80, line: 288 }, alignment: AlignmentType.JUSTIFIED, ...o, children: kids(c) });
-const h1 = (t) => new Paragraph({ spacing: { before: 240, after: 100 }, keepNext: true, children: [run(t, { bold: true, size: 26 })] });
-const h2 = (t) => new Paragraph({ spacing: { before: 140, after: 80 }, keepNext: true, children: [run(t, { bold: true, italics: true })] });
-const bl = (c) => new Paragraph({ numbering: { reference: "bul", level: 0 }, spacing: { after: 40, line: 288 }, alignment: AlignmentType.JUSTIFIED, children: kids(c) });
-const gap = () => new Paragraph({ spacing: { after: 60 }, children: [] });
-const tcap = (t) => new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 60, after: 60 }, keepNext: true, children: [run(t, { italics: true, size: 22 })] });
-
-const cellB = { style: BorderStyle.SINGLE, size: 4, color: "000000" };
-const cb = { top: cellB, bottom: cellB, left: cellB, right: cellB };
-function table(cols, header, rows, centerCols = [], monoCols = []) {
-  const total = cols.reduce((a, b) => a + b, 0);
-  const mk = (text, w, head, i) => new TableCell({
-    width: { size: w, type: WidthType.DXA }, borders: cb, verticalAlign: VerticalAlign.CENTER,
-    margins: { top: 40, bottom: 40, left: 80, right: 80 },
-    shading: head ? { fill: "EDEDED", type: ShadingType.CLEAR, color: "auto" } : undefined,
-    children: String(text).split("\n").map((t) => new Paragraph({
-      spacing: { after: 0, line: 252 },
-      alignment: head || centerCols.includes(i) ? AlignmentType.CENTER : AlignmentType.LEFT,
-      children: [!head && monoCols.includes(i) ? new TextRun({ text: t, font: "Consolas", size: 17 }) : run(t, { bold: head, size: 21 })],
-    })),
-  });
-  return new Table({
-    width: { size: total, type: WidthType.DXA }, columnWidths: cols, alignment: AlignmentType.CENTER,
-    rows: [
-      new TableRow({ tableHeader: true, children: header.map((t, i) => mk(t, cols[i], true, i)) }),
-      ...rows.map((r) => new TableRow({ cantSplit: true, children: r.map((t, i) => mk(t, cols[i], false, i)) })),
-    ],
-  });
-}
-function img(file, w, hgt, cap) {
-  const png = fs.readFileSync(path.join(IMG, file));
-  const svgPath = path.join(IMG, file.replace(/\.png$/, ".svg"));
-  // 4 sơ đồ vẽ bằng Inkscape có bản SVG vector (chữ đã chuyển thành đường); ảnh chụp giao diện chỉ có PNG
-  const pic = fs.existsSync(svgPath)
-    ? new ImageRun({ type: "svg", data: fs.readFileSync(svgPath), fallback: { type: "png", data: png },
-        transformation: { width: w, height: hgt }, altText: { title: cap, description: cap, name: file } })
-    : new ImageRun({ type: "png", data: png, transformation: { width: w, height: hgt },
-        altText: { title: cap, description: cap, name: file } });
-  return [
-    new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 80, after: 40 }, keepNext: true, children: [pic] }),
-    new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 140 }, children: [run(cap, { italics: true, size: 22 })] }),
-  ];
-}
-
-const line = { style: BorderStyle.SINGLE, size: 6, color: "000000" };
-const allB = { top: line, bottom: line, left: line, right: line };
-const infoCell = (a, b) => new TableCell({ width: { size: CW, type: WidthType.DXA }, borders: allB, margins: { top: 40, bottom: 40, left: 100, right: 100 },
-  children: [new Paragraph({ spacing: { after: 0 }, children: [B(a)] }), new Paragraph({ spacing: { after: 0 }, children: [B(b)] })] });
-const svCell = (t, w) => new TableCell({ width: { size: w, type: WidthType.DXA }, borders: allB, margins: { top: 30, bottom: 30, left: 100, right: 100 },
-  children: [new Paragraph({ spacing: { after: 0 }, children: [B(t)] })] });
-const infoTable = new Table({ width: { size: CW, type: WidthType.DXA }, columnWidths: [6400, CW - 6400],
-  rows: [1, 2, 3, 4, 5].map((i) => new TableRow({ children: [svCell(`Sinh viên ${i}: [Họ và tên]`, 6400), svCell("MSSV: [..........]", CW - 6400)] })) });
+const { SCR, IMG, FONT, SZ, CW, run, B, I, C, kids, numberingConfigs, nref, numList, p, h1, h2, bl, gap, tcap, cellB, cb, table, img, line, allB, infoCell, svCell, infoTable } = require("./lib");
 
 const P = [];
 P.push(
-  new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 160 }, children: [run("BÁO CÁO ĐỀ TÀI MÔN THỰC TẬP KIẾN TRÚC VÀ GIAO THỨC IOT", { bold: true, size: 26 })] }),
+  new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 160 }, children: [run("BÁO CÁO ĐỀ TÀI MÔN KIẾN TRÚC VÀ GIAO THỨC IOT", { bold: true, size: 26 })] }),
   infoTable,
   new Paragraph({ spacing: { before: 120, after: 80 }, alignment: AlignmentType.JUSTIFIED,
     children: [B("Đề tài: "), run("Trạm mượn – trả dụng cụ thông minh cho phòng thực hành điện tử ứng dụng Edge AI")] }),
@@ -101,22 +27,7 @@ P.push(h2("1.1. Đối tượng và bài toán"));
 P.push(p("Đối tượng phục vụ là phòng thực hành điện tử với các dụng cụ cầm tay dùng chung không dùng điện (kìm cắt chân linh kiện, kìm tuốt dây, bộ tua vít, nhíp) và pin sạc Li-ion 18650 loại có mạch bảo vệ (mượn theo số lượng 1–4 cell/người, hộc chứa tối đa 8 cell). Pin 18650 là vật tư thiết yếu thường xuyên được sinh viên mượn để cấp nguồn mạch thực hành, đồng thời mỗi cell có khối lượng khoảng 46,0 g (±1,5 g), lớn hơn nhiều so với sai số cân (±2 g) nên có thể tận dụng chính load cell để đếm số lượng mà không cần thêm cảm biến riêng. Quy trình ghi sổ thủ công dẫn tới ba vấn đề kỹ thuật cần giải quyết: (1) không định danh được người đang giữ dụng cụ hoặc số lượng pin đang nợ; (2) không xác minh được đồ trả về có đúng loại, đủ phụ kiện hoặc đúng số cell pin; (3) không có dữ liệu tức thời về tình trạng kho. Người sử dụng hệ thống là sinh viên và người quản lý phòng lab."));
 P.push(p([B("Phạm vi và an toàn: "), run("hệ thống chỉ quản lý dụng cụ nguội, không dùng điện và pin 18650 có mạch bảo vệ. Mỏ hàn bị loại vì ngay sau khi dùng đầu mỏ có nhiệt độ khoảng 300 °C, đặt lên khay sẽ làm chảy lót xốp và vỏ tủ. Thiết bị đo như đồng hồ VOM bị loại vì camera và cân không kiểm tra được chức năng điện bên trong. Với dụng cụ cầm tay, hư hỏng thường gặp là gãy hoặc mất chi tiết, phát hiện được bằng ảnh và khối lượng; các hư hỏng còn lại do người trả báo qua nút báo hỏng (chức năng F8). Riêng với pin 18650, để bảo đảm an toàn điện – cháy nổ: hộc pin làm bằng vật liệu không dẫn điện (tấm Formex), pin đựng trong khay nhựa có ngăn tách riêng từng cell, tuyệt đối không để lẫn vật kim loại gây chập cực, chỉ sử dụng pin có mạch bảo vệ, và người quản lý phải kiểm tra điện áp từng cell ≥ 3,0 V, không phồng rộp trước khi nạp vào hộc.")]));
 
-P.push(h2("1.2. Sản phẩm tương tự và giải pháp kỹ thuật tham khảo"));
-P.push(tcap("Bảng 1. Các hệ thống quản lý dụng cụ đã có"));
-P.push(table([2300, 2800, 2400, 1900],
-  ["Sản phẩm", "Nguyên lý nhận biết", "Giải pháp đáng tham khảo", "Hạn chế"],
-  [
-    ["Snap-on Level 5 ATC (Mỹ)", "Camera chụp ngăn kéo khi đóng, so với ảnh chuẩn; dụng cụ đặt trong lót xốp cắt theo hình", "Nhận diện bằng ảnh, lưu nhật ký kèm ảnh, đăng nhập bằng thẻ", "Khoảng 21.000–26.000 USD (năm ra mắt)"],
-    ["Henchman kabTRAK", "Cảm biến riêng tại từng vị trí dụng cụ", "Ghi nhận ngay khi nhấc/đặt, kết nối mạng", "Thiết bị chuyên dụng, chi phí cao"],
-    ["Instant Systems, SupplyPro SmartBin", "Cảm biến khối lượng (weight cell)", "Xác định vật nào / bao nhiêu vật đã được lấy ra bằng cân", "Không tự xác định được loại vật khi đặt nhầm loại"],
-    ["GAO RFID Checkout Cabinet", "Thẻ RFID gắn trên dụng cụ, khóa điện", "Tự ghi nhận, gửi email cảnh báo", "Phải dán thẻ lên từng dụng cụ"],
-    ["Trạm mượn thiết bị thư viện (Đại học Manitoba, UC Riverside)", "Quẹt thẻ sinh viên để lấy thiết bị tại quầy/kiosk", "Cho mượn đồ thiết yếu theo lượt ngắn hạn: cáp USB-C, củ sạc, máy tính cầm tay (Manitoba, UC Riverside)", "Không đếm số lượng cell bằng cân hay kiểm tra bằng AI"],
-    ["Dự án Fab Academy (makerspace)", "RFID đăng nhập, công tắc dưới từng vị trí", "Chi phí thấp", "Không xác minh đúng món"],
-  ]));
-P.push(gap());
-P.push(p(`Đề tài kết hợp hai nguyên lý nhận biết độc lập: ảnh (AI) xác định đúng loại dụng cụ hoặc pin, khối lượng (load cell) xác định đủ phụ kiện với dụng cụ và đếm số lượng cell với pin 18650 (tương tự nguyên lý SmartBin / Instant Systems), có lót xốp cắt hình để cố định vị trí dụng cụ và khay nhựa chia ngăn cho từng cell pin. Cách kết hợp này vừa tham khảo mô hình cho mượn phụ kiện thiết yếu tại các thư viện đại học như Manitoba (cáp sạc, củ sạc, máy tính cầm tay), UC Riverside (máy tính cầm tay), vừa khắc phục hạn chế của hệ thống chỉ dùng cân hoặc chỉ dùng ảnh, với chi phí linh kiện khoảng ${costWithoutPiMil} triệu đồng (chưa tính Pi 4).`));
-
-P.push(h2("1.3. Yêu cầu hệ thống"));
+P.push(h2("1.2. Yêu cầu hệ thống"));
 P.push(...numList([
   "Định danh người dùng bằng thẻ 13,56 MHz; quyết định cấp quyền và kiểm soát hạn mức tập trung tại gateway.",
   "Xác minh khi trả bằng hai điều kiện đồng thời: đúng loại (AI 6 lớp) và đủ khối lượng (load cell); với pin 18650, đếm số lượng cell bằng cân và từ chối nếu để lẫn pin với dụng cụ.",
@@ -131,7 +42,7 @@ P.push(...numList([
 // ================= 2
 P.push(h1("2. Chức năng và yêu cầu kỹ thuật"));
 P.push(h2("2.1. Chức năng hệ thống"));
-P.push(tcap("Bảng 2. Chức năng và phần cứng/giao thức thực hiện"));
+P.push(tcap("Bảng 1. Chức năng và phần cứng/giao thức thực hiện"));
 P.push(table([2100, 2700, 2400, 2200],
   ["Chức năng", "Phần cứng thực hiện", "Giao tiếp / giao thức", "Xử lý tại"],
   [
@@ -159,7 +70,7 @@ P.push(
 );
 
 P.push(h2("2.3. Thông số kỹ thuật thiết kế (mục tiêu)"));
-P.push(tcap("Bảng 3. Thông số thiết kế – sẽ đo lại khi đánh giá"));
+P.push(tcap("Bảng 2. Thông số thiết kế – sẽ đo lại khi đánh giá"));
 P.push(table([3800, 3100, 2500],
   ["Thông số", "Giá trị mục tiêu", "Căn cứ"],
   [
@@ -171,16 +82,16 @@ P.push(table([3800, 3100, 2500],
     ["Thời gian cân ổn định", "≤ 1 s", "10 SPS, cửa sổ 10 mẫu"],
     ["Độ chính xác nhận diện", "≥ 90 %", "Tập kiểm thử riêng (6 lớp)"],
     ["Thời gian suy luận trên Pi 4", "≤ 0,5 s", "Ảnh đầu vào 320 × 320"],
-    ["Độ trễ quẹt thẻ → mở ngăn/hộc", "≤ 2 s", "Xem Bảng 10"],
-    ["Độ trễ đặt đồ lên khay → mở ngăn/hộc", "≤ 3 s", "Xem Bảng 10"],
+    ["Độ trễ quẹt thẻ → mở ngăn/hộc", "≤ 2 s", "Xem Bảng 9"],
+    ["Độ trễ đặt đồ lên khay → mở ngăn/hộc", "≤ 3 s", "Xem Bảng 9"],
     ["Khoảng cách đọc thẻ", "≤ 5 cm", "Anten RC522"],
     ["Phát hiện node mất kết nối", "≤ 60 s", "Keepalive 30 s (broker ngắt sau 1,5 × keepalive)"],
-    ["Nguồn / công suất trung bình", "5 V / dưới 10 W", "Xem Bảng 15"],
+    ["Nguồn / công suất trung bình", "5 V / dưới 10 W", "Xem Bảng 14"],
   ]));
 P.push(gap());
 
 P.push(h2("2.4. Lựa chọn linh kiện theo thông số"));
-P.push(tcap("Bảng 4. So sánh phương án và lựa chọn"));
+P.push(tcap("Bảng 3. So sánh phương án và lựa chọn"));
 P.push(table([1700, 3200, 4500],
   ["Khối", "Phương án", "Lựa chọn và lý do kỹ thuật"],
   [
@@ -209,12 +120,12 @@ P.push(
   bl([B("Một camera cho mọi ngăn: "), run("Pi 4 chỉ có một cổng CSI; đặt camera trong từng ngăn cần thêm camera USB và tăng chi phí theo số ngăn.")]),
   bl([B("Điều kiện chụp ổn định: "), run("trên khay có đèn cố định, nền xốp một màu, dụng cụ và cell pin nằm phẳng không bị che; trong ngăn kín ánh sáng thay đổi khi đóng mở nắp và các vật dễ che khuất nhau.")]),
 );
-P.push(p([B("Dùng hai ESP32 dù quầy và tủ ghép chung một khối. "), run("Về số chân, Node A dùng 12 chân (Bảng 5) và Node B dùng 16 chân (Bảng 6), tổng 28 chân – vượt quá số GPIO sử dụng an toàn của một board ESP32 DevKit 30 chân nếu không dùng thêm IC mở rộng cổng. Tách làm hai node còn vì tủ là module mở rộng: thêm tủ chỉ cần thêm một Node B với firmware giống hệt (chỉ đổi tên node trong topic), không phải sửa Node A hay backend. Đây cũng là lý do dùng MQTT theo mô hình publish/subscribe thay vì nối trực tiếp.")]));
+P.push(p([B("Dùng hai ESP32 dù quầy và tủ ghép chung một khối. "), run("Về số chân, Node A dùng 12 chân (Bảng 4) và Node B dùng 16 chân (Bảng 5), tổng 28 chân – vượt quá số GPIO sử dụng an toàn của một board ESP32 DevKit 30 chân nếu không dùng thêm IC mở rộng cổng. Tách làm hai node còn vì tủ là module mở rộng: thêm tủ chỉ cần thêm một Node B với firmware giống hệt (chỉ đổi tên node trong topic), không phải sửa Node A hay backend. Đây cũng là lý do dùng MQTT theo mô hình publish/subscribe thay vì nối trực tiếp.")]));
 
 // ================= 4
 P.push(h1("4. Sơ đồ nguyên lý (sơ bộ)"));
 P.push(p("Các bảng sau là cơ sở để vẽ sơ đồ nguyên lý chi tiết bằng KiCad. Mỗi node được lắp trên một tấm PCB đục lỗ phủ đồng 9 × 15 cm: bố trí linh kiện theo lưới 2,54 mm trong trình soạn PCB của KiCad (vẽ đường nối như vết đồng để kiểm tra bằng DRC), sau đó hàn dây theo bản bố trí; các module (ESP32, HX711, RC522) cắm qua hàng rào cái để thay thế được. Không dùng chân nối flash (GPIO 6–11), hạn chế chân strapping (GPIO 0, 2, 5, 12, 15; GPIO 5 chỉ dùng làm SS của RC522 vì SS ở mức cao khi khởi động, đúng mức strapping yêu cầu); DOUT của HX711 dùng các chân chỉ vào (34–39) vì đó là ngõ ra đẩy-kéo của HX711. Module HX711 được cấp 3,3 V (không cấp 5 V) để mức logic DOUT không vượt quá 3,3 V của ESP32."));
-P.push(tcap("Bảng 5. Phân bố chân ESP32-A (kiosk và khay trả)"));
+P.push(tcap("Bảng 4. Phân bố chân ESP32-A (kiosk và khay trả)"));
 P.push(table([2900, 2700, 3800],
   ["Linh kiện", "Chân ESP32", "Ghi chú"],
   [
@@ -226,7 +137,7 @@ P.push(table([2900, 2700, 3800],
     ["Đèn khay (6 LED trắng 5 mm, 5 V)", "GPIO 26", "MOSFET IRLZ44N, điện trở cổng 330 Ω, kéo xuống 10 kΩ; mỗi LED nối tiếp 100 Ω (≈ 19 mA)"],
   ]));
 P.push(gap());
-P.push(tcap("Bảng 6. Phân bố chân ESP32-B (tủ 2 ngăn + hộc pin)"));
+P.push(tcap("Bảng 5. Phân bố chân ESP32-B (tủ 2 ngăn + hộc pin)"));
 P.push(table([2900, 2700, 3800],
   ["Linh kiện", "Chân ESP32", "Ghi chú"],
   [
@@ -239,7 +150,7 @@ P.push(table([2900, 2700, 3800],
     ["Cảm biến DHT22", "GPIO 17", "Giao thức 1 dây, điện trở kéo lên 10 kΩ, cấp 3,3 V"],
   ]));
 P.push(gap());
-P.push(tcap("Bảng 7. Thông số các giao tiếp"));
+P.push(tcap("Bảng 6. Thông số các giao tiếp"));
 P.push(table([2600, 2300, 1700, 2800],
   ["Liên kết", "Giao tiếp vật lý", "Tốc độ", "Đơn vị dữ liệu"],
   [
@@ -257,7 +168,7 @@ P.push(p([B("Nguồn và bảo vệ: "), run("Pi 4 dùng adapter USB-C 5,1 V –
 // ================= 5
 P.push(h1("5. Nguyên lý hoạt động"));
 P.push(h2("5.1. Phân chia xử lý trên từng chip"));
-P.push(tcap("Bảng 8. Phần mềm chạy trên từng thiết bị"));
+P.push(tcap("Bảng 7. Phần mềm chạy trên từng thiết bị"));
 P.push(table([1700, 7700],
   ["Thiết bị", "Thành phần phần mềm"],
   [
@@ -268,7 +179,7 @@ P.push(table([1700, 7700],
 P.push(gap());
 
 P.push(h2("5.2. Đặc tả bản tin MQTT"));
-P.push(tcap("Bảng 9. Chủ đề, chiều truyền và nội dung bản tin (JSON)"));
+P.push(tcap("Bảng 8. Chủ đề, chiều truyền và nội dung bản tin (JSON)"));
 P.push(table([2500, 1100, 1200, 4600],
   ["Topic", "Chiều", "QoS / Retain", "Ví dụ payload"],
   [
@@ -302,7 +213,7 @@ P.push(...numList([
   "ESP32-B đưa lệnh vào hàng đợi; tác vụ chấp hành đổi độ rộng xung kênh LEDC k (50 Hz) từ khoảng 1 ms sang khoảng 2 ms để servo quay mở chốt; ghi mức GPIO để tắt LED đỏ, bật LED xanh của ngăn k; publish ack.",
   "Tác vụ cân chờ chân DOUT của HX711 xuống mức thấp (có mẫu mới, 10 SPS), phát 25 xung SCK để đọc 24 bit bù 2 kênh A, gain 128. Ngắt được tạm khóa trong lúc phát xung vì xung SCK ở mức cao quá 60 µs sẽ đưa HX711 vào chế độ nghỉ.",
   "Khối lượng m = (giá trị thô − offset) / hệ số hiệu chuẩn; lọc trung vị 5 mẫu và trung bình trượt; coi là ổn định khi dao động dưới 1 g trong 1 s.",
-  "Khi m giảm đúng khối lượng chuẩn của dụng cụ (trong dung sai ở Bảng 3), ESP32-B publish (hai dụng cụ trong cùng ngăn có khối lượng khác nhau nên lượng giảm cho biết món nào được lấy) lab/cabB/slot/k/state (retained). Backend ghi giao dịch “đang mượn” vào SQLite, gửi lệnh lock (servo về 1 ms), đẩy cập nhật lên web qua WebSocket. Nếu sau 30 s không có thay đổi khối lượng, ngăn được khóa lại và lệnh mượn bị hủy.",
+  "Khi m giảm đúng khối lượng chuẩn của dụng cụ (trong dung sai ở Bảng 2), ESP32-B publish (hai dụng cụ trong cùng ngăn có khối lượng khác nhau nên lượng giảm cho biết món nào được lấy) lab/cabB/slot/k/state (retained). Backend ghi giao dịch “đang mượn” vào SQLite, gửi lệnh lock (servo về 1 ms), đẩy cập nhật lên web qua WebSocket. Nếu sau 30 s không có thay đổi khối lượng, ngăn được khóa lại và lệnh mượn bị hủy.",
 ]));
 
 P.push(h2("5.4b. Luồng tín hiệu khi mượn pin 18650 (theo số lượng)"));
@@ -321,7 +232,7 @@ P.push(...numList([
   [B("Phát hiện vật trên khay: "), run("tác vụ cân khay trên ESP32-A đọc HX711 (25 xung SCK, 24 bit), lọc như mục 5.4; khi khối lượng > 5 g và dao động dưới 1 g trong 1 s thì publish lab/kioskA/tray {m, stable} QoS 1. Ngưỡng 5 g loại các rung động khi chạm tay vào khay.")],
   [B("Thu ảnh: "), run("backend gửi lệnh bật đèn khay (ESP32-A → GPIO 26 → MOSFET), dùng Picamera2 (libcamera) chụp một khung 640 × 480 qua MIPI CSI-2.")],
   [B("Suy luận (6 lớp): "), run("cắt vùng khay, đổi kích thước về 320 × 320, chuẩn hóa; tflite-runtime (bộ tăng tốc XNNPACK, 4 nhân Cortex-A72) chạy mô hình INT8, xuất vectơ xác suất 6 lớp (kìm cắt, kìm tuốt dây, bộ tua vít, nhíp, pin 18650, khay trống / vật lạ); lấy lớp có xác suất lớn nhất và độ tin cậy. Ảnh được lưu JPEG kèm eid.")],
-  [B("Quyết định với dụng cụ: "), run("mỗi lần trả chỉ đặt một loại vật phẩm lên khay; nếu AI hoặc kiểm tra ảnh phát hiện cả pin lẫn dụng cụ thì từ chối ngay. Với dụng cụ, chỉ mở ngăn 1 hoặc 2 khi đồng thời: lớp nhận diện trùng dụng cụ người đó đang mượn, độ tin cậy ≥ 0,8, m khớp khối lượng chuẩn trong dung sai riêng của dụng cụ (Bảng 3). Lớp “khay trống / vật lạ” hoặc không đạt bất kỳ điều kiện nào: gửi lệnh LCD nêu lý do và bật còi, ngăn không mở.")],
+  [B("Quyết định với dụng cụ: "), run("mỗi lần trả chỉ đặt một loại vật phẩm lên khay; nếu AI hoặc kiểm tra ảnh phát hiện cả pin lẫn dụng cụ thì từ chối ngay. Với dụng cụ, chỉ mở ngăn 1 hoặc 2 khi đồng thời: lớp nhận diện trùng dụng cụ người đó đang mượn, độ tin cậy ≥ 0,8, m khớp khối lượng chuẩn trong dung sai riêng của dụng cụ (Bảng 2). Lớp “khay trống / vật lạ” hoặc không đạt bất kỳ điều kiện nào: gửi lệnh LCD nêu lý do và bật còi, ngăn không mở.")],
   [B("Quyết định và cất khi trả pin 18650: "), run("khi AI xác nhận lớp “pin 18650” (độ tin cậy ≥ 0,8), hệ thống tính số cell đặt trên khay n = làm tròn(m / m_unit) và kiểm tra |m − n·m_unit| ≤ 2 g + 1,5 g × n (ngoài khoảng thì báo lỗi “khối lượng pin bất thường” cho quản lý). Backend đối chiếu n với số pin sinh viên đang nợ; hợp lệ thì mở hộc pin (slot 3), chờ cân HX711 #3 của hộc tăng ≈ n·m_unit rồi đóng giao dịch, khóa hộc và cập nhật tồn kho. Nếu trả thiếu so với số đang nợ thì ghi “còn nợ k pin” và gửi cảnh báo cho quản lý.")],
   [B("Cất dụng cụ vào ngăn: "), run("thực hiện như bước mở ngăn ở mục 5.4; khi HX711 ngăn k (1 hoặc 2) báo khối lượng tăng đúng khối lượng chuẩn thì backend đóng giao dịch, khóa ngăn, cập nhật web. Nếu khối lượng thiếu (ví dụ bộ tua vít thiếu 1 cây), giao dịch được đánh dấu “thiếu phụ kiện” và báo người quản lý.")],
   [B("Báo hỏng: "), run("trong lúc dụng cụ còn trên khay, nếu sinh viên nhấn nút báo hỏng, ngắt cạnh xuống trên GPIO 33 được chống dội 50 ms rồi ESP32-A publish lab/kioskA/button {btn: fault}. Backend vẫn nhận trả và cất dụng cụ vào ngăn nhưng đặt trạng thái “chờ kiểm tra”: dụng cụ không xuất hiện trong danh sách cho mượn và người quản lý nhận tin Telegram (chỉ gửi văn bản, ảnh xem trên web quản lý để ảnh không rời mạng nội bộ). Sau khi kiểm tra, người quản lý đổi lại trạng thái trên web.")],
@@ -334,15 +245,11 @@ P.push(
   bl("Telegram: bộ lập lịch quét giao dịch quá hạn mỗi 5 phút, gửi HTTPS POST tới api.telegram.org (phương thức sendMessage) qua TLS trên TCP 443, gửi qua đường Internet của điện thoại chia sẻ mạng USB (usb0), không qua Wi-Fi của Pi; mỗi giao dịch nhắc tối đa 1 lần/ngày; đồng thời gửi cảnh báo pin sắp hết (≤ 2 cell), trả thiếu pin hoặc khối lượng bất thường."),
   bl("Email: SMTP qua STARTTLS cổng 587, dùng cho báo cáo cuối buổi gửi người quản lý."),
 );
-P.push(p("Hình 4 đến Hình 8 minh họa bản giao diện mẫu (dữ liệu giả lập) cho sinh viên và người quản lý, đã bổ sung tính năng mượn – theo dõi pin 18650."));
-P.push(...img("ui_student.png", 460, 434, "Hình 4. Giao diện web mẫu dành cho sinh viên (kèm khối mượn Pin 18650)"));
-P.push(...img("ui_manager.png", 560, 350, "Hình 5. Bảng điều khiển người quản lý – tab Tổng quan"));
-P.push(...img("ui_manager_sensors.png", 490, 460, "Hình 6. Bảng điều khiển người quản lý – tab Cảm biến (khối lượng, DHT22, số pin)"));
-P.push(...img("ui_manager_transactions.png", 560, 350, "Hình 7. Bảng điều khiển người quản lý – tab Giao dịch (dụng cụ và pin 18650)"));
-P.push(...img("ui_manager_inventory.png", 560, 350, "Hình 8. Bảng điều khiển người quản lý – tab Kho (2 ngăn dụng cụ + hộc pin)"));
+P.push(p("Hình 4 là bố cục giao diện web: trang quản lý trên máy tính có năm mục (Tổng quan, Cảm biến, Giao dịch, Kho, Thiết lập) và trang sinh viên trên điện thoại, kể cả khối mượn pin 18650."));
+P.push(...img("wf_giaodien.png", 620, 350, "Hình 4. Bố cục giao diện web: (a) trang quản lý; (b) trang sinh viên"));
 
 P.push(h2("5.7. Ngân sách thời gian"));
-P.push(tcap("Bảng 10. Ước tính độ trễ luồng trả (từ lúc đặt dụng cụ lên khay)"));
+P.push(tcap("Bảng 9. Ước tính độ trễ luồng trả (từ lúc đặt dụng cụ lên khay)"));
 P.push(table([5200, 2200, 2000],
   ["Bước", "Thiết bị", "Thời gian ước tính"],
   [
@@ -372,8 +279,8 @@ P.push(h1("6. Hạ tầng mạng, lưu trữ và triển khai"));
 P.push(h2("6.1. Sơ đồ mạng và địa chỉ"));
 P.push(p("Raspberry Pi 4 chỉ có một bộ thu phát Wi-Fi tích hợp và đóng vai trò điểm truy cập (Access Point – AP) trên giao diện wlan0 bằng dịch vụ hostapd: băng tần 2,4 GHz, kênh 6, SSID TramDungCu, bảo mật WPA2-PSK, dải địa chỉ 192.168.4.0/24 và IP cố định của Pi là 192.168.4.1. Dịch vụ dnsmasq cấp phát DHCP cho các thiết bị khách trong dải 192.168.4.10–192.168.4.50, đồng thời giữ chỗ IP tĩnh theo địa chỉ MAC cho hai node: Node A (192.168.4.11) và Node B (192.168.4.12). Thông số mạng Wi-Fi trên ESP32 được lưu trong phân vùng NVS (nạp qua cổng serial hoặc chế độ cấu hình), tuyệt đối không ghi cứng trong mã nguồn đưa lên GitHub."));
 P.push(p("Do wlan0 đã dùng làm AP, đường kết nối Internet (phục vụ Telegram Bot, Email SMTP và đồng bộ giờ NTP) được cấp qua điện thoại bật chia sẻ mạng bằng cáp USB (giao diện usb0) hoặc qua cổng mạng dây eth0. Mặc định hệ thống không bật NAT: điện thoại sinh viên khi nối vào Wi-Fi TramDungCu chỉ truy cập được mạng nội bộ và không có Internet. Đây là điểm hạn chế cần lưu ý vì trên một số máy Android, hệ điều hành có thể báo “không có Internet” và tự động chuyển dữ liệu về 4G, buộc người dùng phải chọn giữ kết nối Wi-Fi bằng tay. Hệ thống có tùy chọn bật NAT (iptables masquerade wlan0 → usb0) nhưng sẽ làm tiêu tốn dung lượng 4G của điện thoại chia sẻ mạng. Lưu ý: hành vi chuyển mạng trên điện thoại thật hiện chưa được kiểm chứng thực tế."));
-P.push(...img("so_do_mang.png", 620, 413, "Hình 9. Sơ đồ mạng và kết nối dịch vụ của hệ thống"));
-P.push(tcap("Bảng 11. Địa chỉ mạng và dịch vụ của từng thiết bị"));
+P.push(...img("so_do_mang.png", 620, 413, "Hình 5. Sơ đồ mạng và kết nối dịch vụ của hệ thống"));
+P.push(tcap("Bảng 10. Địa chỉ mạng và dịch vụ của từng thiết bị"));
 P.push(table([2100, 2100, 2200, 3000],
   ["Thiết bị", "Giao diện / IP", "Cách cấp địa chỉ", "Dịch vụ / vai trò mạng"],
   [
@@ -386,8 +293,8 @@ P.push(table([2100, 2100, 2200, 3000],
 P.push(gap());
 
 P.push(h2("6.2. Cổng và dịch vụ trên Pi"));
-P.push(p("Backend trên Pi 4 sử dụng FastAPI chạy bằng máy chủ ASGI uvicorn (quản lý qua systemd), đảm nhiệm đồng thời việc phục vụ tệp tĩnh của giao diện web (thư mục web-ui/), cung cấp API REST và kênh WebSocket trên cổng 8000. Bảng 12 liệt kê toàn bộ các cổng và dịch vụ mạng chạy trên Pi 4."));
-P.push(tcap("Bảng 12. Cổng mạng và dịch vụ trên Raspberry Pi 4"));
+P.push(p("Backend trên Pi 4 sử dụng FastAPI chạy bằng máy chủ ASGI uvicorn (quản lý qua systemd), đảm nhiệm đồng thời việc phục vụ tệp tĩnh của giao diện web (thư mục web-ui/), cung cấp API REST và kênh WebSocket trên cổng 8000. Bảng 11 liệt kê toàn bộ các cổng và dịch vụ mạng chạy trên Pi 4."));
+P.push(tcap("Bảng 11. Cổng mạng và dịch vụ trên Raspberry Pi 4"));
 P.push(table([1100, 1300, 2100, 1700, 3200],
   ["Cổng", "Giao thức", "Dịch vụ", "Giao diện", "Mục đích"],
   [
@@ -405,11 +312,9 @@ P.push(p("Sinh viên và người quản lý truy cập giao diện web tại đ
 P.push(p("Trong mạng Wi-Fi kín này, hệ thống chỉ sử dụng HTTP mà không triển khai HTTPS vì ba lý do: (1) chứng chỉ tự ký (self-signed) khiến trình duyệt trên điện thoại hiện cảnh báo bảo mật gây khó khăn cho sinh viên; (2) đây là mạng nội bộ cô lập, không tiếp xúc trực tiếp với Internet công cộng; (3) dữ liệu trao đổi không chứa mật khẩu ngân hàng hay thông tin tài chính nhạy cảm. Giới hạn của lựa chọn này là lưu lượng HTTP/WebSocket không được mã hóa ở tầng ứng dụng (chỉ dựa vào mã hóa WPA2-PSK ở tầng Wi-Fi)."));
 
 P.push(h2("6.4. Xác thực, phân quyền và đăng ký thẻ"));
-P.push(p("Hệ thống web áp dụng xác thực theo phiên bằng cookie ngẫu nhiên lưu trạng thái ở backend với thời hạn 8 giờ, phân thành hai vai trò: sinh_vien (chỉ xem và thao tác với dụng cụ, pin của chính mình) và quan_ly (toàn quyền giám sát kho, đăng ký thẻ mới, xác nhận dụng cụ hỏng và tắt hệ thống). Sinh viên đăng nhập bằng MSSV kết hợp mã PIN 6 chữ số (được đặt khi quản lý đăng ký thẻ và lưu trong SQLite dưới dạng băm có muối bằng hàm hashlib.pbkdf2_hmac); người quản lý đăng nhập bằng mật khẩu riêng (Hình 10)."));
-P.push(...img("ui_login.png", 540, 338, "Hình 10. Giao diện đăng nhập hệ thống (hai chế độ sinh viên và quản lý)"));
+P.push(p("Hệ thống web áp dụng xác thực theo phiên bằng cookie ngẫu nhiên lưu trạng thái ở backend với thời hạn 8 giờ, phân thành hai vai trò: sinh_vien (chỉ xem và thao tác với dụng cụ, pin của chính mình) và quan_ly (toàn quyền giám sát kho, đăng ký thẻ mới, xác nhận dụng cụ hỏng và tắt hệ thống). Sinh viên đăng nhập bằng MSSV kết hợp mã PIN 6 chữ số (được đặt khi quản lý đăng ký thẻ và lưu trong SQLite dưới dạng băm có muối bằng hàm hashlib.pbkdf2_hmac); người quản lý đăng nhập bằng mật khẩu riêng."));
 P.push(p("Ở tầng MQTT, Mosquitto tắt chế độ ẩn danh và áp dụng danh sách kiểm soát truy cập (ACL) riêng cho từng tài khoản: tài khoản kioska chỉ được publish vào lab/kioskA/# và subscribe lab/kioskA/cmd, lab/kioskA/ota; tài khoản cabb tương tự với nhánh lab/cabB/#; tài khoản backend có quyền đọc/ghi toàn bộ nhánh lab/#."));
-P.push(p([B("Luồng đăng ký thẻ mới: "), run("người quản lý mở trang web quản lý, chọn mục Thiết lập → Đăng ký thẻ mới (Hình 11) và bấm “Bắt đầu”. Backend gửi lệnh kèm trường \"mode\":\"enroll\" qua topic lab/kioskA/cmd để đưa Node A vào chế độ đăng ký (màn hình LCD hiển thị “Quet the moi”). Khi sinh viên quẹt thẻ, UID vẫn đi qua topic lab/kioskA/card như bình thường nhưng backend nhận biết đang ở chế độ đăng ký nên chuyển UID lên giao diện web thay vì cấp quyền mở tủ. Quản lý nhập MSSV, họ tên, đặt PIN 6 số rồi lưu; nếu UID đã tồn tại trong CSDL, hệ thống báo trùng và không ghi đè.")]));
-P.push(...img("ui_manager_setup.png", 540, 356, "Hình 11. Bảng điều khiển người quản lý – tab Thiết lập (mạng, đăng ký thẻ, sao lưu, tắt hệ thống)"));
+P.push(p([B("Luồng đăng ký thẻ mới: "), run("người quản lý mở trang web quản lý, chọn mục Thiết lập → Đăng ký thẻ mới (Hình 4a) và bấm “Bắt đầu”. Backend gửi lệnh kèm trường \"mode\":\"enroll\" qua topic lab/kioskA/cmd để đưa Node A vào chế độ đăng ký (màn hình LCD hiển thị “Quet the moi”). Khi sinh viên quẹt thẻ, UID vẫn đi qua topic lab/kioskA/card như bình thường nhưng backend nhận biết đang ở chế độ đăng ký nên chuyển UID lên giao diện web thay vì cấp quyền mở tủ. Quản lý nhập MSSV, họ tên, đặt PIN 6 số rồi lưu; nếu UID đã tồn tại trong CSDL, hệ thống báo trùng và không ghi đè.")]));
 
 P.push(h2("6.5. Lưu trữ và sao lưu"));
 P.push(p("Toàn bộ dữ liệu nghiệp vụ được lưu trong một tệp SQLite duy nhất tại /var/lib/tram/tram.db trên thẻ nhớ microSD của Pi 4, bật chế độ WAL (Write-Ahead Logging), synchronous=FULL và busy_timeout để bảo đảm an toàn ghi khi có truy cập đồng thời từ luồng MQTT và web. Ảnh chụp khi trả dụng cụ (chỉ cắt vùng khay, định dạng JPEG) lưu tại /var/lib/tram/img/, giữ trong 30 ngày và tự động xóa bởi tác vụ định kỳ. Hệ thống không sử dụng cơ sở dữ liệu đám mây."));
@@ -422,8 +327,8 @@ P.push(h2("6.7. Bảo mật"));
 P.push(p("Mật khẩu Wi-Fi AP được đặt đủ dài theo chuẩn WPA2-PSK. Kết nối MQTT sử dụng user/password kết hợp ACL, không bật TLS trong mạng Wi-Fi kín để tránh gánh nặng cấp phát và quản lý chứng chỉ số trên ESP32; giới hạn là thông tin xác thực MQTT truyền dưới dạng bản rõ bên trong lớp mã hóa WPA2 của mạng Wi-Fi riêng. Các bí mật hệ thống gồm token Telegram, mật khẩu email, mật khẩu MQTT và khóa phiên được lưu trong tệp /etc/tram/env với quyền truy cập 600, không đưa lên GitHub (đã loại trừ trong .gitignore). Kết nối SSH chỉ cho phép xác thực bằng khóa công khai, và tường lửa ufw chỉ mở các cổng 22, 53, 67, 1883, 8000 trên giao diện wlan0. Các tệp cấu hình mẫu đặt tại pi/backend/config/ hiện ở dạng mẫu, chưa chạy thử trên Pi thật."));
 
 P.push(h2("6.8. Khởi động và phục hồi sự cố"));
-P.push(p("Thứ tự khởi động các dịch vụ systemd trên Pi 4 là: hostapd → dnsmasq → mosquitto → tram-backend → tram-ai. Ở phía node, ESP32 tự động kết nối lại Wi-Fi và MQTT theo thuật toán chờ tăng dần (1 s … tối đa 30 s) để chịu được khoảng thời gian Pi khởi động chậm (thời gian khởi động Pi ước tính 40–60 s, cần đo thực tế). Riêng ESP32-B thực hiện khóa cả 3 servo ngay đầu chương trình trước khi khởi tạo Wi-Fi. Bảng 13 tổng hợp các kịch bản sự cố và biện pháp xử lý."));
-P.push(tcap("Bảng 13. Sự cố hạ tầng, hiện tượng và biện pháp xử lý / giảm thiểu"));
+P.push(p("Thứ tự khởi động các dịch vụ systemd trên Pi 4 là: hostapd → dnsmasq → mosquitto → tram-backend → tram-ai. Ở phía node, ESP32 tự động kết nối lại Wi-Fi và MQTT theo thuật toán chờ tăng dần (1 s … tối đa 30 s) để chịu được khoảng thời gian Pi khởi động chậm (thời gian khởi động Pi ước tính 40–60 s, cần đo thực tế). Riêng ESP32-B thực hiện khóa cả 3 servo ngay đầu chương trình trước khi khởi tạo Wi-Fi. Bảng 12 tổng hợp các kịch bản sự cố và biện pháp xử lý."));
+P.push(tcap("Bảng 12. Sự cố hạ tầng, hiện tượng và biện pháp xử lý / giảm thiểu"));
 P.push(table([2100, 3100, 4200],
   ["Sự cố", "Hiện tượng", "Xử lý / giảm thiểu"],
   [
@@ -445,7 +350,7 @@ P.push(p("Quá trình cập nhật phần mềm từ xa (OTA) cho hai node thự
 
 // ================= 7
 P.push(h1("7. Kế hoạch đánh giá và tối ưu"));
-P.push(tcap("Bảng 14. Kiểm thử đối chiếu với thông số thiết kế"));
+P.push(tcap("Bảng 13. Kiểm thử đối chiếu với thông số thiết kế"));
 P.push(table([3200, 3800, 2400],
   ["Kiểm thử", "Cách thực hiện", "Tiêu chí đạt"],
   [
@@ -453,7 +358,7 @@ P.push(table([3200, 3800, 2400],
     ["Đếm pin 18650 (1–4 cell)", "Đặt/lấy 1, 2, 3, 4 cell pin trên khay trả và hộc pin, lặp 20 lần mỗi mức", "Đếm đúng 100 % số cell; tất cả đạt dung sai ±(2 g + 1,5 g × n)"],
     ["Độ chính xác AI (6 lớp)", "Tập kiểm thử riêng gồm 4 dụng cụ, pin 18650 và khay trống/vật lạ", "≥ 90 %"],
     ["Thời gian suy luận", "Đo 100 lần trên Pi 4", "Trung bình ≤ 0,5 s"],
-    ["Độ trễ đầu – cuối", "Ghi mốc thời gian ở từng bước của Bảng 10", "≤ 2 s / ≤ 3 s"],
+    ["Độ trễ đầu – cuối", "Ghi mốc thời gian ở từng bước của Bảng 9", "≤ 2 s / ≤ 3 s"],
     ["Phân biệt vật cùng khối lượng", "Hai dụng cụ chênh nhau < 10 g, đổi chỗ khi trả", "AI nhận đúng loại"],
     ["Trả sai / thiếu phụ kiện", "Trả nhầm món; bộ tua vít thiếu 1 cây", "100 % bị từ chối"],
     ["Đặt lẫn pin và dụng cụ", "Đặt đồng thời pin 18650 và một dụng cụ lên khay trả", "100 % bị từ chối, không mở ngăn hay hộc"],
@@ -465,7 +370,7 @@ P.push(table([3200, 3800, 2400],
     ["Mất kết nối, bản tin trùng", "Ngắt Wi-Fi node, khởi động lại Pi, gửi lặp eid", "Không mở sai, không ghi trùng"],
   ]));
 P.push(gap());
-P.push(tcap("Bảng 15. Công suất ước tính – sẽ đo bằng đồng hồ USB khi lắp ráp"));
+P.push(tcap("Bảng 14. Công suất ước tính – sẽ đo bằng đồng hồ USB khi lắp ráp"));
 P.push(table([3400, 1900, 1900, 2200],
   ["Khối", "Trung bình", "Đỉnh", "Ghi chú"],
   [
@@ -482,8 +387,8 @@ P.push(p([B("Tối ưu bộ nhớ: "), run("ESP32 theo dõi heap còn trống v�
 
 // ================= 8
 P.push(h1("8. Danh sách linh kiện và chi phí dự kiến"));
-P.push(p("Linh kiện được chọn theo tiêu chí đủ thông số ở Bảng 3 với giá thấp nhất. Giá là giá tham khảo ở các cửa hàng linh kiện trong nước và Shopee, tháng 11/2026, cần kiểm tra lại khi đặt mua. Cột “Đã có” là ô tích để đánh dấu linh kiện nhóm đã sở hữu."));
-P.push(tcap("Bảng 16. Danh sách linh kiện chi tiết"));
+P.push(p("Linh kiện được chọn theo tiêu chí đủ thông số ở Bảng 2 với giá thấp nhất. Giá là giá tham khảo ở các cửa hàng linh kiện trong nước và Shopee, tháng 11/2026, cần kiểm tra lại khi đặt mua. Cột “Đã có” là ô tích để đánh dấu linh kiện nhóm đã sở hữu."));
+P.push(tcap("Bảng 15. Danh sách linh kiện chi tiết"));
 {
   const parts = JSON.parse(fs.readFileSync(SCR + "/parts.json", "utf8"));
   const fmt = (n) => n.toLocaleString("de-DE");
@@ -552,7 +457,7 @@ P.push(tcap("Bảng 16. Danh sách linh kiện chi tiết"));
   P.push(new Table({ width: { size: W.reduce((a, b) => a + b, 0), type: WidthType.DXA }, columnWidths: W, alignment: AlignmentType.CENTER, rows }));
   console.log("total", total, "need", need, "items", n);
 }
-P.push(p([I("Dụng cụ dùng để thử (kìm cắt, kìm tuốt dây, bộ tua vít, nhíp) lấy từ phòng lab, không tính vào chi phí; riêng 6 cell pin 18650 và khay nhựa chia ngăn tính trong Bảng 16. File Excel đi kèm (DanhSachLinhKien.xlsx) tự tính lại số tiền cần mua khi nhập số lượng đã có.")], { spacing: { before: 60, after: 80 } }));
+P.push(p([I("Dụng cụ dùng để thử (kìm cắt, kìm tuốt dây, bộ tua vít, nhíp) lấy từ phòng lab, không tính vào chi phí; riêng 6 cell pin 18650 và khay nhựa chia ngăn tính trong Bảng 15. File Excel đi kèm (DanhSachLinhKien.xlsx) tự tính lại số tiền cần mua khi nhập số lượng đã có.")], { spacing: { before: 60, after: 80 } }));
 
 // ================= 9
 P.push(h1("9. Kế hoạch thực hiện (6 tuần)"));
@@ -562,12 +467,12 @@ P.push(table([1300, 8100],
     ["1", "Đặt mua linh kiện ngay ngày đầu (giao hàng 3–7 ngày); chốt đặc tả MQTT; cài Pi 4 và mạng Wi-Fi riêng; vẽ sơ đồ nguyên lý và bố trí mạch trên KiCad; trong lúc chờ hàng, chụp thử ảnh dụng cụ trên nền và đèn giống khay."],
     ["2", "Hàn mạch Node A, Node B trên PCB đục lỗ; lập trình ESP32-A, ESP32-B (đọc cảm biến, PWM, GPIO); cài Mosquitto trên Pi 4."],
     ["3", "Thu thập ảnh, huấn luyện, lượng tử hóa và chạy mô hình trên Pi 4; backend và CSDL."],
-    ["4", "Ghép luồng mượn – trả theo Bảng 9; web và WebSocket; thông báo Telegram."],
-    ["5", "Kiểm thử theo Bảng 14, đo độ trễ, công suất, bộ nhớ; tối ưu."],
+    ["4", "Ghép luồng mượn – trả theo Bảng 8; web và WebSocket; thông báo Telegram."],
+    ["5", "Kiểm thử theo Bảng 13, đo độ trễ, công suất, bộ nhớ; tối ưu."],
     ["6", "Hoàn thiện mô hình tủ, báo cáo, video demo."],
   ], [0]));
 P.push(gap());
-P.push(tcap("Bảng 17. Phân công theo mảng (chi tiết từng việc trong file PhanCongNhiemVu.xlsx)"));
+P.push(tcap("Bảng 16. Phân công theo mảng (chi tiết từng việc trong file PhanCongNhiemVu.xlsx)"));
 P.push(table([1500, 2700, 5200],
   ["Thành viên", "Mảng phụ trách", "Phạm vi"],
   [
@@ -581,15 +486,6 @@ P.push(table([1500, 2700, 5200],
 // ================= refs
 P.push(h1("Tài liệu tham khảo"));
 P.push(...numList([
-  "Snap-on Level 5 ATC – ENR: enr.com/articles/9339-snap-on-employs-imaging-technology-to-help-high-risk-asset-managers-track-their-tools",
-  "Snap-on Level 5 ATC – Helicopter Maintenance Magazine: helicoptermaintenancemagazine.com/article/advanced-tool-control-system",
-  "Henchman kabTRAK: henchmantrak.squarespace.com/kabtrak",
-  "Instant Systems – Smart Cabinets: instantsystems.se/resources/smart-cabinets-vs-traditional-storage",
-  "SupplyPro SmartBin: supplypro.com/products/smartbin",
-  "GAO RFID Smart Checkout Cabinet: gaorfid.com/?p=12582",
-  "University of Manitoba Libraries – Tech Lending & Equipment Kiosks: umanitoba.ca/libraries",
-  "UC Riverside Library – Equipment Lending: library.ucr.edu",
-  "Fab Academy 2026 – Smart Tool Cabinet: fabacademy.org/2026/labs/kochi/students/nadec-biju/docs/final-project/",
   "NXP, MFRC522 Datasheet: nxp.com/docs/en/data-sheet/MFRC522.pdf",
   "Avia Semiconductor, HX711 Datasheet.",
   "OASIS, MQTT Version 3.1.1 Specification.",

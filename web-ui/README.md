@@ -2,6 +2,8 @@
 
 Thư mục này chứa bản giao diện web tĩnh (HTML + CSS + JavaScript thuần), dùng dữ liệu giả lập để minh họa giao diện cho sinh viên và người quản lý.
 
+> **Lưu ý (29/11/2026):** bản mẫu này làm theo thiết kế cũ (sơ đồ tủ 2 ngăn + hộc pin, cảm biến DHT22). Thiết kế hiện tại là **một hộp chứa đồ** (dụng cụ và pin cùng hộp, chia bằng vách ngăn) và DHT11; cần sửa sơ đồ tủ và nhãn cảm biến khi nối với backend (T28).
+
 ## Cách mở
 
 - Không cần cài đặt npm hay chạy server build.

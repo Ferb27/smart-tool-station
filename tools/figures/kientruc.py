@@ -32,14 +32,12 @@ for x in MX[:3]:
 
 # ---- tầng thiết bị ----
 DY = 530
-f.rect(100, DY, 320, 160, fill=GREY)
-f.lines(260, DY + 34, [("ESP32 Node A", 22, True, False), ("Kiosk + khay trả", 20, False, False),
-                       ("RC522 · LCD 16×2 · cân khay", 19, False, False), ("còi · đèn khay · nút báo hỏng", 19, False, False)], step=28)
-f.rect(460, DY, 340, 160, fill=GREY)
-f.lines(630, DY + 34, [("ESP32 Node B", 22, True, False), ("Tủ 2 ngăn + hộc pin", 20, False, False),
-                       ("3 cân · 3 servo khóa", 19, False, False), ("LED trạng thái · DHT22", 19, False, False)], step=28)
+f.rect(100, DY, 500, 160, fill=GREY)
+f.lines(350, DY + 34, [("ESP32 DevKit (một board)", 22, True, False), ("Quầy trả + hộp chứa đồ", 20, False, False),
+                       ("RC522 · LCD 16×2 · 2 cân · servo khóa", 19, False, False),
+                       ("LED · DHT11 · còi · đèn khay · nút báo hỏng", 19, False, False)], step=28)
 f.rect(872, DY, 288, 160, fill=GREY)
-f.lines(1016, DY + 34, [("Camera OV5647", 22, True, False), ("5 MP · MIPI CSI-2", 19, False, False),
+f.lines(1016, DY + 34, [("Điện thoại (camera IP)", 22, True, False), ("Wi-Fi · HTTP · JPEG", 19, False, False),
                         ("đặt phía trên khay trả,", 19, False, False), ("đèn chiếu sáng cố định", 19, False, False)], step=28)
 
 # ---- liên kết ----
@@ -50,12 +48,10 @@ for x in (260, 630):
 f.line(1000, 230, 1000, 160, sw=2.0, dash=DASH_4G, end=True)
 f.text(1014, 188, "HTTPS (qua 4G)", 18, italic=True, halo="#FAFAFA")
 # Pi <-> thiết bị
-f.line(260, 426, 260, DY - 2, sw=2.0, dash=DASH_WIFI, start=True, end=True)
-f.text(274, 486, "Wi-Fi · MQTT", 18, italic=True, halo="#FAFAFA")
-f.line(630, 426, 630, DY - 2, sw=2.0, dash=DASH_WIFI, start=True, end=True)
-f.text(644, 486, "Wi-Fi · MQTT", 18, italic=True, halo="#FAFAFA")
-f.line(1022, 426, 1022, DY - 2, sw=2.0, start=True)
-f.text(1036, 486, "CSI-2", 18, mono=True, halo="#FAFAFA")
+f.line(350, 426, 350, DY - 2, sw=2.0, dash=DASH_WIFI, start=True, end=True)
+f.text(364, 486, "Wi-Fi · MQTT", 18, italic=True, halo="#FAFAFA")
+f.line(1022, 426, 1022, DY - 2, sw=2.0, dash=DASH_WIFI, start=True, end=True)
+f.text(1036, 486, "Wi-Fi · HTTP", 18, italic=True, halo="#FAFAFA")
 
 f.legend_h(100, 754, [("line", DASH_WIFI, 2.0, "Không dây (Wi-Fi 802.11n)"), ("line", None, 2.0, "Có dây / cục bộ"),
                       ("line", DASH_4G, 2.0, "Mạng di động 4G"), ("box", GREY, "Thiết bị ngoài")])

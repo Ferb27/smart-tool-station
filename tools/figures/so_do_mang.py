@@ -14,10 +14,10 @@ def text(x, y, s, size=20, anchor="start", weight="normal", mono=False, style="n
 
 # ---------- hàng thiết bị đầu cuối nối qua WLAN ----------
 clients = [
-    (24, "ESP32 Node A", "Kiosk + khay trả", "192.168.4.11", "MQTT :1883 · OTA :8000"),
-    (314, "ESP32 Node B", "Tủ 2 ngăn + hộc pin", "192.168.4.12", "MQTT :1883 · OTA :8000"),
-    (604, "Điện thoại sinh viên", "Trình duyệt, quét mã QR", "DHCP 192.168.4.10–.50", "HTTP/WS :8000 · DNS :53"),
-    (894, "Laptop quản lý", "Trình duyệt, SSH", "DHCP 192.168.4.10–.50", "HTTP/WS :8000 · SSH :22"),
+    (24, "ESP32 điều khiển", "Quầy trả + hộp chứa đồ", "192.168.4.11", "MQTT :1883 · OTA :8000"),
+    (314, "Điện thoại camera", "IP camera, trên khay", "192.168.4.12", "HTTP :8080 · JPEG"),
+    (604, "Điện thoại sinh viên", "Trình duyệt, quét mã QR", "DHCP 192.168.4.13–.50", "HTTP/WS :8000 · DNS :53"),
+    (894, "Laptop quản lý", "Trình duyệt, SSH", "DHCP 192.168.4.13–.50", "HTTP/WS :8000 · SSH :22"),
 ]
 BUS_Y = 196
 for x, name, role, ip, proto in clients:
@@ -54,7 +54,7 @@ mod(1, 0, "dnsmasq", "DHCP :67 · DNS :53")
 mod(2, 0, "chrony", "Đồng bộ giờ NTP")
 mod(0, 1, "Mosquitto", "Broker MQTT :1883")
 mod(1, 1, "FastAPI + uvicorn", "REST · WS · OTA :8000")
-mod(2, 1, "Dịch vụ AI", "Picamera2 + TFLite")
+mod(2, 1, "Dịch vụ AI", "TFLite · ảnh qua HTTP")
 mod(0, 2, "Tác vụ nền", "Thông báo · sao lưu")
 mod(1, 2, "SQLite (WAL)", "tram.db")
 mod(2, 2, "Ảnh JPEG", "giữ 30 ngày")
@@ -87,13 +87,7 @@ lines(1053, 492, [("Internet", 22, True, False)], step=25)
 lines(1053, 520, [("Telegram · HTTPS :443", 19, False, False), ("Email · SMTP :587", 19, False, False),
                   ("NTP · UDP :123", 19, False, False)], step=25)
 
-# ---------- hàng dưới: camera và USB flash ----------
-rect(110, 706, 300, 80, fill=GREY)
-lines(260, 736, [("Camera OV5647 (5 MP)", 21, True, False), ("MIPI CSI-2", 19, False, False)], step=26)
-line(260, 706, 260, PY + PH, sw=2.2)
-square(260, PY + PH, 11)
-text(274, 690, "CSI-2", 18, "start", mono=True)
-
+# ---------- hàng dưới: USB flash ----------
 rect(500, 706, 330, 80, fill=GREY)
 lines(665, 736, [("USB flash (sao lưu)", 21, True, False), ("02:00 hằng ngày · giữ 7 bản", 19, False, False)], step=26)
 line(665, PY + PH, 665, 706, end=True, sw=2.2)

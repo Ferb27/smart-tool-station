@@ -1,8 +1,8 @@
 # Hình 3: sơ đồ tuần tự luồng trả dụng cụ. Chạy: python tuan_tu.py
 from svgkit import Fig, GREY, LIGHT
 
-lanes = [("RC522 +", "HX711 khay"), ("ESP32-A", ""), ("Mosquitto", "(Pi 4)"), ("Backend", "(Pi 4)"),
-         ("Dịch vụ AI", "(Pi 4)"), ("ESP32-B", ""), ("HX711 ngăn", "+ servo"), ("Web", "(trình duyệt)")]
+lanes = [("RC522 +", "HX711 khay"), ("ESP32", ""), ("Mosquitto", "(Pi 4)"), ("Backend", "(Pi 4)"),
+         ("Dịch vụ AI", "(Pi 4)"), ("HX711 hộp", "+ servo"), ("Web", "(trình duyệt)")]
 # (từ, đến, nhãn, phản hồi?)
 msgs = [(0, 1, "(1) UID thẻ — SPI, ISO/IEC 14443A", False),
         (1, 2, "(2) PUBLISH kioskA/card · QoS 1", False),
@@ -10,15 +10,15 @@ msgs = [(0, 1, "(1) UID thẻ — SPI, ISO/IEC 14443A", False),
         (3, 1, "(4) PUBLISH kioskA/cmd — hiện LCD", True),
         (0, 1, "(5) khay: khối lượng ổn định", False),
         (1, 3, "(6) PUBLISH kioskA/tray {m}", False),
-        (3, 4, "(7) chụp ảnh CSI-2; suy luận INT8", False),
+        (3, 4, "(7) lấy ảnh HTTP; suy luận INT8", False),
         (4, 3, "(8) {lớp, độ tin cậy}", True),
-        (3, 5, "(9) đạt điều kiện → cmd unlock k", False),
-        (5, 6, "(10) PWM mở servo; GPIO bật LED xanh", False),
-        (5, 3, "(11) PUBLISH ack", True),
-        (6, 5, "(12) khối lượng ngăn tăng, ổn định", True),
-        (5, 3, "(13) PUBLISH slot/k/state (retained)", False),
-        (3, 5, "(14) đóng giao dịch → cmd lock k", True),
-        (3, 7, "(15) WebSocket: cập nhật trạng thái", False)]
+        (3, 1, "(9) đạt điều kiện → cmd unlock", False),
+        (1, 5, "(10) PWM mở servo; GPIO bật LED xanh", False),
+        (1, 3, "(11) PUBLISH ack", True),
+        (5, 1, "(12) khối lượng hộp tăng, ổn định", True),
+        (1, 3, "(13) PUBLISH cabB/slot/1/state (retained)", False),
+        (3, 1, "(14) đóng giao dịch → cmd lock", True),
+        (3, 6, "(15) WebSocket: cập nhật trạng thái", False)]
 
 W = 1200
 STEP = 44
@@ -30,7 +30,7 @@ LX = [X0 + i * DX for i in range(len(lanes))]
 BOX_W = 124
 
 for x, (a, b) in zip(LX, lanes):
-    f.rect(x - BOX_W / 2, 18, BOX_W, 62, fill=GREY if x in (LX[0], LX[1], LX[5], LX[6]) else "#FFFFFF", sw=1.8)
+    f.rect(x - BOX_W / 2, 18, BOX_W, 62, fill=GREY if x in (LX[0], LX[1], LX[5]) else "#FFFFFF", sw=1.8)
     if b:
         f.text(x, 44, a, 19, "middle", bold=True)
         f.text(x, 68, b, 17, "middle")

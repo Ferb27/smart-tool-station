@@ -1,3 +1,5 @@
+> **Cập nhật 29/11/2026:** hiện chỉ có **một ESP32** điều khiển cả quầy trả và hộp chứa đồ. Hai nhóm topic `lab/kioskA/*` và `lab/cabB/*` giữ nguyên theo chức năng nhưng cùng một client MQTT publish; hộp chỉ dùng slot 1; Last Will dùng `lab/ctrl/status` thay cho `lab/{node}/status`. Các phần còn lại của tài liệu chưa sửa.
+
 # Đặc tả bản tin MQTT (bản nháp, task T01)
 
 Broker: Mosquitto chạy trên Raspberry Pi 4 tại địa chỉ `192.168.4.1:1883`, xác thực user/password + ACL. Dùng MQTT 3.1.1 (không dùng TLS trong mạng Wi-Fi kín).
@@ -34,7 +36,7 @@ Mạng: Pi 4 tự phát Wi-Fi 2,4 GHz WPA2-PSK (`TramDungCu`, kênh 6, `hostapd`
 | `lab/cabB/cmd` | Pi → Node B | không | `{"cid":"C-89","slot":2,"action":"unlock"}` (`slot` ∈ `{1, 2, 3}`) |
 | `lab/cabB/ack` | Node B → Pi | không | `{"cid":"C-89","ok":true}` |
 | `lab/cabB/slot/{k}/state` | Node B → Pi | có | Ngăn 1–2: `{"eid":"B-311","g":352.1,"stable":true,"lock":"open"}`<br>Hộc pin (`slot/3`, thêm trường `n`): `{"eid":"B-312","g":276.0,"stable":true,"lock":"locked","n":6}` |
-| `lab/cabB/env` | Node B → Pi | không | `{"eid":"B-400","t":29.4,"rh":72.5}` (DHT22 mỗi 2 s; `rh` > 70 % cảnh báo thay gói hút ẩm) |
+| `lab/cabB/env` | Node B → Pi | không | `{"eid":"B-400","t":29.4,"rh":72.5}` (DHT11 mỗi 2 s; `rh` > 70 % cảnh báo thay gói hút ẩm) |
 | `lab/{node}/status` | node → Pi | có | `"online"` hoặc `"offline"` |
 | `lab/{node}/ota` | Pi → node | không | `{"version":"0.3.2","url":"http://192.168.4.1:8000/ota/nodeA.bin","sha256":"..."}` |
 
