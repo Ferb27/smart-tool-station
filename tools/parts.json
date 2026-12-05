@@ -1,488 +1,501 @@
 [
- {
-  "group": "A. Xử lý trung tâm (Raspberry Pi 4)",
-  "items": [
-   [
-    "Raspberry Pi 4 Model B 4 GB",
-    1,
-    1750000,
-    "Gateway, AI, CSDL, broker",
-    1,
-    "rpi4.jpg"
-   ],
-   [
-    "Thẻ nhớ microSD 32 GB Class 10 / A1",
-    1,
-    110000,
-    "Cài Raspberry Pi OS 64-bit",
-    1,
-    "microsd.jpg"
-   ],
-   [
-    "Nguồn USB-C 5,1 V – 3 A cho Pi 4",
-    1,
-    120000,
-    "Loại thường; bản chính hãng khoảng 250k",
-    1,
-    "usbc_psu.jpg"
-   ],
-   [
-    "Bộ tản nhiệt nhôm + quạt 5 V cho Pi 4",
-    1,
-    60000,
-    "Pi 4 nóng khi suy luận liên tục",
-    1,
-    "rpi_heatsink_fan.jpg"
-   ]
-  ]
- },
- {
-  "group": "B. Quầy trả (khay, RFID, LCD, bộ điều khiển ESP32)",
-  "items": [
-   [
-    "ESP32 DevKit V1 30 chân (ESP32-WROOM-32, CH340)",
-    2,
-    95000,
-    "Chỉ dùng 1 board cho cả quầy trả và hộp chứa đồ, board còn lại để dự phòng; bản CH340 rẻ hơn CP2102; nên lấy loại đã hàn sẵn chân",
-    2,
-    "esp32_devkit.jpg"
-   ],
-   [
-    "Cáp micro USB (nạp code)",
-    2,
-    15000,
-    "Kiểm tra cổng của board (micro USB hay USB-C)",
-    2,
-    ""
-   ],
-   [
-    "Module RFID RC522 + 1 thẻ + 1 móc khóa",
-    1,
-    28728,
-    "13,56 MHz; thử thẻ sinh viên trước khi mua",
-    0,
-    "rc522.jpg",
-    [
-     "Thế Giới IC: RC522 Mạch Đọc Ghi IC RFID (còn 199, kèm thẻ S50 và key tag)",
-     "Tuyết Nga 27.000 (đang giảm); IC Dày Rồi 35.000; Nshop 25.000 (hết hàng)",
-     "https://www.thegioiic.com/rc522-mach-doc-ghi-ic-rfid"
+  {
+    "group": "A. Xử lý trung tâm (Raspberry Pi 4)",
+    "items": [
+      [
+        "Raspberry Pi 4 Model B 4 GB",
+        1,
+        1750000,
+        "Gateway, AI, CSDL, broker",
+        1,
+        "rpi4.jpg"
+      ],
+      [
+        "Thẻ nhớ microSD 32 GB Class 10 / A1",
+        1,
+        110000,
+        "Cài Raspberry Pi OS 64-bit",
+        1,
+        "microsd.jpg"
+      ],
+      [
+        "Nguồn USB-C 5,1 V – 3 A cho Pi 4",
+        1,
+        120000,
+        "Loại thường; bản chính hãng khoảng 250k",
+        1,
+        "usbc_psu.jpg"
+      ],
+      [
+        "Bộ tản nhiệt nhôm + quạt 5 V cho Pi 4",
+        1,
+        60000,
+        "Pi 4 nóng khi suy luận liên tục",
+        1,
+        "rpi_heatsink_fan.jpg"
+      ]
     ]
-   ],
-   [
-    "LCD 1602 + mạch I2C PCF8574",
-    1,
-    50000,
-    "2 dòng × 16 ký tự, đủ hiện tên và thông báo; rẻ hơn LCD 2004 khoảng 35k",
-    1,
-    "lcd1602_i2c.jpg"
-   ],
-   [
-    "Module chuyển mức tín hiệu 4 kênh 3,3 V ↔ 5 V (BSS138)",
-    1,
-    5745,
-    "I2C 3,3 V ↔ 5 V cho LCD; chọn loại ghi BSS138, có điện trở kéo lên ở cả hai phía",
-    0,
-    "bss138_shifter.jpg",
-    [
-     "Thế Giới IC: I2C UART SPI TTL Mạch Chuyển Mức Tín Hiệu 4 Kênh (còn 659)",
-     "IC Dày Rồi 9.000; Tuyết Nga loại 2 kênh 5.000; Nshop 5.000 (trang cũ)",
-     "https://www.thegioiic.com/tim-kiem?q=chuy%E1%BB%83n+m%E1%BB%A9c"
+  },
+  {
+    "group": "B. Quầy trả (khay, RFID, LCD, bộ điều khiển ESP32)",
+    "items": [
+      [
+        "ESP32 DevKit V1 30 chân (ESP32-WROOM-32, CH340)",
+        2,
+        95000,
+        "Chỉ dùng 1 board cho cả quầy trả và hộp chứa đồ, board còn lại để dự phòng; bản CH340 rẻ hơn CP2102; nên lấy loại đã hàn sẵn chân",
+        2,
+        "esp32_devkit.jpg"
+      ],
+      [
+        "Cáp micro USB (nạp code)",
+        2,
+        15000,
+        "Kiểm tra cổng của board (micro USB hay USB-C)",
+        2,
+        ""
+      ],
+      [
+        "Module RFID RC522 + 1 thẻ + 1 móc khóa",
+        1,
+        28728,
+        "13,56 MHz; thử thẻ sinh viên trước khi mua",
+        0,
+        "rc522.jpg",
+        [
+          "Thế Giới IC: RC522 Mạch Đọc Ghi IC RFID (còn 199, kèm thẻ S50 và key tag)",
+          "Tuyết Nga 27.000 (đang giảm); IC Dày Rồi 35.000; Nshop 25.000 (hết hàng)",
+          "https://www.thegioiic.com/rc522-mach-doc-ghi-ic-rfid"
+        ]
+      ],
+      [
+        "LCD 1602 + mạch I2C PCF8574",
+        1,
+        50000,
+        "2 dòng × 16 ký tự, đủ hiện tên và thông báo; rẻ hơn LCD 2004 khoảng 35k",
+        1,
+        "lcd1602_i2c.jpg"
+      ],
+      [
+        "Module chuyển mức tín hiệu 4 kênh 3,3 V ↔ 5 V (BSS138)",
+        1,
+        5745,
+        "I2C 3,3 V ↔ 5 V cho LCD; chọn loại ghi BSS138, có điện trở kéo lên ở cả hai phía",
+        0,
+        "bss138_shifter.jpg",
+        [
+          "Thế Giới IC: I2C UART SPI TTL Mạch Chuyển Mức Tín Hiệu 4 Kênh (còn 659)",
+          "IC Dày Rồi 9.000; Tuyết Nga loại 2 kênh 5.000; Nshop 5.000 (trang cũ)",
+          "https://www.thegioiic.com/tim-kiem?q=chuy%E1%BB%83n+m%E1%BB%A9c"
+        ]
+      ],
+      [
+        "Load cell 1 kg + module HX711 (bộ)",
+        2,
+        45060,
+        "1 dưới khay trả + 1 dưới hộp chứa đồ; giá = load cell 1 kg 33.060 + module HX711 12.000; HX711 cấp 3,3 V (không cấp 5 V); mỗi bộ cần 2 tấm đế; tổng khối lượng trong hộp (kể cả tấm đỡ) nên dưới 0,9 kg",
+        0,
+        "loadcell_hx711.jpg",
+        [
+          "Load cell: Thế Giới IC 33.060 (còn 85); HX711: IC Dày Rồi 12.000",
+          "HX711: Tuyết Nga 13.000, Thế Giới IC 14.820; bộ có sẵn đế mica (Tuyết Nga 85.000) không cần vì dùng tấm đế riêng",
+          "https://www.thegioiic.com/cam-bien-can-nang-load-cell-1kg-24bit-hx711"
+        ]
+      ],
+      [
+        "Còi chip 5 V loại active",
+        1,
+        4560,
+        "Loại active: chỉ cần bật/tắt GPIO qua S8050, không cần PWM",
+        0,
+        "buzzer_5v.jpg",
+        [
+          "Thế Giới IC: TMB12A05 Buzzer Active 5VDC xuyên lỗ (còn 2.695)",
+          "IC Dày Rồi Buzzer 12095 5V 4.000",
+          "https://www.thegioiic.com/tim-kiem?q=buzzer+5v"
+        ]
+      ],
+      [
+        "Transistor S8050 TO-92 (mua tối thiểu 20 con)",
+        20,
+        342,
+        "Lái còi và đèn khay (≈ 120 mA, điện trở nền 1 kΩ); thay MOSFET IRLZ44N vì 4 shop không có IRLZ44N",
+        0,
+        "s8050.jpg",
+        [
+          "Thế Giới IC: S8050-D NPN TO-92 (còn 290, mua tối thiểu 20)",
+          "Tuyết Nga 1.000/con",
+          "https://www.thegioiic.com/tim-kiem?q=s8050"
+        ]
+      ],
+      [
+        "LED trắng 5 mm siêu sáng (6 con) + điện trở",
+        1,
+        6000,
+        "Đèn khay; mỗi LED nối tiếp 100 Ω từ 5 V (≈ 19 mA)",
+        1,
+        "led_white_5mm.jpg"
+      ],
+      [
+        "Nút nhấn 12 mm (nút báo hỏng, đã có 3 cái)",
+        1,
+        3000,
+        "Đã có sẵn 3 cái, dùng 1; gắn trên quầy, nối GPIO 4, dùng kéo lên nội",
+        3,
+        "pushbutton_12mm.jpg"
+      ],
+      [
+        "Điện thoại dư làm camera IP (đã có)",
+        1,
+        0,
+        "Đặt phía trên khay trả, bắt Wi-Fi TramDungCu, chạy ứng dụng IP camera cục bộ (ví dụ IP Webcam trên Android), Pi 4 lấy từng khung hình JPEG qua HTTP; tắt khóa màn hình và tiết kiệm pin, giữ ứng dụng ở nền trước; phải thu ảnh huấn luyện bằng đúng điện thoại, độ cao và góc này",
+        1,
+        "",
+        [
+          "Đã có sẵn / tự làm",
+          "",
+          ""
+        ]
+      ],
+      [
+        "Cáp USB-C sạc cho điện thoại camera (đã có)",
+        1,
+        0,
+        "Cắm vào cổng USB-C còn trống của củ sạc 65 W để điện thoại vừa chạy vừa sạc",
+        1,
+        "",
+        [
+          "Đã có sẵn / tự làm",
+          "",
+          ""
+        ]
+      ],
+      [
+        "Giá đỡ / kẹp giữ điện thoại phía trên khay",
+        1,
+        30000,
+        "Tự làm từ Formex hoặc carton, hoặc mua kẹp điện thoại để bàn; phải chắc, không rung, giữ cố định độ cao và góc chụp",
+        0,
+        "",
+        [
+          "Tự làm hoặc mua tại tiệm phụ kiện điện thoại (chưa đối chiếu 4 shop)",
+          "",
+          ""
+        ]
+      ],
+      [
+        "Tấm đồng đục lỗ 9 × 15 cm (2 mặt)",
+        2,
+        18000,
+        "Hàn toàn bộ mạch chính trên 1 tấm; mua 2 tấm (1 dự phòng); tấm 7 × 9 cm không đủ chỗ cho ESP32 + 2 HX711 + header; giá ước tính từ lần đối chiếu trước, chưa kiểm tra lại",
+        0,
+        "",
+        [
+          "Tiệm điện tử / tạp hóa, hoặc Thế Giới IC, IC Dày Rồi (chưa đối chiếu lại)",
+          "",
+          ""
+        ]
+      ],
+      [
+        "Header cái 2,54 mm (hàng rào cái, cắt theo ý)",
+        1,
+        15000,
+        "2 hàng 15 chân hàn lên tấm để cắm ESP32 (tránh hàn trực tiếp, thay board dễ); thêm header cho RC522, LCD, 2 HX711; giá ước tính, chưa đối chiếu shop",
+        0,
+        "",
+        [
+          "Tiệm điện tử / tạp hóa (chưa đối chiếu 4 shop)",
+          "",
+          ""
+        ]
+      ]
     ]
-   ],
-   [
-    "Load cell 1 kg + module HX711 (bộ)",
-    2,
-    45060,
-    "1 dưới khay trả + 1 dưới hộp chứa đồ; giá = load cell 1 kg 33.060 + module HX711 12.000; HX711 cấp 3,3 V (không cấp 5 V); mỗi bộ cần 2 tấm đế; tổng khối lượng trong hộp (kể cả tấm đỡ) nên dưới 0,9 kg",
-    0,
-    "loadcell_hx711.jpg",
-    [
-     "Load cell: Thế Giới IC 33.060 (còn 85); HX711: IC Dày Rồi 12.000",
-     "HX711: Tuyết Nga 13.000, Thế Giới IC 14.820; bộ có sẵn đế mica (Tuyết Nga 85.000) không cần vì dùng tấm đế riêng",
-     "https://www.thegioiic.com/cam-bien-can-nang-load-cell-1kg-24bit-hx711"
+  },
+  {
+    "group": "C. Hộp chứa đồ (cân, servo khóa, LED, DHT11)",
+    "items": [
+      [
+        "Servo SG90",
+        1,
+        29640,
+        "Khóa nắp hộp chứa đồ; dùng MG90S (bánh răng kim loại) nếu chốt nặng",
+        0,
+        "servo_sg90.jpg",
+        [
+          "Thế Giới IC: SG90 servo 180 độ (còn 956)",
+          "IC Dày Rồi 35.000; Tuyết Nga 40.000; Nshop 34.000 (hết hàng)",
+          "https://www.thegioiic.com/tim-kiem?q=sg90"
+        ]
+      ],
+      [
+        "LED 5 mm đỏ + xanh lá (2 con mỗi màu)",
+        1,
+        4000,
+        "1 đỏ (khóa) + 1 xanh lá (mở), GPIO qua 330 Ω; chọn xanh lá loại thường (Vf ≈ 2,2 V), loại xanh ngọc Vf ≈ 3 V sẽ rất mờ ở 3,3 V (LED đã có sẵn)",
+        1,
+        "led_red_green.jpg"
+      ],
+      [
+        "Cảm biến nhiệt độ – độ ẩm DHT11 (đã có, thay DHT22)",
+        1,
+        0,
+        "Đã có sẵn DHT11 loại module 3 chân (đầu cắm header, đã có điện trở kéo lên) nên không mua DHT22. DHT11 đo 0 - 50 °C, sai số khoảng ±2 °C và ±5 %RH, đọc cách nhau ≥ 1 s, kém DHT22 (±0,5 °C): thông số khi đánh giá phải ghi theo DHT11 (báo cáo đã duyệt ghi DHT22). Đo nhiệt độ, độ ẩm trong hộp chứa đồ; GPIO 14",
+        1,
+        "dht22.jpg",
+        [
+          "Đã có sẵn",
+          "Nếu cần DHT22: Thế Giới IC 36.480 (còn 140); Tuyết Nga 37.000 (đang giảm); IC Dày Rồi 70.000",
+          "https://www.thegioiic.com/tim-kiem?q=dht22"
+        ]
+      ],
+      [
+        "Pin 18650 có mạch bảo vệ (hàng thật, 2000–2600 mAh)",
+        6,
+        40000,
+        "đã có 6 cell cho hộp (mỗi người mượn tối đa 4); dùng pin có mạch bảo vệ, đo điện áp ≥ 3,0 V và không phồng",
+        6,
+        "pin_18650.jpg"
+      ],
+      [
+        "Hộp đế pin 18650 loại 3 cell (nhựa, mỗi cell một ngăn)",
+        2,
+        8000,
+        "2 hộp 3 cell cho 6 pin; đặt trong ngăn pin riêng của hộp chứa đồ, giữ từng cell tách biệt",
+        0,
+        "",
+        [
+          "IC Dày Rồi: Hộp đế pin 18650 loại 3 cell",
+          "Thế Giới IC khay 2 cell 5.700",
+          "https://icdayroi.com/search?q=h%E1%BB%99p+%C4%91%E1%BA%BF+pin+18650"
+        ]
+      ]
     ]
-   ],
-   [
-    "Còi chip 5 V loại active",
-    1,
-    4560,
-    "Loại active: chỉ cần bật/tắt GPIO qua S8050, không cần PWM",
-    0,
-    "buzzer_5v.jpg",
-    [
-     "Thế Giới IC: TMB12A05 Buzzer Active 5VDC xuyên lỗ (còn 2.695)",
-     "IC Dày Rồi Buzzer 12095 5V 4.000",
-     "https://www.thegioiic.com/tim-kiem?q=buzzer+5v"
+  },
+  {
+    "group": "D. Nguồn và linh kiện phụ",
+    "items": [
+      [
+        "Củ sạc 65 W nhiều cổng (có sẵn), lấy 5 V từ một cổng USB-C",
+        1,
+        60000,
+        "Đã có; chỉ dùng cổng USB-C để ra 5 V (qua jack USB-C có dây) cho ESP32, servo và thanh nguồn 5 V trên tấm hàn; cổng này không dùng để sạc máy khác lúc chạy; servo mở lần lượt",
+        1,
+        "adapter_5v.jpg"
+      ],
+      [
+        "Jack nguồn USB-C cái có dây (đỏ +5 V, đen GND)",
+        1,
+        7000,
+        "Cắm cáp USB-C đầu C - C từ củ sạc 65 W (nhà có sẵn thì dùng). Trang bán không nói rõ có điện trở CC; nếu củ sạc không ra 5 V thì hàn 2 điện trở 5,1 kΩ từ CC1 và CC2 xuống GND. Không dùng mạch PD trigger; đo 5 V đúng cực bằng VOM trước khi nối",
+        0,
+        "",
+        [
+          "IC Dày Rồi: Jack nguồn Type-C kiểu gài, 2 dây đỏ/đen (còn hàng)",
+          "Nshop Đầu cổng Type-C 2P 1.000 (hết hàng; loại 2P không có chân CC nên củ sạc sẽ không ra điện)",
+          "https://icdayroi.com/jack-nguon-type-c-kieu-gai"
+        ]
+      ],
+      [
+        "Tụ hóa 1000 µF – 16 V",
+        2,
+        1596,
+        "1 sát chân nguồn servo, 1 trên thanh nguồn 5 V gần ESP32",
+        0,
+        "",
+        [
+          "Thế Giới IC: Tụ hóa 1000uF 16V 8x16mm xuyên lỗ (1.596/con)",
+          "Tuyết Nga 3.500 (15,4x10 mm)",
+          "https://www.thegioiic.com/tim-kiem?q=1000uf+16v"
+        ]
+      ],
+      [
+        "Tụ gốm 100 nF 50 V xuyên lỗ (10 con)",
+        10,
+        250,
+        "Lọc nguồn từng module",
+        0,
+        "",
+        [
+          "Điện Tử Tuyết Nga: Tụ gốm 100nF 50V (250/con)",
+          "Thế Giới IC có Tụ Gốm Tròn 100nF 50V",
+          "https://dientutuyetnga.com/search?q=104"
+        ]
+      ],
+      [
+        "Điện trở 1/4 W (100 Ω, 330 Ω, 1 kΩ, 4,7 kΩ, 5,1 kΩ, 10 kΩ)",
+        1,
+        15000,
+        "Mua gói mỗi loại 10 - 20 con; 5,1 kΩ cần 2 con cho dây USB-C; 100 Ω cho LED trắng",
+        0,
+        "",
+        [
+          "Mua gói tại tiệm điện tử (shop khác)",
+          "",
+          ""
+        ]
+      ],
+      [
+        "Cầu chì tự phục hồi (polyfuse) 2 A",
+        1,
+        2000,
+        "Bảo vệ đầu vào 5 V",
+        0,
+        "",
+        [
+          "IC Dày Rồi: Cầu chì tự phục hồi JK30-200 30 V 2 A (xuyên lỗ)",
+          "Thế Giới IC loại dán SMD 1.700 (không hàn tay được)",
+          "https://icdayroi.com/cau-chi-tu-phuc-hoi-jk30-200-30v-2a"
+        ]
+      ],
+      [
+        "Dây bus đực-cái 20 cm (4 gói, 40 sợi)",
+        1,
+        32000,
+        "Nối module rời (RC522, HX711, LCD, servo, DHT11) với header trên tấm hàn; chọn loại cái-cái hoặc đực-cái tùy header hàn trên tấm",
+        0,
+        "",
+        [
+          "IC Dày Rồi: Dây bus đực cái 20 cm loại tốt (gói 10 sợi, 8.000)",
+          "Thế Giới IC có dây bus 2 đầu đực-cái 20 cm",
+          "https://icdayroi.com/search?q=d%C3%A2y+bus+%C4%91%E1%BB%B1c+c%C3%A1i"
+        ]
+      ],
+      [
+        "Domino (terminal) 2 chân",
+        4,
+        2000,
+        "Chia 5 V và GND từ jack USB-C ra ba nhánh: servo, thanh nguồn 5 V trên tấm hàn, VIN ESP32 (qua 1N5819)",
+        0,
+        "",
+        [
+          "Tiệm điện tử / tạp hóa (chưa đối chiếu 4 shop)",
+          "",
+          ""
+        ]
+      ],
+      [
+        "Dây điện đơn lõi 0,5 mm (dây điện thoại), 5 m",
+        1,
+        10000,
+        "Đi dây nguồn và tín hiệu ở mặt dưới tấm đồng đục lỗ (tuốt đầu, hàn nối); dây nguồn nhánh servo dùng loại ≥ 0,5 mm²",
+        0,
+        "",
+        [
+          "Tiệm điện tử / tạp hóa (chưa đối chiếu 4 shop)",
+          "",
+          ""
+        ]
+      ],
+      [
+        "Dây nguồn đỏ đen 2 × 0,5 mm², 2 m",
+        1,
+        10000,
+        "Kéo 5 V và GND từ jack USB-C tới domino, từ domino tới servo và tấm hàn",
+        0,
+        "",
+        [
+          "Tiệm điện tử / tạp hóa (chưa đối chiếu 4 shop)",
+          "",
+          ""
+        ]
+      ],
+      [
+        "Mỏ hàn điện 60 W có đế + hút thiếc / bấc hút",
+        1,
+        70000,
+        "Mượn của phòng thực hành hoặc người trong nhóm thì bỏ khỏi cần mua (nhập SL đã có = 1); giá ước tính, chưa đối chiếu shop",
+        0,
+        "",
+        [
+          "Tiệm điện tử / tạp hóa (chưa đối chiếu 4 shop)",
+          "",
+          ""
+        ]
+      ],
+      [
+        "Thiếc hàn 0,8 mm + nhựa thông",
+        1,
+        25000,
+        "Hàn toàn bộ mạch trên tấm đồng đục lỗ (header, điện trở, transistor, tụ, polyfuse, diode) và dây load cell vào 2 HX711; ống co nhiệt bọc mối hàn dây",
+        0,
+        "",
+        [
+          "Tiệm điện tử / tạp hóa (chưa đối chiếu 4 shop)",
+          "",
+          ""
+        ]
+      ],
+      [
+        "USB flash 16 GB (sao lưu CSDL)",
+        1,
+        80000,
+        "Giá ước tính; dùng USB cũ nếu có. Cắm vào cổng USB của Pi 4 (script sao lưu hằng ngày)",
+        1,
+        ""
+      ],
+      [
+        "Diode Schottky 1N5819 (gói 10 con)",
+        1,
+        4000,
+        "Nối tiếp đường 5 V vào chân VIN để không cấp ngược lên cổng USB khi vừa cắm USB nạp code vừa có nguồn ngoài; hoặc chỉ cấp một nguồn tại một thời điểm",
+        0,
+        "",
+        [
+          "IC Dày Rồi: Diode schottky 1N5819 1A 40V (gói 10 con, 4.000)",
+          "Thế Giới IC 456/con",
+          "https://icdayroi.com/search?q=1n5819"
+        ]
+      ],
+      [
+        "Ống co nhiệt + dây rút nhựa (bộ nhỏ)",
+        1,
+        15000,
+        "Bọc mối hàn dây load cell, buộc gọn dây trong hộp",
+        0,
+        "",
+        [
+          "Tiệm điện tử / tạp hóa (chưa đối chiếu 4 shop)",
+          "",
+          ""
+        ]
+      ]
     ]
-   ],
-   [
-    "Transistor S8050 TO-92 (mua tối thiểu 20 con)",
-    20,
-    342,
-    "Lái còi và đèn khay (≈ 120 mA, điện trở nền 1 kΩ); thay MOSFET IRLZ44N vì 4 shop không có IRLZ44N",
-    0,
-    "s8050.jpg",
-    [
-     "Thế Giới IC: S8050-D NPN TO-92 (còn 290, mua tối thiểu 20)",
-     "Tuyết Nga 1.000/con",
-     "https://www.thegioiic.com/tim-kiem?q=s8050"
+  },
+  {
+    "group": "E. Cơ khí và mô hình hộp",
+    "items": [
+      [
+        "Tấm Formex 5 mm (khổ A2)",
+        1,
+        30000,
+        "Khay trả, hộp chứa đồ có nắp và vách ngăn ngăn pin, tấm đế load cell, giá đỡ camera + Pi (vật liệu không dẫn điện)",
+        0,
+        ""
+      ],
+      [
+        "Tấm xốp EVA (lót khay cắt theo hình dụng cụ)",
+        1,
+        20000,
+        "Lót khay, cắt theo hình dụng cụ",
+        0,
+        ""
+      ],
+      [
+        "Bản lề mini + chốt cửa",
+        1,
+        8000,
+        "Nắp hộp chứa đồ; servo chốt vào nắp để khóa, không có nắp thì không khóa được",
+        0,
+        ""
+      ],
+      [
+        "Ốc vít M3 (mạch) + ốc M4/M5 (load cell) + long đen, trụ đồng",
+        1,
+        25000,
+        "Kiểm tra cỡ lỗ ren của load cell khi nhận hàng; long đen làm đệm để thanh cân có khe uốn; thêm 1 ốc chặn quá tải dưới mỗi tấm đế (2 tấm: khay trả và hộp) (cách 1 mm)",
+        0,
+        ""
+      ]
     ]
-   ],
-   [
-    "LED trắng 5 mm siêu sáng (6 con) + điện trở",
-    1,
-    6000,
-    "Đèn khay; mỗi LED nối tiếp 100 Ω từ 5 V (≈ 19 mA)",
-    1,
-    "led_white_5mm.jpg"
-   ],
-   [
-    "Nút nhấn 12 mm (nút báo hỏng, đã có 3 cái)",
-    1,
-    3000,
-    "Đã có sẵn 3 cái, dùng 1; gắn trên quầy, nối GPIO 4, dùng kéo lên nội",
-    3,
-    "pushbutton_12mm.jpg"
-   ],
-   [
-    "Điện thoại dư làm camera IP (đã có)",
-    1,
-    0,
-    "Đặt phía trên khay trả, bắt Wi-Fi TramDungCu, chạy ứng dụng IP camera cục bộ (ví dụ IP Webcam trên Android), Pi 4 lấy từng khung hình JPEG qua HTTP; tắt khóa màn hình và tiết kiệm pin, giữ ứng dụng ở nền trước; phải thu ảnh huấn luyện bằng đúng điện thoại, độ cao và góc này",
-    1,
-    "",
-    [
-     "Đã có sẵn / tự làm",
-     "",
-     ""
-    ]
-   ],
-   [
-    "Cáp USB-C sạc cho điện thoại camera (đã có)",
-    1,
-    0,
-    "Cắm vào cổng USB-C còn trống của củ sạc 65 W để điện thoại vừa chạy vừa sạc",
-    1,
-    "",
-    [
-     "Đã có sẵn / tự làm",
-     "",
-     ""
-    ]
-   ],
-   [
-    "Giá đỡ / kẹp giữ điện thoại phía trên khay",
-    1,
-    30000,
-    "Tự làm từ Formex hoặc carton, hoặc mua kẹp điện thoại để bàn; phải chắc, không rung, giữ cố định độ cao và góc chụp",
-    0,
-    "",
-    [
-     "Tự làm hoặc mua tại tiệm phụ kiện điện thoại (chưa đối chiếu 4 shop)",
-     "",
-     ""
-    ]
-   ],
-   [
-    "Đế mở rộng ESP32 30 chân (cổng vít, screw terminal)",
-    1,
-    39000,
-    "ESP32 cắm vào đế, mỗi chân ra một cổng vít; kiểm tra nhãn ghi theo số GPIO và có đủ chân 4, 5, 13, 14, 16, 17, 18, 19, 21, 22, 23, 25, 26, 27, 32, 33, 34, 35",
-    0,
-    "",
-    [
-     "IC Dày Rồi: Đế mở rộng esp32 30 chân (chưa xác nhận tồn kho)",
-     "Điện Tử Tuyết Nga chỉ thấy loại 44 chân (50.000); Thế Giới IC không thấy",
-     "https://icdayroi.com/search?q=%C4%91%E1%BA%BF+ra+ch%C3%A2n+esp32"
-    ]
-   ],
-   [
-    "Breadboard 830 lỗ MB-102 (đã có 2 tấm)",
-    1,
-    21660,
-    "Đã có sẵn 2 tấm, dùng 1; cắm LED, điện trở, transistor S8050, mạch chuyển mức BSS138, thanh nguồn 5 V và 3,3 V; dán cố định vào tấm đế, chật thì dùng tấm thứ hai",
-    2,
-    "",
-    [
-     "Đã có sẵn",
-     "Nếu cần mua thêm: Thế Giới IC MB-102 830 lỗ 21.660 (còn 732)",
-     "https://www.thegioiic.com/tim-kiem?q=breadboard"
-    ]
-   ]
-  ]
- },
- {
-  "group": "C. Hộp chứa đồ (cân, servo khóa, LED, DHT22)",
-  "items": [
-   [
-    "Servo SG90",
-    1,
-    29640,
-    "Khóa nắp hộp chứa đồ; dùng MG90S (bánh răng kim loại) nếu chốt nặng",
-    0,
-    "servo_sg90.jpg",
-    [
-     "Thế Giới IC: SG90 servo 180 độ (còn 956)",
-     "IC Dày Rồi 35.000; Tuyết Nga 40.000; Nshop 34.000 (hết hàng)",
-     "https://www.thegioiic.com/tim-kiem?q=sg90"
-    ]
-   ],
-   [
-    "LED 5 mm đỏ + xanh lá (2 con mỗi màu)",
-    1,
-    4000,
-    "1 đỏ (khóa) + 1 xanh lá (mở), GPIO qua 330 Ω; chọn xanh lá loại thường (Vf ≈ 2,2 V), loại xanh ngọc Vf ≈ 3 V sẽ rất mờ ở 3,3 V (LED đã có sẵn)",
-    1,
-    "led_red_green.jpg"
-   ],
-   [
-    "Cảm biến nhiệt độ – độ ẩm DHT11 (đã có, thay DHT22)",
-    1,
-    0,
-    "Đã có sẵn DHT11 loại module 3 chân (đầu cắm header, đã có điện trở kéo lên) nên không mua DHT22. DHT11 đo 0 - 50 °C, sai số khoảng ±2 °C và ±5 %RH, đọc cách nhau ≥ 1 s, kém DHT22 (±0,5 °C): thông số khi đánh giá phải ghi theo DHT11 (báo cáo đã duyệt ghi DHT22). Đo nhiệt độ, độ ẩm trong hộp chứa đồ; GPIO 14",
-    1,
-    "dht22.jpg",
-    [
-     "Đã có sẵn",
-     "Nếu cần DHT22: Thế Giới IC 36.480 (còn 140); Tuyết Nga 37.000 (đang giảm); IC Dày Rồi 70.000",
-     "https://www.thegioiic.com/tim-kiem?q=dht22"
-    ]
-   ],
-   [
-    "Pin 18650 có mạch bảo vệ (hàng thật, 2000–2600 mAh)",
-    6,
-    40000,
-    "đã có 6 cell cho hộp (mỗi người mượn tối đa 4); dùng pin có mạch bảo vệ, đo điện áp ≥ 3,0 V và không phồng",
-    6,
-    "pin_18650.jpg"
-   ],
-   [
-    "Hộp đế pin 18650 loại 3 cell (nhựa, mỗi cell một ngăn)",
-    2,
-    8000,
-    "2 hộp 3 cell cho 6 pin; đặt trong ngăn pin riêng của hộp chứa đồ, giữ từng cell tách biệt",
-    0,
-    "",
-    [
-     "IC Dày Rồi: Hộp đế pin 18650 loại 3 cell",
-     "Thế Giới IC khay 2 cell 5.700",
-     "https://icdayroi.com/search?q=h%E1%BB%99p+%C4%91%E1%BA%BF+pin+18650"
-    ]
-   ]
-  ]
- },
- {
-  "group": "D. Nguồn và linh kiện phụ",
-  "items": [
-   [
-    "Củ sạc 65 W nhiều cổng (có sẵn), lấy 5 V từ một cổng USB-C",
-    1,
-    60000,
-    "Đã có; chỉ dùng cổng USB-C để ra 5 V (qua jack USB-C có dây) cho ESP32, servo và thanh nguồn breadboard; cổng này không dùng để sạc máy khác lúc chạy; servo mở lần lượt",
-    1,
-    "adapter_5v.jpg"
-   ],
-   [
-    "Jack nguồn USB-C cái có dây (đỏ +5 V, đen GND)",
-    1,
-    7000,
-    "Cắm cáp USB-C đầu C - C từ củ sạc 65 W (nhà có sẵn thì dùng). Trang bán không nói rõ có điện trở CC; nếu củ sạc không ra 5 V thì hàn 2 điện trở 5,1 kΩ từ CC1 và CC2 xuống GND. Không dùng mạch PD trigger; đo 5 V đúng cực bằng VOM trước khi nối",
-    0,
-    "",
-    [
-     "IC Dày Rồi: Jack nguồn Type-C kiểu gài, 2 dây đỏ/đen (còn hàng)",
-     "Nshop Đầu cổng Type-C 2P 1.000 (hết hàng; loại 2P không có chân CC nên củ sạc sẽ không ra điện)",
-     "https://icdayroi.com/jack-nguon-type-c-kieu-gai"
-    ]
-   ],
-   [
-    "Tụ hóa 1000 µF – 16 V",
-    2,
-    1596,
-    "1 sát chân nguồn servo, 1 trên thanh nguồn 5 V của breadboard gần ESP32",
-    0,
-    "",
-    [
-     "Thế Giới IC: Tụ hóa 1000uF 16V 8x16mm xuyên lỗ (1.596/con)",
-     "Tuyết Nga 3.500 (15,4x10 mm)",
-     "https://www.thegioiic.com/tim-kiem?q=1000uf+16v"
-    ]
-   ],
-   [
-    "Tụ gốm 100 nF 50 V xuyên lỗ (10 con)",
-    10,
-    250,
-    "Lọc nguồn từng module",
-    0,
-    "",
-    [
-     "Điện Tử Tuyết Nga: Tụ gốm 100nF 50V (250/con)",
-     "Thế Giới IC có Tụ Gốm Tròn 100nF 50V",
-     "https://dientutuyetnga.com/search?q=104"
-    ]
-   ],
-   [
-    "Điện trở 1/4 W (100 Ω, 330 Ω, 1 kΩ, 4,7 kΩ, 5,1 kΩ, 10 kΩ)",
-    1,
-    15000,
-    "Mua gói mỗi loại 10 - 20 con; 5,1 kΩ cần 2 con cho dây USB-C; 100 Ω cho LED trắng",
-    0,
-    "",
-    [
-     "Mua gói tại tiệm điện tử (shop khác)",
-     "",
-     ""
-    ]
-   ],
-   [
-    "Cầu chì tự phục hồi (polyfuse) 2 A",
-    1,
-    2000,
-    "Bảo vệ đầu vào 5 V",
-    0,
-    "",
-    [
-     "IC Dày Rồi: Cầu chì tự phục hồi JK30-200 30 V 2 A (xuyên lỗ)",
-     "Thế Giới IC loại dán SMD 1.700 (không hàn tay được)",
-     "https://icdayroi.com/cau-chi-tu-phuc-hoi-jk30-200-30v-2a"
-    ]
-   ],
-   [
-    "Dây bus đực-cái 20 cm (4 gói, 40 sợi)",
-    1,
-    32000,
-    "Nối module (RC522, HX711, DHT22, LCD, servo) với breadboard và đế vít; thêm vài sợi đực-đực nếu cần nối giữa hai hàng breadboard",
-    0,
-    "",
-    [
-     "IC Dày Rồi: Dây bus đực cái 20 cm loại tốt (gói 10 sợi, 8.000)",
-     "Thế Giới IC có dây bus 2 đầu đực-cái 20 cm",
-     "https://icdayroi.com/search?q=d%C3%A2y+bus+%C4%91%E1%BB%B1c+c%C3%A1i"
-    ]
-   ],
-   [
-    "Domino (terminal) 2 chân",
-    4,
-    2000,
-    "Chia 5 V và GND từ jack USB-C ra ba nhánh: servo, thanh nguồn breadboard, VIN ESP32 (qua 1N5819)",
-    0,
-    "",
-    [
-     "Tiệm điện tử / tạp hóa (chưa đối chiếu 4 shop)",
-     "",
-     ""
-    ]
-   ],
-   [
-    "Dây điện đơn lõi 0,5 mm (dây điện thoại), 5 m",
-    1,
-    10000,
-    "Nối đế vít ESP32 với breadboard (tuốt đầu, vặn vít và cắm lỗ breadboard)",
-    0,
-    "",
-    [
-     "Tiệm điện tử / tạp hóa (chưa đối chiếu 4 shop)",
-     "",
-     ""
-    ]
-   ],
-   [
-    "Dây nguồn đỏ đen 2 × 0,5 mm², 2 m",
-    1,
-    10000,
-    "Kéo 5 V và GND từ jack USB-C tới domino, từ domino tới servo và breadboard",
-    0,
-    "",
-    [
-     "Tiệm điện tử / tạp hóa (chưa đối chiếu 4 shop)",
-     "",
-     ""
-    ]
-   ],
-   [
-    "Thiếc hàn 0,8 mm + nhựa thông",
-    1,
-    25000,
-    "Cần cho 8 mối hàn dây load cell vào 2 HX711 và chân header module chưa hàn sẵn; mượn mỏ hàn nếu nhóm chưa có (mỏ hàn chưa có trong danh sách)",
-    0,
-    "",
-    [
-     "Tiệm điện tử / tạp hóa (chưa đối chiếu 4 shop)",
-     "",
-     ""
-    ]
-   ],
-   [
-    "USB flash 16 GB (sao lưu CSDL)",
-    1,
-    80000,
-    "Giá ước tính; dùng USB cũ nếu có. Cắm vào cổng USB của Pi 4 (script sao lưu hằng ngày)",
-    1,
-    ""
-   ],
-   [
-    "Diode Schottky 1N5819 (gói 10 con)",
-    1,
-    4000,
-    "Nối tiếp đường 5 V vào chân VIN để không cấp ngược lên cổng USB khi vừa cắm USB nạp code vừa có nguồn ngoài; hoặc chỉ cấp một nguồn tại một thời điểm",
-    0,
-    "",
-    [
-     "IC Dày Rồi: Diode schottky 1N5819 1A 40V (gói 10 con, 4.000)",
-     "Thế Giới IC 456/con",
-     "https://icdayroi.com/search?q=1n5819"
-    ]
-   ],
-   [
-    "Ống co nhiệt + dây rút nhựa (bộ nhỏ)",
-    1,
-    15000,
-    "Bọc mối hàn dây load cell, buộc gọn dây trong hộp",
-    0,
-    "",
-    [
-     "Tiệm điện tử / tạp hóa (chưa đối chiếu 4 shop)",
-     "",
-     ""
-    ]
-   ]
-  ]
- },
- {
-  "group": "E. Cơ khí và mô hình hộp",
-  "items": [
-   [
-    "Tấm Formex 5 mm (khổ A2)",
-    1,
-    30000,
-    "Khay trả, hộp chứa đồ có nắp và vách ngăn ngăn pin, tấm đế load cell, giá đỡ camera + Pi (vật liệu không dẫn điện)",
-    0,
-    ""
-   ],
-   [
-    "Tấm xốp EVA (lót khay cắt theo hình dụng cụ)",
-    1,
-    20000,
-    "Lót khay, cắt theo hình dụng cụ",
-    0,
-    ""
-   ],
-   [
-    "Bản lề mini + chốt cửa",
-    1,
-    8000,
-    "Nắp hộp chứa đồ; servo chốt vào nắp để khóa, không có nắp thì không khóa được",
-    0,
-    ""
-   ],
-   [
-    "Ốc vít M3 (mạch) + ốc M4/M5 (load cell) + long đen, trụ đồng",
-    1,
-    25000,
-    "Kiểm tra cỡ lỗ ren của load cell khi nhận hàng; long đen làm đệm để thanh cân có khe uốn; thêm 1 ốc chặn quá tải dưới mỗi tấm đế (2 tấm: khay trả và hộp) (cách 1 mm)",
-    0,
-    ""
-   ]
-  ]
- }
+  }
 ]

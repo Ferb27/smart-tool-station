@@ -4,7 +4,7 @@
 Đồ án nhóm 5 người, môn *Kiến trúc và giao thức IoT* (lý thuyết), trường ĐH Sư phạm Kỹ thuật TP. HCM, GVHD PGS-TS Phan Văn Ca.
 Repo: <https://github.com/Ferb27/smart-tool-station> (đang công khai, xem mục "Lưu ý khi đẩy lên GitHub").
 
-> **Cập nhật lần cuối: 29/11/2026.** Thiết kế đã chốt, báo cáo tóm tắt đã gửi và thầy đã duyệt đề tài. Dự án đang ở **đầu tuần 1** của kế hoạch 6 tuần: chưa lắp phần cứng, chưa có mã firmware, backend hay mô hình AI (các thư mục tương ứng mới có README khung). Mọi con số hiệu năng, độ trễ, công suất và giá trong tài liệu là **mục tiêu hoặc ước tính, chưa đo**.
+> **Cập nhật lần cuối: 5/12/2026.** Thiết kế đã chốt, báo cáo tóm tắt đã gửi và thầy đã duyệt đề tài. Dự án đang ở **đầu tuần 1** của kế hoạch 6 tuần: chưa lắp phần cứng, chưa có mã firmware, backend hay mô hình AI (các thư mục tương ứng mới có README khung). Mọi con số hiệu năng, độ trễ, công suất và giá trong tài liệu là **mục tiêu hoặc ước tính, chưa đo**.
 
 Mục lục: [1. Làm đến đâu](#1-làm-đến-đâu-và-việc-kế-tiếp) · [2. Hệ thống làm gì](#2-hệ-thống-làm-gì) · [3. Thiết kế hiện tại](#3-thiết-kế-hiện-tại-chuẩn) · [4. Linh kiện và chi phí](#4-linh-kiện-và-chi-phí) · [5. Phân công](#5-phân-công-và-kế-hoạch-6-tuần) · [6. Quyết định và lý do](#6-các-quyết-định-chính-và-lý-do) · [7. Chưa kiểm chứng](#7-chưa-kiểm-chứng-và-rủi-ro) · [8. Cấu trúc thư mục](#8-cấu-trúc-thư-mục-và-tài-liệu) · [9. Sinh lại tài liệu](#9-sinh-lại-tài-liệu) · [10. Quy ước làm việc](#10-quy-ước-làm-việc-và-lưu-ý)
 
@@ -15,13 +15,13 @@ Mục lục: [1. Làm đến đâu](#1-làm-đến-đâu-và-việc-kế-tiếp)
 - [x] Danh sách linh kiện đã đối chiếu giá 4 shop ([Excel](docs/DanhSachLinhKien.xlsx) hoặc [Google Sheet](https://docs.google.com/spreadsheets/d/1jxe7KYoajD4tbULfkbwj0lyRBEHPHdZ-VVd3OV9FmpE/edit), cùng nội dung), phân công 49 việc ([Excel](docs/PhanCongNhiemVu.xlsx) hoặc [Google Sheet](https://docs.google.com/spreadsheets/d/1H0jkMN80PzStsE3qExCUpDWDRg_--ve17otElM6tJnI/edit))
 - [x] Giao diện web mẫu với dữ liệu giả (`web-ui/`, theo thiết kế cũ), đặc tả MQTT bản nháp
 - [ ] Tuần 1: đặt mua linh kiện, cài Pi và Wi-Fi riêng, KiCad, thiết kế cơ khí, thử camera điện thoại
-- [ ] Tuần 2: dựng mạch trên breadboard, gia công quầy và hộp, firmware bản 1, backend khung
+- [ ] Tuần 2: hàn mạch trên tấm đồng đục lỗ, gia công quầy và hộp, firmware bản 1, backend khung
 - [ ] Tuần 3: thu ảnh và gán nhãn, huấn luyện chọn model, firmware cân, luật mượn/trả, web
 - [ ] Tuần 4: Wi-Fi + MQTT, dịch vụ AI, luồng trả, thông báo, ghép đầu - cuối
 - [ ] Tuần 5: kiểm thử và đo đạc (cân, AI, độ trễ, công suất, điện)
 - [ ] Tuần 6: báo cáo cuối, slide, video demo
 
-**Việc kế tiếp (tuần 1):** TV5 đặt mua linh kiện còn thiếu và cài Pi 4 + Wi-Fi riêng; TV2 kiểm tra thẻ sinh viên (13,56 MHz hay 125 kHz) và vẽ KiCad; TV3 nối dây breadboard và thiết kế hộp; TV4 thiết kế quầy, chuẩn bị vật phẩm, thử camera điện thoại; TV1 chốt đặc tả MQTT và viết sketch kiểm tra từng module. Trạng thái từng việc ghi ở `docs/PhanCongNhiemVu.xlsx` (cột "Trạng thái"); không rõ đã mua hàng chưa nên mục tuần 1 vẫn để chưa xong.
+**Việc kế tiếp (tuần 1):** TV5 đặt mua linh kiện còn thiếu và cài Pi 4 + Wi-Fi riêng; TV2 kiểm tra thẻ sinh viên (13,56 MHz hay 125 kHz) và vẽ KiCad; TV3 bố trí linh kiện trên tấm đồng đục lỗ và thiết kế hộp; TV4 thiết kế quầy, chuẩn bị vật phẩm, thử camera điện thoại; TV1 chốt đặc tả MQTT và viết sketch kiểm tra từng module. Trạng thái từng việc ghi ở `docs/PhanCongNhiemVu.xlsx` (cột "Trạng thái"); không rõ đã mua hàng chưa nên mục tuần 1 vẫn để chưa xong.
 
 ## 2. Hệ thống làm gì
 
@@ -45,7 +45,7 @@ Khi tài liệu khác trong repo nói khác phần này thì lấy phần này, 
 
 ### 3.1 Cấu hình phần cứng
 
-- **Một ESP32 DevKit (ESP32-WROOM-32, 30 chân)** điều khiển cả quầy trả và hộp chứa đồ, đặt sát nhau (dây tới hộp chỉ gồm tín hiệu số của HX711, servo, LED, DHT11). ESP32 cắm **đế mở rộng cổng vít (screw terminal)**, nối sang **breadboard 830 lỗ** bằng dây đơn lõi. Không dùng tấm đục lỗ; chỉ còn hàn dây load cell vào HX711 và chân header của vài module chưa hàn sẵn. Nếu hai thiết bị đặt xa nhau thì tách thành hai ESP32 (đang có sẵn board thứ hai).
+- **Một ESP32 DevKit (ESP32-WROOM-32, 30 chân)** điều khiển cả quầy trả và hộp chứa đồ, đặt sát nhau (dây tới hộp chỉ gồm tín hiệu số của HX711, servo, LED, DHT11). Mạch **hàn trên tấm đồng đục lỗ (perfboard)**, không dùng breadboard: ESP32 cắm vào hai hàng header cái hàn trên tấm; RC522, LCD, 2 HX711 nối bằng header hoặc dây; servo, DHT11, LED hộp nối ra hộp bằng dây. Nguyên lý do TV2 (Duy) vẽ trên KiCad, xem `Duy_tra_ket_qua/`. Nếu hai thiết bị đặt xa nhau thì tách thành hai ESP32 (đang có sẵn board thứ hai).
 - **Quầy trả:** RC522 (RFID 13,56 MHz, SPI), LCD 1602 + PCF8574 (I2C, qua mạch đổi mức BSS138 vì LCD cần 5 V), load cell 1 kg + HX711 dưới khay, còi active và đèn khay (6 LED trắng, mỗi LED 100 Ω, khoảng 120 mA) qua transistor S8050, nút báo hỏng. Camera là điện thoại dư (mục 3.4).
 - **Hộp chứa đồ:** load cell 1 kg + HX711 dưới tấm đỡ, 1 servo SG90 khóa nắp (một nắp bản lề, chốt servo), LED đỏ (khóa) và xanh (mở) qua 330 Ω, DHT11 (nhiệt độ, độ ẩm). Tổng khối lượng trong hộp kể cả tấm đỡ phải dưới khoảng 0,9 kg để không vượt tải 1 kg (4 dụng cụ khoảng 512 g, 6 cell khoảng 276 g, nên tấm đỡ cần nhẹ).
 - **Raspberry Pi 4 (4 GB):** gateway và Edge AI: Mosquitto, FastAPI + SQLite, dịch vụ AI, phát Wi-Fi riêng.
@@ -64,17 +64,31 @@ Khi tài liệu khác trong repo nói khác phần này thì lấy phần này, 
 | Hộp | LED đỏ, LED xanh | GPIO 16, 17 | 330 Ω |
 | Hộp | DHT11 | GPIO 14 | 1-wire, module 3 chân có sẵn điện trở kéo lên |
 
-Không dùng GPIO 6 - 11 (flash); GPIO 5 chỉ làm SS của RC522 (strapping); DOUT của HX711 dùng chân chỉ vào (34, 35). Cần board WROOM-32, không dùng WROVER (GPIO 16, 17 bị PSRAM chiếm). GPIO 14 phát xung PWM ngắn lúc khởi động, thường vô hại với DHT11. Khi chọn đế vít phải kiểm tra nhãn ghi theo số GPIO và có đủ các chân trên.
+Không dùng GPIO 6 - 11 (flash); GPIO 5 chỉ làm SS của RC522 (strapping); DOUT của HX711 dùng chân chỉ vào (34, 35). Cần board WROOM-32, không dùng WROVER (GPIO 16, 17 bị PSRAM chiếm). GPIO 14 phát xung PWM ngắn lúc khởi động, thường vô hại với DHT11. Bảng chân trùng với `Duy_tra_ket_qua/TramDungCu_T07_GPIO_Map.csv` (sơ đồ nguyên lý KiCad). Header cái phải đủ hai hàng 15 chân cho DevKit 30 chân.
 
 ![Sơ đồ khối phần cứng](docs/images/khoi_phancung.png)
 
 ### 3.3 Nguồn
 
 - **Pi 4:** nguồn USB-C 5,1 V - 3 A riêng (đã có). Mass của Pi tách riêng, hai bên chỉ nói chuyện qua Wi-Fi.
-- **ESP32, servo, breadboard:** 5 V lấy từ **cổng USB-C của củ sạc 65 W** qua **jack USB-C có dây** (đỏ +5 V, đen GND), vào domino rồi chia ba nhánh: (1) **servo, nguồn riêng**, tụ 1000 µF sát chân nguồn servo; (2) thanh nguồn 5 V của breadboard (LCD, đèn khay, còi); (3) VIN của ESP32 qua diode 1N5819. Đầu vào 5 V có polyfuse 2 A. **GND servo nối chung GND ESP32** (bắt buộc, nếu quên servo giật hoặc không chạy); servo chỉ nhận tín hiệu từ ESP32.
+- **ESP32, servo, tấm hàn:** 5 V lấy từ **cổng USB-C của củ sạc 65 W** qua **jack USB-C có dây** (đỏ +5 V, đen GND), vào domino rồi chia ba nhánh: (1) **servo, nguồn riêng**, tụ 1000 µF sát chân nguồn servo; (2) thanh nguồn 5 V trên tấm hàn (LCD, đèn khay, còi); (3) VIN của ESP32 qua diode 1N5819. Đầu vào 5 V có polyfuse 2 A. **GND servo nối chung GND ESP32** (bắt buộc, nếu quên servo giật hoặc không chạy); servo chỉ nhận tín hiệu từ ESP32.
 - **3,3 V** cho RC522, 2 HX711, DHT11 lấy từ chân 3V3 của ESP32.
 - **Củ sạc PD** chỉ ra 5 V khi thấy điện trở 5,1 kΩ ở chân CC của thiết bị: jack USB-C có thể đã có sẵn, nếu cắm vào không ra 5 V thì hàn 2 điện trở 5,1 kΩ từ CC1 và CC2 xuống GND. **Không dùng mạch PD trigger.** Đo 5 V đúng cực bằng VOM trước khi nối. Loại jack "Type-C 2P" không có chân CC nên không dùng được.
 - Điện thoại camera sạc riêng bằng cổng USB-C còn trống của củ sạc.
+
+**Ngân sách dòng điện** (nhánh 5 V từ củ sạc, ước tính từ datasheet, chưa đo; bảng đầy đủ có công thức và nguồn số liệu ở [docs/NganSachDongDien.xlsx](docs/NganSachDongDien.xlsx), sinh bằng `tools/ngan_sach_dong_dien.py`):
+
+| Nhánh | Chờ (mA) | Làm việc (mA) | Đỉnh (mA) | Gồm |
+|---|---|---|---|---|
+| VIN ESP32 (cả tải 3,3 V) | 128 | 186 | 334 | ESP32, RC522, 2 HX711 + load cell, DHT11, LED, dòng nền S8050 |
+| Thanh nguồn 5 V | 30 | 180 | 200 | LCD (đèn nền), đèn khay 6 LED, còi |
+| Servo | 10 | 250 | 650 | SG90: chờ, quay, kẹt |
+| **Tổng** | **168** | **616** | **1184** | 0,84 W, 3,08 W, 5,92 W ở 5 V |
+
+- Polyfuse 2 A (giảm còn khoảng 1,6 A khi nóng) còn dự trữ 1,35 lần ở dòng đỉnh; cổng USB-C 5 V / 3 A dự trữ 2,5 lần.
+- Điện áp VIN của ESP32 ở dòng đỉnh khoảng 4,53 V (sau polyfuse và 1N5819), chỉ hơn mức tối thiểu cho bộ điều áp 3,3 V (khoảng 4,4 V) 0,13 V. Servo kẹt có thể làm ESP32 sụt nguồn nên cần tụ 1000 µF, dây nguồn ≥ 0,5 mm² ngắn, và ngắt PWM servo sau khi quay xong.
+- Công suất toàn hệ thống (cộng Pi 4, không tính điện thoại camera): chờ khoảng 4,8 W, đang xử lý ảnh khoảng 8,8 W, mở khóa khoảng 7,1 W. Mục tiêu dưới 10 W còn dự trữ khoảng 1,2 W ở kịch bản xấu nhất thực tế; con số "khoảng 6 W" trong báo cáo đã duyệt thấp hơn các giá trị này.
+- Điện trở nền transistor đèn khay trong sơ đồ hiện là 220 Ω (11,8 mA, sát giới hạn GPIO), nên đổi 470 Ω (5,5 mA, S8050 vẫn đủ cho 120 mA).
 
 ### 3.4 Camera: điện thoại dư làm camera IP (thầy cho phép dùng cho bản demo)
 
@@ -120,7 +134,7 @@ Không dùng GPIO 6 - 11 (flash); GPIO 5 chỉ làm SS của RC522 (strapping); 
 | Độ trễ đặt đồ lên khay đến mở hộp | ≤ 3 s (ước tính 1,9 - 2,2 s, chưa đo) |
 | Phát hiện ESP32 mất kết nối | ≤ 60 s (keepalive 30 s, Last Will) |
 | Nhiệt độ / độ ẩm | báo cáo đã duyệt ghi ±0,5 °C / ±5 %RH (DHT22); **DHT11 thực tế khoảng ±2 °C / ±5 %RH**, đánh giá theo DHT11; cảnh báo khi độ ẩm > 70 % |
-| Công suất | dưới 10 W (ước tính khoảng 6 W, chưa đo) |
+| Công suất | dưới 10 W (ước tính 4,8 - 8,8 W tùy kịch bản, chưa đo; xem mục 3.3) |
 
 Luật: tối đa 4 cell pin mỗi người; còn ≤ 2 cell thì cảnh báo sắp hết; trả thiếu pin thì ghi nợ và báo quản lý; trả pin phải đặt riêng, không lẫn dụng cụ; nhắc quá hạn (quét 5 phút, tối đa 1 lần/ngày) qua Telegram/Email; đăng nhập sinh viên bằng MSSV + PIN 6 số (băm pbkdf2), quản lý bằng mật khẩu, cookie phiên 8 giờ; đăng ký thẻ mới qua quầy (chế độ enroll, chặn UID trùng).
 
@@ -132,11 +146,11 @@ Hai giao diện: **trang sinh viên** (điện thoại: thông tin, đang mượ
 
 ## 4. Linh kiện và chi phí
 
-Nguồn chuẩn: [docs/DanhSachLinhKien.xlsx](docs/DanhSachLinhKien.xlsx) (sinh từ `tools/parts.json`), có bản [Google Sheet](https://docs.google.com/spreadsheets/d/1jxe7KYoajD4tbULfkbwj0lyRBEHPHdZ-VVd3OV9FmpE/edit) cùng nội dung (cột "Link" và "Giá ở shop khác" ghi cách mua). Hai bản được sửa riêng; khi đổi linh kiện thì sửa `tools/parts.json`, sinh lại Excel rồi cập nhật Sheet. Giá đối chiếu ngày 29/11/2026 trên Thế Giới IC, IC Dày Rồi, Điện Tử Tuyết Nga, Nshop; giá và tồn kho đổi liên tục, kiểm tra lại khi đặt. Tổng toàn bộ khoảng 3,19 triệu đồng, **cần mua thêm 467.325 đồng**.
+Nguồn chuẩn: [docs/DanhSachLinhKien.xlsx](docs/DanhSachLinhKien.xlsx) (sinh từ `tools/parts.json`), có bản [Google Sheet](https://docs.google.com/spreadsheets/d/1jxe7KYoajD4tbULfkbwj0lyRBEHPHdZ-VVd3OV9FmpE/edit) cùng nội dung (cột "Link" và "Giá ở shop khác" ghi cách mua). Hai bản được sửa riêng; khi đổi linh kiện thì sửa `tools/parts.json`, sinh lại Excel rồi cập nhật Sheet. Giá đối chiếu ngày 29/11/2026 trên Thế Giới IC, IC Dày Rồi, Điện Tử Tuyết Nga, Nshop; giá và tồn kho đổi liên tục, kiểm tra lại khi đặt. Tổng toàn bộ khoảng 3,25 triệu đồng, **cần mua thêm 549.325 đồng** (đã tính tấm đồng đục lỗ, header, mỏ hàn; giá ba món này ước tính, chưa đối chiếu shop).
 
-**Đã có sẵn:** Pi 4 + microSD + nguồn USB-C + tản nhiệt, 2 ESP32 DevKit (dùng 1, 1 dự phòng) + 2 cáp micro USB, LCD 1602 + I2C, LED (6 trắng, đỏ, xanh), 6 pin 18650 có mạch bảo vệ, USB flash, củ sạc 65 W (1 USB-A, 2 USB-C), điện thoại dư + cáp USB-C, 2 breadboard, 3 nút nhấn, DHT11 (module 3 chân).
+**Đã có sẵn:** Pi 4 + microSD + nguồn USB-C + tản nhiệt, 2 ESP32 DevKit (dùng 1, 1 dự phòng) + 2 cáp micro USB, LCD 1602 + I2C, LED (6 trắng, đỏ, xanh), 6 pin 18650 có mạch bảo vệ, USB flash, củ sạc 65 W (1 USB-A, 2 USB-C), điện thoại dư + cáp USB-C, 3 nút nhấn, DHT11 (module 3 chân). 2 breadboard có sẵn nhưng không dùng cho mạch chính (chỉ để thử nhanh từng module nếu cần).
 
-**Cần mua (đơn giá, shop đề xuất):** RC522 + thẻ 28.728 (Thế Giới IC); mạch đổi mức BSS138 5.745; 2 bộ load cell 1 kg + HX711 45.060/bộ (load cell Thế Giới IC, HX711 IC Dày Rồi); còi active 4.560; S8050 × 20 342/con (mua tối thiểu 20); servo SG90 29.640; đế mở rộng ESP32 30 chân cổng vít 39.000 (IC Dày Rồi, **chưa xác nhận tồn kho**); 2 hộp đế pin 18650 loại 3 cell 8.000; jack USB-C có dây 7.000; tụ 1000 µF × 2, tụ gốm 100 nF, điện trở (cần 2 con 5,1 kΩ), polyfuse 2 A (loại xuyên lỗ), 1N5819, dây bus 4 gói, domino × 4, dây điện, dây nguồn, thiếc hàn, ống co nhiệt; giá đỡ điện thoại 30.000 (tự làm hoặc mua); Formex, xốp EVA, bản lề, ốc vít. Dây điện, domino, thiếc, ống co nhiệt, Formex... chưa đối chiếu 4 shop (mua tiệm). **Chưa có mỏ hàn trong danh sách**: cần mượn mỏ hàn cho khoảng 8 mối dây load cell và header module.
+**Cần mua (đơn giá, shop đề xuất):** RC522 + thẻ 28.728 (Thế Giới IC); mạch đổi mức BSS138 5.745; 2 bộ load cell 1 kg + HX711 45.060/bộ (load cell Thế Giới IC, HX711 IC Dày Rồi); còi active 4.560; S8050 × 20 342/con (mua tối thiểu 20); servo SG90 29.640; 2 tấm đồng đục lỗ 9 × 15 cm 18.000/tấm và header cái 2,54 mm 15.000 (ước tính); 2 hộp đế pin 18650 loại 3 cell 8.000; jack USB-C có dây 7.000; tụ 1000 µF × 2, tụ gốm 100 nF, điện trở (cần 2 con 5,1 kΩ), polyfuse 2 A (loại xuyên lỗ), 1N5819, dây bus 4 gói, domino × 4, dây điện, dây nguồn, thiếc hàn, mỏ hàn 70.000 (ước tính, mượn được thì bỏ), ống co nhiệt; giá đỡ điện thoại 30.000 (tự làm hoặc mua); Formex, xốp EVA, bản lề, ốc vít. Dây điện, domino, thiếc, ống co nhiệt, Formex... chưa đối chiếu 4 shop (mua tiệm). Hàn toàn bộ mạch nên cần mỏ hàn, thiếc, bấc hút thiếc.
 
 ## 5. Phân công và kế hoạch 6 tuần
 
@@ -145,7 +159,7 @@ Nhóm 5 người, gọi theo thành viên 1 - 5 (tên và MSSV có trên bìa, x
 | Thành viên | Mảng |
 |---|---|
 | TV1 (nhóm trưởng, 18 việc) | **Viết toàn bộ code** (firmware ESP32, backend, web, dịch vụ AI; Claude hỗ trợ), **huấn luyện AI**, đặc tả MQTT, tích hợp, kiểm thử lỗi |
-| TV2 (7 việc) | Quầy trả: kiểm tra thẻ, KiCad toàn hệ, dựng mạch quầy trên breadboard + hàn dây load cell, nguồn chung, hiệu chuẩn và đo cân khay |
+| TV2 (7 việc) | Quầy trả: kiểm tra thẻ, KiCad toàn hệ, hàn mạch quầy và mạch chính trên tấm đồng đục lỗ + hàn dây load cell, nguồn chung, hiệu chuẩn và đo cân khay |
 | TV3 (7 việc) | Hộp chứa đồ: sơ đồ nối dây, dựng phần hộp, cơ khí hộp, hiệu chuẩn cân hộp, đếm pin, đo điện |
 | TV4 (7 việc) | Quầy trả và dữ liệu ảnh: cơ khí quầy, giá đỡ điện thoại, vật phẩm, cài IP camera, **thu thập ảnh huấn luyện**, tập kiểm thử |
 | TV5 (10 việc) | Pi 4 và mạng, mua hàng và kiểm hàng, **gán nhãn ảnh cho TV1**, Telegram/email, thử web trên điện thoại, đo độ trễ và công suất, tổng hợp báo cáo, slide |
@@ -160,24 +174,26 @@ Thứ tự thay đổi thiết kế (từ cũ đến mới):
 2. **2 ngăn dụng cụ + hộc pin, 4 load cell, 3 servo → một hộp chứa đồ, 2 load cell, 1 servo.** Hộp thứ hai chỉ lặp lại chức năng; 2 load cell (khay + hộp) giữ được luồng "AI + cân" ở khay. Đổi lại hộp mở là chạm được mọi món, chỉ phát hiện món lấy nhầm bằng độ đổi khối lượng.
 3. **Pi Camera OV5647 → điện thoại dư làm camera IP** (hàng 89k nghi giả, thầy cho phép cho demo).
 4. **Hai ESP32 (Node A và B) → một ESP32.** Tổng 18 chân dùng, còn trống nhiều GPIO; hai thiết bị đặt sát nhau trong demo. Last Will đổi thành `lab/ctrl/status`.
-5. **PCB đục lỗ hàn tay → đế vít + breadboard** (ít hàn). Vẫn vẽ sơ đồ nguyên lý trên KiCad vì thầy yêu cầu quy trình thiết kế đầy đủ.
+5. **PCB đục lỗ hàn tay → đế vít + breadboard** (ít hàn), sau đó bị thay bởi mục 10. Vẫn vẽ sơ đồ nguyên lý trên KiCad vì thầy yêu cầu quy trình thiết kế đầy đủ.
 6. **IRLZ44N → S8050** cho đèn khay và còi (không shop nào trong 4 shop có IRLZ44N; S8050 chịu 1,5 A, đủ cho khoảng 120 mA).
 7. **Jack DC + củ sạc điện thoại 5 V → jack USB-C có dây từ củ sạc 65 W** (củ có sẵn, cổng USB-A bị chia công suất khi dùng nhiều cổng, cổng USB-C cần điện trở CC).
 8. **DHT22 → DHT11** (đã có sẵn, ba chân, đầu cắm header); chấp nhận sai số lớn hơn và đánh giá theo DHT11.
 9. Truyền thông chọn **Wi-Fi + MQTT** thay vì LoRa, Zigbee, BLE hay có dây: không thêm phần cứng, tầm vài mét, MQTT có QoS, retained, Last Will. Zigbee và LoRa cần thêm module vì ESP32-WROOM-32 và Pi 4 không có sóng 802.15.4 hay LoRa.
+10. **Breadboard + đế vít → hàn trên tấm đồng đục lỗ** (5/12/2026). Lý do: thầy nói (buổi 3/12) mạch thử trên board phát triển và breadboard chỉ kiểm chức năng, không đánh giá được công suất, kích thước, độ tin cậy; mạch hàn chắc hơn và đo được sát sản phẩm hơn. Hệ quả: danh sách linh kiện (bỏ đế vít, thêm tấm đồng đục lỗ, header cái, mỏ hàn) và phân công (T07, T08, T09, T14, T15, T18, T44, T45) đã cập nhật ngày 5/12/2026; ESP32 cắm header cái nên không còn cần đế vít.
 
 **Quy trình thiết kế thầy yêu cầu** (ghi âm 29/11/2026): nhu cầu người dùng → yêu cầu kỹ thuật (chức năng + thông số) → sơ đồ khối suy ra từ chức năng → chọn linh kiện dựa trên thông số, có so sánh phương án → sơ đồ nguyên lý → lắp ráp → đo lại đối chiếu thông số; chưa đạt thì giải thích và cải tiến. Hai loại sai số của cân: sai số so với giá trị thật (hiệu chuẩn) và sai số giữa các lần đo do nhiễu (bộ lọc trung bình). **Mọi con số "đạt" trong báo cáo cuối phải có số đo thật**, không viết "ổn định", "tiết kiệm năng lượng" khi chưa đo.
 
 ## 7. Chưa kiểm chứng và rủi ro
 
 - **Thẻ sinh viên** chưa kiểm tra có phải 13,56 MHz không (nếu là 125 kHz phải đổi sang RDM6300, UART).
-- **Đế vít ESP32** chưa xác nhận tồn kho, nhãn theo số GPIO và có đủ chân (4, 5, 13, 14, 16, 17, 18, 19, 21, 22, 23, 25, 26, 27, 32, 33, 34, 35).
+- **Mạch hàn** chưa làm; chưa có bố trí linh kiện trên tấm đồng. Giá tấm đồng, header, mỏ hàn là ước tính, chưa đối chiếu shop. Chưa có mô phỏng trước khi hàn (thầy nói quy trình chuẩn là nguyên lý, mô phỏng, rồi mới thi công).
+- **Sơ đồ KiCad của Duy** (`Duy_tra_ket_qua/`) còn ghi DHT22 và "Breadboard 830" ở tiêu đề, có điện trở kéo lên 4,7 kΩ ngoài cho DHT (module 3 chân đã có sẵn); chỉ có file `.net` và `.pdf`, chưa có `.kicad_sch` để sửa.
 - **Bảng chân** là đề xuất, chưa chạy thật. **Địa chỉ I2C của LCD** (0x27 hay 0x3F) và **chân RATE của HX711** (cần 10 mẫu/s) chưa kiểm tra.
 - **Tải load cell của hộp:** tổng khoảng 790 g chưa kể tấm đỡ, sát giới hạn 1 kg; chưa cân thử tấm đỡ thật. Nếu vượt thì đổi hộp sang load cell 5 kg (sai số lớn hơn) hoặc giảm số pin.
 - **Sai số theo vị trí đặt vật trên khay** (một load cell dưới khay lớn) chưa đo; cần thử 5 vị trí. Chưa thử lực khóa của SG90 trên chốt thật (khoảng 1,8 kg·cm).
 - **Jack USB-C** chưa biết có điện trở CC sẵn không; củ sạc 65 W chia công suất giữa các cổng khi dùng nhiều cổng, cần đo 5 V lúc servo và đèn cùng chạy (không tụt dưới 4,7 V). Pi 4 vừa chạy AI, phát Wi-Fi vừa cấp điện cho điện thoại tethering, USB flash và quạt có thể báo thiếu điện: theo dõi `vcgencmd get_throttled`.
 - **Camera điện thoại:** độ trễ lấy ảnh qua Wi-Fi chưa đo; ứng dụng phải giữ ở nền trước, điện thoại có thể nóng và hao pin.
-- **Model AI** và hai mục tiêu ≥ 90 % / ≤ 0,5 s chưa có số liệu. **Độ trễ 1,9 - 2,2 s và công suất khoảng 6 W** chỉ là ước tính.
+- **Model AI** và hai mục tiêu ≥ 90 % / ≤ 0,5 s chưa có số liệu. **Độ trễ 1,9 - 2,2 s** chỉ là ước tính; công suất và dòng điện ở mục 3.3 cũng mới là ước tính từ datasheet.
 - **DHT11** sai số lớn hơn thông số trong báo cáo đã duyệt.
 - **Tài liệu cũ hơn thiết kế (chưa sửa):** [báo cáo đầy đủ](docs/BaoCaoYTuong.pdf) (2 ngăn + hộc pin, 4 load cell, 3 servo, Node A và B, camera Pi, DHT22); [docs/hardware_checklist.md](docs/hardware_checklist.md) (còn các mục camera CSI, hàn mạch); `web-ui/` (sơ đồ tủ 2 ngăn + hộc pin); `pi/backend/config/*.example` (hai node, IP .11/.12 cũ, user `kioska`/`cabb`); [docs/mqtt_spec.md](docs/mqtt_spec.md) mới chỉ có ghi chú đầu trang cho thiết kế 1 ESP32.
 
@@ -190,6 +206,7 @@ firmware/node_b   Firmware ESP32 phần hộp chứa đồ (khung)
 pi/backend        Backend FastAPI, CSDL SQLite, cấu hình mẫu cho Pi (config/)
 pi/ai             Thu ảnh, huấn luyện, mô hình TFLite, dịch vụ suy luận (khung)
 hardware/kicad    Sơ đồ nguyên lý và nối dây (khung)
+Duy_tra_ket_qua/  Kết quả việc T07 của Duy: netlist KiCad, PDF sơ đồ nguyên lý, bảng chân (chưa có file .kicad_sch)
 web-ui/           Giao diện web mẫu (HTML, CSS, JavaScript, dữ liệu giả)
 tools/            Script sinh lại báo cáo, bìa, sơ đồ, Excel (xem mục 9)
 ```
@@ -203,6 +220,7 @@ tools/            Script sinh lại báo cáo, bìa, sơ đồ, Excel (xem mục
 | [docs/PhanCongNhiemVu.xlsx](docs/PhanCongNhiemVu.xlsx) ([Google Sheet](https://docs.google.com/spreadsheets/d/1H0jkMN80PzStsE3qExCUpDWDRg_--ve17otElM6tJnI/edit)) | 49 việc cho 5 thành viên, cột trạng thái | **Chuẩn** |
 | [docs/mqtt_spec.md](docs/mqtt_spec.md) | Topic, payload, QoS, ACL, OTA | Nháp, có ghi chú 1 ESP32 |
 | [docs/hardware_checklist.md](docs/hardware_checklist.md) | Điểm chưa xác minh trên phần cứng và cách kiểm tra | Một phần cũ |
+| [docs/NganSachDongDien.xlsx](docs/NganSachDongDien.xlsx) | Ngân sách dòng điện theo nhánh và kịch bản, kiểm tra polyfuse, cổng USB-C, điện áp VIN, công suất toàn hệ thống | Mới, số ước tính |
 | [docs/HuongDanChupAnh.md](docs/HuongDanChupAnh.md) | Hướng dẫn chụp, đặt tên, duyệt và chia tập ảnh huấn luyện (T21, T22) | Mới |
 | [docs/ui_research.md](docs/ui_research.md) | So sánh template và hướng thiết kế giao diện | Tham khảo |
 | `docs/images/` | Hình báo cáo (`.png`, `.pdf`, `.svg`), ảnh giao diện, ảnh linh kiện (`parts/SOURCES.md` ghi nguồn) | |
