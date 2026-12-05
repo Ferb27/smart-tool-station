@@ -12,7 +12,7 @@ Mục lục: [1. Làm đến đâu](#1-làm-đến-đâu-và-việc-kế-tiếp)
 
 - [x] Báo cáo tóm tắt đã gửi, thầy đã duyệt đề tài
 - [x] Thiết kế chốt (quầy trả + 1 hộp chứa đồ, 1 ESP32, camera điện thoại, 2 load cell, nguồn USB-C), xem mục 3
-- [x] Danh sách linh kiện đã đối chiếu giá 4 shop ([Excel](docs/DanhSachLinhKien.xlsx) và Google Sheet "Danh sách linh kiện - Trạm mượn trả dụng cụ thông minh", cùng nội dung), phân công 49 việc ([docs/PhanCongNhiemVu.xlsx](docs/PhanCongNhiemVu.xlsx))
+- [x] Danh sách linh kiện đã đối chiếu giá 4 shop ([Excel](docs/DanhSachLinhKien.xlsx) hoặc [Google Sheet](https://docs.google.com/spreadsheets/d/1jxe7KYoajD4tbULfkbwj0lyRBEHPHdZ-VVd3OV9FmpE/edit), cùng nội dung), phân công 49 việc ([Excel](docs/PhanCongNhiemVu.xlsx) hoặc [Google Sheet](https://docs.google.com/spreadsheets/d/1H0jkMN80PzStsE3qExCUpDWDRg_--ve17otElM6tJnI/edit))
 - [x] Giao diện web mẫu với dữ liệu giả (`web-ui/`, theo thiết kế cũ), đặc tả MQTT bản nháp
 - [ ] Tuần 1: đặt mua linh kiện, cài Pi và Wi-Fi riêng, KiCad, thiết kế cơ khí, thử camera điện thoại
 - [ ] Tuần 2: dựng mạch trên breadboard, gia công quầy và hộp, firmware bản 1, backend khung
@@ -132,7 +132,7 @@ Hai giao diện: **trang sinh viên** (điện thoại: thông tin, đang mượ
 
 ## 4. Linh kiện và chi phí
 
-Nguồn chuẩn: [docs/DanhSachLinhKien.xlsx](docs/DanhSachLinhKien.xlsx) (sinh từ `tools/parts.json`), có bản Google Sheet cùng nội dung (cột "Link" và "Giá ở shop khác" ghi cách mua). Giá đối chiếu ngày 29/11/2026 trên Thế Giới IC, IC Dày Rồi, Điện Tử Tuyết Nga, Nshop; giá và tồn kho đổi liên tục, kiểm tra lại khi đặt. Tổng toàn bộ khoảng 3,19 triệu đồng, **cần mua thêm 467.325 đồng**.
+Nguồn chuẩn: [docs/DanhSachLinhKien.xlsx](docs/DanhSachLinhKien.xlsx) (sinh từ `tools/parts.json`), có bản [Google Sheet](https://docs.google.com/spreadsheets/d/1jxe7KYoajD4tbULfkbwj0lyRBEHPHdZ-VVd3OV9FmpE/edit) cùng nội dung (cột "Link" và "Giá ở shop khác" ghi cách mua). Hai bản được sửa riêng; khi đổi linh kiện thì sửa `tools/parts.json`, sinh lại Excel rồi cập nhật Sheet. Giá đối chiếu ngày 29/11/2026 trên Thế Giới IC, IC Dày Rồi, Điện Tử Tuyết Nga, Nshop; giá và tồn kho đổi liên tục, kiểm tra lại khi đặt. Tổng toàn bộ khoảng 3,19 triệu đồng, **cần mua thêm 467.325 đồng**.
 
 **Đã có sẵn:** Pi 4 + microSD + nguồn USB-C + tản nhiệt, 2 ESP32 DevKit (dùng 1, 1 dự phòng) + 2 cáp micro USB, LCD 1602 + I2C, LED (6 trắng, đỏ, xanh), 6 pin 18650 có mạch bảo vệ, USB flash, củ sạc 65 W (1 USB-A, 2 USB-C), điện thoại dư + cáp USB-C, 2 breadboard, 3 nút nhấn, DHT11 (module 3 chân).
 
@@ -140,7 +140,7 @@ Nguồn chuẩn: [docs/DanhSachLinhKien.xlsx](docs/DanhSachLinhKien.xlsx) (sinh 
 
 ## 5. Phân công và kế hoạch 6 tuần
 
-Nhóm 5 người, gọi theo thành viên 1 - 5 (tên và MSSV có trên bìa, xem mục 10). Chi tiết 49 việc (mã T01 - T49, tuần, phụ thuộc, tiêu chí xong, cột trạng thái chọn từ danh sách) ở [docs/PhanCongNhiemVu.xlsx](docs/PhanCongNhiemVu.xlsx).
+Nhóm 5 người, gọi theo thành viên 1 - 5 (tên và MSSV có trên bìa, xem mục 10). Chi tiết 49 việc (mã T01 - T49, tuần, phụ thuộc, tiêu chí xong, cột trạng thái chọn từ danh sách) ở [docs/PhanCongNhiemVu.xlsx](docs/PhanCongNhiemVu.xlsx) và bản [Google Sheet](https://docs.google.com/spreadsheets/d/1H0jkMN80PzStsE3qExCUpDWDRg_--ve17otElM6tJnI/edit) để cả nhóm cùng cập nhật trạng thái (điền tên vào tab "Thành viên"). **Sheet là nơi theo dõi tiến độ chính**; Excel trong repo chỉ là bản gốc để sinh lại, đừng chạy `tasks.py` khi Sheet đã có trạng thái vì sẽ ghi đè cột trạng thái trong Excel.
 
 | Thành viên | Mảng |
 |---|---|
@@ -199,8 +199,8 @@ tools/            Script sinh lại báo cáo, bìa, sơ đồ, Excel (xem mục
 | [docs/BaoCaoRutGon.pdf](docs/BaoCaoRutGon.pdf) | Báo cáo tóm tắt 11 trang gồm bìa (nhu cầu, yêu cầu kỹ thuật, sơ đồ khối, chọn linh kiện, nguyên lý, phương án đánh giá) | **Bản đã gửi thầy duyệt, giữ nguyên** (chỉ khác ở DHT11) |
 | [docs/BiaBaoCao.pdf](docs/BiaBaoCao.pdf) | Bìa 1 trang (đã ghép vào báo cáo tóm tắt) | có tên và MSSV |
 | [docs/BaoCaoYTuong.pdf](docs/BaoCaoYTuong.pdf) | Báo cáo đầy đủ 21 trang | Cũ hơn thiết kế |
-| [docs/DanhSachLinhKien.xlsx](docs/DanhSachLinhKien.xlsx) | Danh sách linh kiện, giá, shop, link, cột "đã có" tự tính tiền cần mua | **Chuẩn** |
-| [docs/PhanCongNhiemVu.xlsx](docs/PhanCongNhiemVu.xlsx) | 49 việc cho 5 thành viên, cột trạng thái | **Chuẩn** |
+| [docs/DanhSachLinhKien.xlsx](docs/DanhSachLinhKien.xlsx) ([Google Sheet](https://docs.google.com/spreadsheets/d/1jxe7KYoajD4tbULfkbwj0lyRBEHPHdZ-VVd3OV9FmpE/edit)) | Danh sách linh kiện, giá, shop, link, cột "đã có" tự tính tiền cần mua | **Chuẩn** |
+| [docs/PhanCongNhiemVu.xlsx](docs/PhanCongNhiemVu.xlsx) ([Google Sheet](https://docs.google.com/spreadsheets/d/1H0jkMN80PzStsE3qExCUpDWDRg_--ve17otElM6tJnI/edit)) | 49 việc cho 5 thành viên, cột trạng thái | **Chuẩn** |
 | [docs/mqtt_spec.md](docs/mqtt_spec.md) | Topic, payload, QoS, ACL, OTA | Nháp, có ghi chú 1 ESP32 |
 | [docs/hardware_checklist.md](docs/hardware_checklist.md) | Điểm chưa xác minh trên phần cứng và cách kiểm tra | Một phần cũ |
 | [docs/HuongDanChupAnh.md](docs/HuongDanChupAnh.md) | Hướng dẫn chụp, đặt tên, duyệt và chia tập ảnh huấn luyện (T21, T22) | Mới |
