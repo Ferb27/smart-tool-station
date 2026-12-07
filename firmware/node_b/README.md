@@ -1,6 +1,6 @@
 # Firmware ESP32 - phần hộp chứa đồ
 
-Trạng thái: **chưa có mã** (khung thư mục). Cùng một ESP32 với `node_a` (xem README ở đó). Hộp chứa đồ chỉ có **một load cell, một servo**, không còn 3 ngăn như thiết kế cũ.
+Trạng thái: mã của phần này nằm trong `firmware/station/` (bản 3, T29; mới biên dịch và thử logic cân, bản tin trên máy tính, chưa chạy trên board thật). Cùng một ESP32 với `node_a` (xem README ở đó). Hộp chứa đồ chỉ có **một load cell, một servo**, không còn 3 ngăn như thiết kế cũ.
 
 Người viết: TV1 (Claude hỗ trợ), dựng mạch và thử: TV3. Việc liên quan: T12, T20, T24, T29, T25/T26 (hiệu chuẩn cân).
 

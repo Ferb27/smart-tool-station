@@ -7,6 +7,7 @@ __pycache__/
 build/
 *.tflite.tmp
 pi/ai/dataset/
+pi/backend/images/
 *-backups/
 ~$*
 .DS_Store
@@ -15,3 +16,10 @@ Thumbs.db
 *.env
 .env
 file_cua_ban.pdf
+*.db
+*.db-wal
+*.db-shm
+
+firmware/station/src/secrets.h
+
+.history/

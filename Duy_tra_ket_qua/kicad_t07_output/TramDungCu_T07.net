@@ -1,0 +1,5043 @@
+(export
+	(version "E")
+	(design
+		(source "E:\\tt_kt_giao_thuc_iot\\smart-tool-station-main\\kicad_t07_output_v5\\TramDungCu_T07.kicad_sch")
+		(date "2026-12-06T09:54:10")
+		(tool "Eeschema 10.0.0")
+		(sheet
+			(number "1")
+			(name "/")
+			(tstamps "/")
+			(title_block
+				(title "TRAM MUON - TRA DUNG CU THONG MINH (T07)")
+				(company "HCMUTE - IoT / Edge AI")
+				(rev "v5.0-A4-Final")
+				(date "2026-12-06")
+				(source "TramDungCu_T07.kicad_sch")
+				(comment
+					(number "1")
+					(value "ESP32 DevKit (WROOM-32, 30 chân), hàn trên tấm đồng đục lỗ (perfboard)")
+				)
+				(comment
+					(number "2")
+					(value "65W PD -> USB-C 5.1k -> 2A Fuse -> Domino chung +5V (3 nhánh) + Star GND")
+				)
+				(comment
+					(number "3")
+					(value "")
+				)
+				(comment
+					(number "4")
+					(value "")
+				)
+				(comment
+					(number "5")
+					(value "")
+				)
+				(comment
+					(number "6")
+					(value "")
+				)
+				(comment
+					(number "7")
+					(value "")
+				)
+				(comment
+					(number "8")
+					(value "")
+				)
+				(comment
+					(number "9")
+					(value "")
+				)
+			)
+		)
+	)
+	(components
+		(comp
+			(ref "BZ1")
+			(value "5V")
+			(description "Active 5V Buzzer TMB12A05")
+			(fields
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Active 5V Buzzer TMB12A05")
+			)
+			(libsource
+				(lib "T07_Lib")
+				(part "Buzzer_V")
+				(description "Active 5V Buzzer TMB12A05")
+			)
+			(property
+				(name "Sheetname")
+				(value "TramDungCu_T07")
+			)
+			(property
+				(name "Sheetfile")
+				(value "TramDungCu_T07.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "ed315f33-e5ac-4c74-859e-38b84739a662")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C1")
+			(value "1000uF/16V")
+			(description "Polarized electrolytic capacitor")
+			(fields
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Polarized electrolytic capacitor")
+			)
+			(libsource
+				(lib "T07_Lib")
+				(part "CP_V")
+				(description "Polarized electrolytic capacitor")
+			)
+			(property
+				(name "Sheetname")
+				(value "TramDungCu_T07")
+			)
+			(property
+				(name "Sheetfile")
+				(value "TramDungCu_T07.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "08240819-5711-446e-a386-8785ccc3b97b")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C2")
+			(value "100nF")
+			(description "100nF ceramic capacitor")
+			(fields
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "100nF ceramic capacitor")
+			)
+			(libsource
+				(lib "T07_Lib")
+				(part "C_V")
+				(description "100nF ceramic capacitor")
+			)
+			(property
+				(name "Sheetname")
+				(value "TramDungCu_T07")
+			)
+			(property
+				(name "Sheetfile")
+				(value "TramDungCu_T07.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "6e0f198d-d11d-46bc-a909-0934a0c97d88")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C3")
+			(value "1000uF/16V")
+			(description "Polarized electrolytic capacitor")
+			(fields
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Polarized electrolytic capacitor")
+			)
+			(libsource
+				(lib "T07_Lib")
+				(part "CP_V")
+				(description "Polarized electrolytic capacitor")
+			)
+			(property
+				(name "Sheetname")
+				(value "TramDungCu_T07")
+			)
+			(property
+				(name "Sheetfile")
+				(value "TramDungCu_T07.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "23d20308-2b6b-4a54-b882-e197fcc732a1")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C4")
+			(value "100nF")
+			(description "100nF ceramic capacitor")
+			(fields
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "100nF ceramic capacitor")
+			)
+			(libsource
+				(lib "T07_Lib")
+				(part "C_V")
+				(description "100nF ceramic capacitor")
+			)
+			(property
+				(name "Sheetname")
+				(value "TramDungCu_T07")
+			)
+			(property
+				(name "Sheetfile")
+				(value "TramDungCu_T07.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "830c8868-5a64-446f-826a-be5a926ec51b")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C5")
+			(value "100nF")
+			(description "100nF ceramic capacitor")
+			(fields
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "100nF ceramic capacitor")
+			)
+			(libsource
+				(lib "T07_Lib")
+				(part "C_V")
+				(description "100nF ceramic capacitor")
+			)
+			(property
+				(name "Sheetname")
+				(value "TramDungCu_T07")
+			)
+			(property
+				(name "Sheetfile")
+				(value "TramDungCu_T07.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "14eee4c3-7d3e-40de-bbae-a0024716493d")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C6")
+			(value "100nF")
+			(description "100nF ceramic capacitor")
+			(fields
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "100nF ceramic capacitor")
+			)
+			(libsource
+				(lib "T07_Lib")
+				(part "C_V")
+				(description "100nF ceramic capacitor")
+			)
+			(property
+				(name "Sheetname")
+				(value "TramDungCu_T07")
+			)
+			(property
+				(name "Sheetfile")
+				(value "TramDungCu_T07.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "37ce3684-afe1-49c0-9e55-ebabf7a14854")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C7")
+			(value "100nF")
+			(description "100nF ceramic capacitor")
+			(fields
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "100nF ceramic capacitor")
+			)
+			(libsource
+				(lib "T07_Lib")
+				(part "C_V")
+				(description "100nF ceramic capacitor")
+			)
+			(property
+				(name "Sheetname")
+				(value "TramDungCu_T07")
+			)
+			(property
+				(name "Sheetfile")
+				(value "TramDungCu_T07.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "a745c6a5-6946-492d-b72a-d73a95acbd87")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C8")
+			(value "100nF")
+			(description "100nF ceramic capacitor")
+			(fields
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "100nF ceramic capacitor")
+			)
+			(libsource
+				(lib "T07_Lib")
+				(part "C_V")
+				(description "100nF ceramic capacitor")
+			)
+			(property
+				(name "Sheetname")
+				(value "TramDungCu_T07")
+			)
+			(property
+				(name "Sheetfile")
+				(value "TramDungCu_T07.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "1ed53b94-e58e-40ba-a4c3-211d9deea685")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C9")
+			(value "100nF")
+			(description "100nF ceramic capacitor")
+			(fields
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "100nF ceramic capacitor")
+			)
+			(libsource
+				(lib "T07_Lib")
+				(part "C_V")
+				(description "100nF ceramic capacitor")
+			)
+			(property
+				(name "Sheetname")
+				(value "TramDungCu_T07")
+			)
+			(property
+				(name "Sheetfile")
+				(value "TramDungCu_T07.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "ac61ddf6-37cb-4dab-a403-d5ee8427e7d3")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C10")
+			(value "100nF")
+			(description "100nF ceramic capacitor")
+			(fields
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "100nF ceramic capacitor")
+			)
+			(libsource
+				(lib "T07_Lib")
+				(part "C_V")
+				(description "100nF ceramic capacitor")
+			)
+			(property
+				(name "Sheetname")
+				(value "TramDungCu_T07")
+			)
+			(property
+				(name "Sheetfile")
+				(value "TramDungCu_T07.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "15bea4ef-c882-4528-b7b2-cae5fdcb99ab")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C11")
+			(value "100nF")
+			(description "100nF ceramic capacitor")
+			(fields
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "100nF ceramic capacitor")
+			)
+			(libsource
+				(lib "T07_Lib")
+				(part "C_V")
+				(description "100nF ceramic capacitor")
+			)
+			(property
+				(name "Sheetname")
+				(value "TramDungCu_T07")
+			)
+			(property
+				(name "Sheetfile")
+				(value "TramDungCu_T07.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "84214ec7-522b-496a-ae8e-207dc372dfa8")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C12")
+			(value "100nF")
+			(description "100nF ceramic capacitor")
+			(fields
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "100nF ceramic capacitor")
+			)
+			(libsource
+				(lib "T07_Lib")
+				(part "C_V")
+				(description "100nF ceramic capacitor")
+			)
+			(property
+				(name "Sheetname")
+				(value "TramDungCu_T07")
+			)
+			(property
+				(name "Sheetfile")
+				(value "TramDungCu_T07.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "d118ea31-9e0f-449a-845b-31fa39b574ea")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C13")
+			(value "100nF")
+			(description "100nF ceramic capacitor")
+			(fields
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "100nF ceramic capacitor")
+			)
+			(libsource
+				(lib "T07_Lib")
+				(part "C_V")
+				(description "100nF ceramic capacitor")
+			)
+			(property
+				(name "Sheetname")
+				(value "TramDungCu_T07")
+			)
+			(property
+				(name "Sheetfile")
+				(value "TramDungCu_T07.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "8324e4bd-3cd8-4439-afc6-41e88f0e9315")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C14")
+			(value "10uF")
+			(description "Polarized electrolytic capacitor")
+			(fields
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Polarized electrolytic capacitor")
+			)
+			(libsource
+				(lib "T07_Lib")
+				(part "CP_V")
+				(description "Polarized electrolytic capacitor")
+			)
+			(property
+				(name "Sheetname")
+				(value "TramDungCu_T07")
+			)
+			(property
+				(name "Sheetfile")
+				(value "TramDungCu_T07.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "e0b1efc9-1e03-4be9-b83c-1c2e6efbe626")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C15")
+			(value "10uF")
+			(description "Polarized electrolytic capacitor")
+			(fields
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Polarized electrolytic capacitor")
+			)
+			(libsource
+				(lib "T07_Lib")
+				(part "CP_V")
+				(description "Polarized electrolytic capacitor")
+			)
+			(property
+				(name "Sheetname")
+				(value "TramDungCu_T07")
+			)
+			(property
+				(name "Sheetfile")
+				(value "TramDungCu_T07.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "7ace9505-cbbd-4dfe-88ef-410051f3d955")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "D1")
+			(value "1N5819")
+			(description "Schottky diode 1N5819 (horizontal)")
+			(fields
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Schottky diode 1N5819 (horizontal)")
+			)
+			(libsource
+				(lib "T07_Lib")
+				(part "D_Schottky_H")
+				(description "Schottky diode 1N5819 (horizontal)")
+			)
+			(property
+				(name "Sheetname")
+				(value "TramDungCu_T07")
+			)
+			(property
+				(name "Sheetfile")
+				(value "TramDungCu_T07.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "7a9a7dd5-2991-4787-a7a1-0c621cc99d01")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "D2")
+			(value "1N5819")
+			(description "Schottky diode 1N5819 (vertical flyback)")
+			(fields
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Schottky diode 1N5819 (vertical flyback)")
+			)
+			(libsource
+				(lib "T07_Lib")
+				(part "D_Schottky_V")
+				(description "Schottky diode 1N5819 (vertical flyback)")
+			)
+			(property
+				(name "Sheetname")
+				(value "TramDungCu_T07")
+			)
+			(property
+				(name "Sheetfile")
+				(value "TramDungCu_T07.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "7e510457-7fdb-46b4-b857-37694c64e334")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "1")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "D3")
+			(value "W")
+			(description "LED vertical")
+			(fields
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "LED vertical")
+			)
+			(libsource
+				(lib "T07_Lib")
+				(part "LED_V")
+				(description "LED vertical")
+			)
+			(property
+				(name "Sheetname")
+				(value "TramDungCu_T07")
+			)
+			(property
+				(name "Sheetfile")
+				(value "TramDungCu_T07.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "9faa7ece-2e60-4a81-b872-da9688adf828")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "D4")
+			(value "W")
+			(description "LED vertical")
+			(fields
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "LED vertical")
+			)
+			(libsource
+				(lib "T07_Lib")
+				(part "LED_V")
+				(description "LED vertical")
+			)
+			(property
+				(name "Sheetname")
+				(value "TramDungCu_T07")
+			)
+			(property
+				(name "Sheetfile")
+				(value "TramDungCu_T07.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "c07e969c-643d-4e56-8815-9ba90540609a")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "D5")
+			(value "W")
+			(description "LED vertical")
+			(fields
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "LED vertical")
+			)
+			(libsource
+				(lib "T07_Lib")
+				(part "LED_V")
+				(description "LED vertical")
+			)
+			(property
+				(name "Sheetname")
+				(value "TramDungCu_T07")
+			)
+			(property
+				(name "Sheetfile")
+				(value "TramDungCu_T07.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "7f9938a9-8cd5-4f80-a916-b80686c8da3d")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "D6")
+			(value "W")
+			(description "LED vertical")
+			(fields
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "LED vertical")
+			)
+			(libsource
+				(lib "T07_Lib")
+				(part "LED_V")
+				(description "LED vertical")
+			)
+			(property
+				(name "Sheetname")
+				(value "TramDungCu_T07")
+			)
+			(property
+				(name "Sheetfile")
+				(value "TramDungCu_T07.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "c952d304-0779-42e0-866c-d0f6b9795add")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "D7")
+			(value "W")
+			(description "LED vertical")
+			(fields
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "LED vertical")
+			)
+			(libsource
+				(lib "T07_Lib")
+				(part "LED_V")
+				(description "LED vertical")
+			)
+			(property
+				(name "Sheetname")
+				(value "TramDungCu_T07")
+			)
+			(property
+				(name "Sheetfile")
+				(value "TramDungCu_T07.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "19611e39-4c36-409c-8ee0-0bd234f08862")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "D8")
+			(value "W")
+			(description "LED vertical")
+			(fields
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "LED vertical")
+			)
+			(libsource
+				(lib "T07_Lib")
+				(part "LED_V")
+				(description "LED vertical")
+			)
+			(property
+				(name "Sheetname")
+				(value "TramDungCu_T07")
+			)
+			(property
+				(name "Sheetfile")
+				(value "TramDungCu_T07.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "4f1dbfca-dc13-4cb0-8a25-32268f44a5be")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "D9")
+			(value "RED")
+			(description "LED horizontal")
+			(fields
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "LED horizontal")
+			)
+			(libsource
+				(lib "T07_Lib")
+				(part "LED_H")
+				(description "LED horizontal")
+			)
+			(property
+				(name "Sheetname")
+				(value "TramDungCu_T07")
+			)
+			(property
+				(name "Sheetfile")
+				(value "TramDungCu_T07.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "376a533c-351b-42aa-8a4b-b7647752ddea")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "D10")
+			(value "GRN")
+			(description "LED horizontal")
+			(fields
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "LED horizontal")
+			)
+			(libsource
+				(lib "T07_Lib")
+				(part "LED_H")
+				(description "LED horizontal")
+			)
+			(property
+				(name "Sheetname")
+				(value "TramDungCu_T07")
+			)
+			(property
+				(name "Sheetfile")
+				(value "TramDungCu_T07.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "dce2e926-3f51-4726-9cf4-b717c1e8ab85")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "F1")
+			(value "2A PTC")
+			(description "2A Resettable Polyfuse JK30-200")
+			(fields
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "2A Resettable Polyfuse JK30-200")
+			)
+			(libsource
+				(lib "T07_Lib")
+				(part "Polyfuse")
+				(description "2A Resettable Polyfuse JK30-200")
+			)
+			(property
+				(name "Sheetname")
+				(value "TramDungCu_T07")
+			)
+			(property
+				(name "Sheetfile")
+				(value "TramDungCu_T07.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "cd7213fd-d2fb-43ff-8338-ea698f882e12")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "J1")
+			(value "USB-C")
+			(description "USB-C 4-pin power breakout")
+			(fields
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "USB-C 4-pin power breakout")
+			)
+			(libsource
+				(lib "T07_Lib")
+				(part "USB_C_4Pin")
+				(description "USB-C 4-pin power breakout")
+			)
+			(property
+				(name "Sheetname")
+				(value "TramDungCu_T07")
+			)
+			(property
+				(name "Sheetfile")
+				(value "TramDungCu_T07.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "ed6335e7-de88-4866-b4d4-b83eff85ebb6")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "4")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "J2")
+			(value "DOMINO")
+			(description "3-way 5V distribution terminal (common +5V bus) + star GND")
+			(fields
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "3-way 5V distribution terminal (common +5V bus) + star GND")
+			)
+			(libsource
+				(lib "T07_Lib")
+				(part "Domino_3Way")
+				(description "3-way 5V distribution terminal (common +5V bus) + star GND")
+			)
+			(property
+				(name "Sheetname")
+				(value "TramDungCu_T07")
+			)
+			(property
+				(name "Sheetfile")
+				(value "TramDungCu_T07.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "f6627240-565c-4f68-8295-ec1a78c76791")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "4")
+						)
+						(pin
+							(num "5")
+						)
+						(pin
+							(num "6")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "J3")
+			(value "TRAY 1KG")
+			(description "1kg 4-wire load cell connector")
+			(fields
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "1kg 4-wire load cell connector")
+			)
+			(libsource
+				(lib "T07_Lib")
+				(part "LoadCell_4Pin")
+				(description "1kg 4-wire load cell connector")
+			)
+			(property
+				(name "Sheetname")
+				(value "TramDungCu_T07")
+			)
+			(property
+				(name "Sheetfile")
+				(value "TramDungCu_T07.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "f0ba45b4-9ec0-4b59-80fc-0e5e496e93c4")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "4")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "J4")
+			(value "BOX 1KG")
+			(description "1kg 4-wire load cell connector")
+			(fields
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "1kg 4-wire load cell connector")
+			)
+			(libsource
+				(lib "T07_Lib")
+				(part "LoadCell_4Pin")
+				(description "1kg 4-wire load cell connector")
+			)
+			(property
+				(name "Sheetname")
+				(value "TramDungCu_T07")
+			)
+			(property
+				(name "Sheetfile")
+				(value "TramDungCu_T07.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "34e5fa91-3910-408d-9d14-42a2709eee58")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "4")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "LCD1")
+			(value "LCD1602")
+			(description "LCD 16x2 with PCF8574 I2C backpack (0x27)")
+			(fields
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "LCD 16x2 with PCF8574 I2C backpack (0x27)")
+			)
+			(libsource
+				(lib "T07_Lib")
+				(part "LCD1602_I2C")
+				(description "LCD 16x2 with PCF8574 I2C backpack (0x27)")
+			)
+			(property
+				(name "Sheetname")
+				(value "TramDungCu_T07")
+			)
+			(property
+				(name "Sheetfile")
+				(value "TramDungCu_T07.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "45ff63c4-f030-4948-9f31-0c1758a09334")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "4")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "Q1")
+			(value "S8050")
+			(description "S8050 NPN Transistor")
+			(fields
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "S8050 NPN Transistor")
+			)
+			(libsource
+				(lib "T07_Lib")
+				(part "Q_NPN")
+				(description "S8050 NPN Transistor")
+			)
+			(property
+				(name "Sheetname")
+				(value "TramDungCu_T07")
+			)
+			(property
+				(name "Sheetfile")
+				(value "TramDungCu_T07.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "28638b2c-a558-4c24-ad7f-74bcd930e774")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "3")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "Q2")
+			(value "S8050")
+			(description "S8050 NPN Transistor")
+			(fields
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "S8050 NPN Transistor")
+			)
+			(libsource
+				(lib "T07_Lib")
+				(part "Q_NPN")
+				(description "S8050 NPN Transistor")
+			)
+			(property
+				(name "Sheetname")
+				(value "TramDungCu_T07")
+			)
+			(property
+				(name "Sheetfile")
+				(value "TramDungCu_T07.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "ed2c5986-5b0e-4f9a-a2ec-7e7dafb103e8")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "3")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R1")
+			(value "5.1k")
+			(description "Vertical resistor")
+			(fields
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Vertical resistor")
+			)
+			(libsource
+				(lib "T07_Lib")
+				(part "R_V")
+				(description "Vertical resistor")
+			)
+			(property
+				(name "Sheetname")
+				(value "TramDungCu_T07")
+			)
+			(property
+				(name "Sheetfile")
+				(value "TramDungCu_T07.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "b6bfe557-cedf-4b3e-8981-7a8fee3c1568")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R2")
+			(value "5.1k")
+			(description "Vertical resistor")
+			(fields
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Vertical resistor")
+			)
+			(libsource
+				(lib "T07_Lib")
+				(part "R_V")
+				(description "Vertical resistor")
+			)
+			(property
+				(name "Sheetname")
+				(value "TramDungCu_T07")
+			)
+			(property
+				(name "Sheetfile")
+				(value "TramDungCu_T07.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "fa9af13b-5295-4dba-9363-02dac68830c2")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R3")
+			(value "1k")
+			(description "Horizontal resistor")
+			(fields
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Horizontal resistor")
+			)
+			(libsource
+				(lib "T07_Lib")
+				(part "R_H")
+				(description "Horizontal resistor")
+			)
+			(property
+				(name "Sheetname")
+				(value "TramDungCu_T07")
+			)
+			(property
+				(name "Sheetfile")
+				(value "TramDungCu_T07.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "b2903c53-a027-45fb-8b54-f1bb2f2359da")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R4")
+			(value "470R")
+			(description "Horizontal resistor")
+			(fields
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Horizontal resistor")
+			)
+			(libsource
+				(lib "T07_Lib")
+				(part "R_H")
+				(description "Horizontal resistor")
+			)
+			(property
+				(name "Sheetname")
+				(value "TramDungCu_T07")
+			)
+			(property
+				(name "Sheetfile")
+				(value "TramDungCu_T07.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "565e965a-d3a7-4cc6-9ff9-93169b05c07f")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R5")
+			(value "100R")
+			(description "Vertical resistor")
+			(fields
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Vertical resistor")
+			)
+			(libsource
+				(lib "T07_Lib")
+				(part "R_V")
+				(description "Vertical resistor")
+			)
+			(property
+				(name "Sheetname")
+				(value "TramDungCu_T07")
+			)
+			(property
+				(name "Sheetfile")
+				(value "TramDungCu_T07.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "1e80bec0-1c80-47ec-87a1-10551cab77d4")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R6")
+			(value "100R")
+			(description "Vertical resistor")
+			(fields
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Vertical resistor")
+			)
+			(libsource
+				(lib "T07_Lib")
+				(part "R_V")
+				(description "Vertical resistor")
+			)
+			(property
+				(name "Sheetname")
+				(value "TramDungCu_T07")
+			)
+			(property
+				(name "Sheetfile")
+				(value "TramDungCu_T07.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "55e88ab4-4180-4990-bd79-8561a90bdb7f")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R7")
+			(value "100R")
+			(description "Vertical resistor")
+			(fields
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Vertical resistor")
+			)
+			(libsource
+				(lib "T07_Lib")
+				(part "R_V")
+				(description "Vertical resistor")
+			)
+			(property
+				(name "Sheetname")
+				(value "TramDungCu_T07")
+			)
+			(property
+				(name "Sheetfile")
+				(value "TramDungCu_T07.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "783810ec-b3d2-4aa9-990b-7bf0ea14f0ee")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R8")
+			(value "100R")
+			(description "Vertical resistor")
+			(fields
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Vertical resistor")
+			)
+			(libsource
+				(lib "T07_Lib")
+				(part "R_V")
+				(description "Vertical resistor")
+			)
+			(property
+				(name "Sheetname")
+				(value "TramDungCu_T07")
+			)
+			(property
+				(name "Sheetfile")
+				(value "TramDungCu_T07.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "c78d076c-49ce-4a76-a26d-bb4b4bdf7fac")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R9")
+			(value "100R")
+			(description "Vertical resistor")
+			(fields
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Vertical resistor")
+			)
+			(libsource
+				(lib "T07_Lib")
+				(part "R_V")
+				(description "Vertical resistor")
+			)
+			(property
+				(name "Sheetname")
+				(value "TramDungCu_T07")
+			)
+			(property
+				(name "Sheetfile")
+				(value "TramDungCu_T07.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "3b67cd7e-e1e5-4c82-bc69-2f9ccb07f2ff")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R10")
+			(value "100R")
+			(description "Vertical resistor")
+			(fields
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Vertical resistor")
+			)
+			(libsource
+				(lib "T07_Lib")
+				(part "R_V")
+				(description "Vertical resistor")
+			)
+			(property
+				(name "Sheetname")
+				(value "TramDungCu_T07")
+			)
+			(property
+				(name "Sheetfile")
+				(value "TramDungCu_T07.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "cb782470-4c44-45dd-ae82-586f5eea8987")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R12")
+			(value "330R")
+			(description "Horizontal resistor")
+			(fields
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Horizontal resistor")
+			)
+			(libsource
+				(lib "T07_Lib")
+				(part "R_H")
+				(description "Horizontal resistor")
+			)
+			(property
+				(name "Sheetname")
+				(value "TramDungCu_T07")
+			)
+			(property
+				(name "Sheetfile")
+				(value "TramDungCu_T07.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "d801a50f-42c9-4a75-b40c-2258c3214786")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R13")
+			(value "330R")
+			(description "Horizontal resistor")
+			(fields
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Horizontal resistor")
+			)
+			(libsource
+				(lib "T07_Lib")
+				(part "R_H")
+				(description "Horizontal resistor")
+			)
+			(property
+				(name "Sheetname")
+				(value "TramDungCu_T07")
+			)
+			(property
+				(name "Sheetfile")
+				(value "TramDungCu_T07.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "88a139d3-3169-4dd2-bed2-34e391bbf717")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "S1")
+			(value "DHT11")
+			(description "DHT11 Temperature & Humidity sensor module (3-pin, onboard pull-up)")
+			(fields
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "DHT11 Temperature & Humidity sensor module (3-pin, onboard pull-up)")
+			)
+			(libsource
+				(lib "T07_Lib")
+				(part "DHT11_3Pin")
+				(description "DHT11 Temperature & Humidity sensor module (3-pin, onboard pull-up)")
+			)
+			(property
+				(name "Sheetname")
+				(value "TramDungCu_T07")
+			)
+			(property
+				(name "Sheetfile")
+				(value "TramDungCu_T07.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "f5b97a34-e6ab-4af9-aae5-4f83eb05a847")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "3")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "SRV1")
+			(value "SG90")
+			(description "SG90 5V PWM 50Hz Servo")
+			(fields
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "SG90 5V PWM 50Hz Servo")
+			)
+			(libsource
+				(lib "T07_Lib")
+				(part "Servo_SG90")
+				(description "SG90 5V PWM 50Hz Servo")
+			)
+			(property
+				(name "Sheetname")
+				(value "TramDungCu_T07")
+			)
+			(property
+				(name "Sheetfile")
+				(value "TramDungCu_T07.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "3aba061a-d8f2-47ea-a252-a5dd6bad281b")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "3")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "SW1")
+			(value "BTN_FAULT")
+			(description "Normally-open tactile switch")
+			(fields
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Normally-open tactile switch")
+			)
+			(libsource
+				(lib "T07_Lib")
+				(part "SW_Push")
+				(description "Normally-open tactile switch")
+			)
+			(property
+				(name "Sheetname")
+				(value "TramDungCu_T07")
+			)
+			(property
+				(name "Sheetfile")
+				(value "TramDungCu_T07.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "abf014e1-95be-42de-a10d-529a636655a0")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "U1")
+			(value "ESP32-WROOM-32")
+			(description "ESP32 DevKit (WROOM-32, 30-pin) on perfboard")
+			(fields
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "ESP32 DevKit (WROOM-32, 30-pin) on perfboard")
+			)
+			(libsource
+				(lib "T07_Lib")
+				(part "ESP32_WROOM32_30P")
+				(description "ESP32 DevKit (WROOM-32, 30-pin) on perfboard")
+			)
+			(property
+				(name "Sheetname")
+				(value "TramDungCu_T07")
+			)
+			(property
+				(name "Sheetfile")
+				(value "TramDungCu_T07.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "40b27cac-b905-448f-9a85-8d76ade6cec5")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "4")
+						)
+						(pin
+							(num "5")
+						)
+						(pin
+							(num "6")
+						)
+						(pin
+							(num "7")
+						)
+						(pin
+							(num "8")
+						)
+						(pin
+							(num "9")
+						)
+						(pin
+							(num "10")
+						)
+						(pin
+							(num "11")
+						)
+						(pin
+							(num "12")
+						)
+						(pin
+							(num "13")
+						)
+						(pin
+							(num "14")
+						)
+						(pin
+							(num "15")
+						)
+						(pin
+							(num "16")
+						)
+						(pin
+							(num "17")
+						)
+						(pin
+							(num "18")
+						)
+						(pin
+							(num "19")
+						)
+						(pin
+							(num "20")
+						)
+						(pin
+							(num "21")
+						)
+						(pin
+							(num "22")
+						)
+						(pin
+							(num "23")
+						)
+						(pin
+							(num "24")
+						)
+						(pin
+							(num "25")
+						)
+						(pin
+							(num "26")
+						)
+						(pin
+							(num "27")
+						)
+						(pin
+							(num "28")
+						)
+						(pin
+							(num "29")
+						)
+						(pin
+							(num "30")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "U2")
+			(value "MFRC522")
+			(description "MFRC522 13.56MHz SPI RFID reader")
+			(fields
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "MFRC522 13.56MHz SPI RFID reader")
+			)
+			(libsource
+				(lib "T07_Lib")
+				(part "RC522_SPI")
+				(description "MFRC522 13.56MHz SPI RFID reader")
+			)
+			(property
+				(name "Sheetname")
+				(value "TramDungCu_T07")
+			)
+			(property
+				(name "Sheetfile")
+				(value "TramDungCu_T07.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "9fe56861-be8b-4173-8f55-5008a2f48f66")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "4")
+						)
+						(pin
+							(num "5")
+						)
+						(pin
+							(num "6")
+						)
+						(pin
+							(num "7")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "U3")
+			(value "HX711 TRAY")
+			(description "HX711 load-cell amplifier (3.3V)")
+			(fields
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "HX711 load-cell amplifier (3.3V)")
+			)
+			(libsource
+				(lib "T07_Lib")
+				(part "HX711_Mod")
+				(description "HX711 load-cell amplifier (3.3V)")
+			)
+			(property
+				(name "Sheetname")
+				(value "TramDungCu_T07")
+			)
+			(property
+				(name "Sheetfile")
+				(value "TramDungCu_T07.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "d67af3f8-03fc-4f48-8f7d-4253a13e67a8")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "4")
+						)
+						(pin
+							(num "5")
+						)
+						(pin
+							(num "6")
+						)
+						(pin
+							(num "7")
+						)
+						(pin
+							(num "8")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "U4")
+			(value "BSS138")
+			(description "2-channel 3.3V <-> 5V I2C level shifter")
+			(fields
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "2-channel 3.3V <-> 5V I2C level shifter")
+			)
+			(libsource
+				(lib "T07_Lib")
+				(part "BSS138_2CH")
+				(description "2-channel 3.3V <-> 5V I2C level shifter")
+			)
+			(property
+				(name "Sheetname")
+				(value "TramDungCu_T07")
+			)
+			(property
+				(name "Sheetfile")
+				(value "TramDungCu_T07.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "af61c698-74de-44d2-9312-00abdf12407f")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "4")
+						)
+						(pin
+							(num "5")
+						)
+						(pin
+							(num "6")
+						)
+						(pin
+							(num "7")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "U5")
+			(value "HX711 BOX")
+			(description "HX711 load-cell amplifier (3.3V)")
+			(fields
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "HX711 load-cell amplifier (3.3V)")
+			)
+			(libsource
+				(lib "T07_Lib")
+				(part "HX711_Mod")
+				(description "HX711 load-cell amplifier (3.3V)")
+			)
+			(property
+				(name "Sheetname")
+				(value "TramDungCu_T07")
+			)
+			(property
+				(name "Sheetfile")
+				(value "TramDungCu_T07.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "c8c59a1e-602b-4a4f-b12e-237cc02fa700")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "4")
+						)
+						(pin
+							(num "5")
+						)
+						(pin
+							(num "6")
+						)
+						(pin
+							(num "7")
+						)
+						(pin
+							(num "8")
+						)
+					)
+				)
+			)
+		)
+	)
+	(groups)
+	(variants)
+	(libparts
+		(libpart
+			(lib "T07_Lib")
+			(part "BSS138_2CH")
+			(description "2-channel 3.3V <-> 5V I2C level shifter")
+			(fields
+				(field
+					(name "Reference") "U")
+				(field
+					(name "Value") "BSS138_2CH")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "2-channel 3.3V <-> 5V I2C level shifter")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "LV")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "LV1_SDA")
+					(type "passive")
+				)
+				(pin
+					(num "3")
+					(name "LV2_SCL")
+					(type "passive")
+				)
+				(pin
+					(num "4")
+					(name "GND")
+					(type "passive")
+				)
+				(pin
+					(num "5")
+					(name "HV")
+					(type "passive")
+				)
+				(pin
+					(num "6")
+					(name "HV1_SDA")
+					(type "passive")
+				)
+				(pin
+					(num "7")
+					(name "HV2_SCL")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "T07_Lib")
+			(part "Buzzer_V")
+			(description "Active 5V Buzzer TMB12A05")
+			(fields
+				(field
+					(name "Reference") "BZ")
+				(field
+					(name "Value") "Buzzer_V")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Active 5V Buzzer TMB12A05")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "+")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "-")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "T07_Lib")
+			(part "CP_V")
+			(description "Polarized electrolytic capacitor")
+			(fields
+				(field
+					(name "Reference") "C")
+				(field
+					(name "Value") "CP_V")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Polarized electrolytic capacitor")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "+")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "-")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "T07_Lib")
+			(part "C_V")
+			(description "100nF ceramic capacitor")
+			(fields
+				(field
+					(name "Reference") "C")
+				(field
+					(name "Value") "C_V")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "100nF ceramic capacitor")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "1")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "2")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "T07_Lib")
+			(part "DHT11_3Pin")
+			(description "DHT11 Temperature & Humidity sensor module (3-pin, onboard pull-up)")
+			(fields
+				(field
+					(name "Reference") "S")
+				(field
+					(name "Value") "DHT11_3Pin")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "DHT11 Temperature & Humidity sensor module (3-pin, onboard pull-up)")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "VCC")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "DATA")
+					(type "passive")
+				)
+				(pin
+					(num "3")
+					(name "GND")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "T07_Lib")
+			(part "D_Schottky_H")
+			(description "Schottky diode 1N5819 (horizontal)")
+			(fields
+				(field
+					(name "Reference") "D")
+				(field
+					(name "Value") "D_Schottky_H")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Schottky diode 1N5819 (horizontal)")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "A")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "K")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "T07_Lib")
+			(part "D_Schottky_V")
+			(description "Schottky diode 1N5819 (vertical flyback)")
+			(fields
+				(field
+					(name "Reference") "D")
+				(field
+					(name "Value") "D_Schottky_V")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Schottky diode 1N5819 (vertical flyback)")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "A")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "K")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "T07_Lib")
+			(part "Domino_3Way")
+			(description "3-way 5V distribution terminal (common +5V bus) + star GND")
+			(fields
+				(field
+					(name "Reference") "J")
+				(field
+					(name "Value") "Domino_3Way")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "3-way 5V distribution terminal (common +5V bus) + star GND")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "5V_IN")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "GND_IN")
+					(type "passive")
+				)
+				(pin
+					(num "3")
+					(name "+5V_SERVO")
+					(type "passive")
+				)
+				(pin
+					(num "4")
+					(name "+5V_BB")
+					(type "passive")
+				)
+				(pin
+					(num "5")
+					(name "+5V_ESP")
+					(type "passive")
+				)
+				(pin
+					(num "6")
+					(name "GND_STAR")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "T07_Lib")
+			(part "ESP32_WROOM32_30P")
+			(description "ESP32 DevKit (WROOM-32, 30-pin) on perfboard")
+			(fields
+				(field
+					(name "Reference") "U")
+				(field
+					(name "Value") "ESP32_WROOM32_30P")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "ESP32 DevKit (WROOM-32, 30-pin) on perfboard")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "VIN")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "3V3")
+					(type "passive")
+				)
+				(pin
+					(num "3")
+					(name "GND")
+					(type "passive")
+				)
+				(pin
+					(num "4")
+					(name "EN")
+					(type "passive")
+				)
+				(pin
+					(num "5")
+					(name "GPIO18")
+					(type "passive")
+				)
+				(pin
+					(num "6")
+					(name "GPIO19")
+					(type "passive")
+				)
+				(pin
+					(num "7")
+					(name "GPIO23")
+					(type "passive")
+				)
+				(pin
+					(num "8")
+					(name "GPIO5")
+					(type "passive")
+				)
+				(pin
+					(num "9")
+					(name "GPIO27")
+					(type "passive")
+				)
+				(pin
+					(num "10")
+					(name "GPIO21")
+					(type "passive")
+				)
+				(pin
+					(num "11")
+					(name "GPIO22")
+					(type "passive")
+				)
+				(pin
+					(num "12")
+					(name "GPIO4")
+					(type "passive")
+				)
+				(pin
+					(num "13")
+					(name "GPIO13")
+					(type "passive")
+				)
+				(pin
+					(num "14")
+					(name "GPIO14")
+					(type "passive")
+				)
+				(pin
+					(num "15")
+					(name "GPIO36")
+					(type "passive")
+				)
+				(pin
+					(num "16")
+					(name "GPIO34")
+					(type "passive")
+				)
+				(pin
+					(num "17")
+					(name "GPIO32")
+					(type "passive")
+				)
+				(pin
+					(num "18")
+					(name "GPIO35")
+					(type "passive")
+				)
+				(pin
+					(num "19")
+					(name "GPIO33")
+					(type "passive")
+				)
+				(pin
+					(num "20")
+					(name "GPIO25")
+					(type "passive")
+				)
+				(pin
+					(num "21")
+					(name "GPIO26")
+					(type "passive")
+				)
+				(pin
+					(num "22")
+					(name "GPIO16")
+					(type "passive")
+				)
+				(pin
+					(num "23")
+					(name "GPIO17")
+					(type "passive")
+				)
+				(pin
+					(num "24")
+					(name "GPIO39")
+					(type "passive")
+				)
+				(pin
+					(num "25")
+					(name "GPIO0")
+					(type "passive")
+				)
+				(pin
+					(num "26")
+					(name "GPIO2")
+					(type "passive")
+				)
+				(pin
+					(num "27")
+					(name "GPIO12")
+					(type "passive")
+				)
+				(pin
+					(num "28")
+					(name "GPIO15")
+					(type "passive")
+				)
+				(pin
+					(num "29")
+					(name "TX0")
+					(type "passive")
+				)
+				(pin
+					(num "30")
+					(name "RX0")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "T07_Lib")
+			(part "HX711_Mod")
+			(description "HX711 load-cell amplifier (3.3V)")
+			(fields
+				(field
+					(name "Reference") "U")
+				(field
+					(name "Value") "HX711_Mod")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "HX711 load-cell amplifier (3.3V)")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "VCC")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "DOUT")
+					(type "passive")
+				)
+				(pin
+					(num "3")
+					(name "SCK")
+					(type "passive")
+				)
+				(pin
+					(num "4")
+					(name "GND")
+					(type "passive")
+				)
+				(pin
+					(num "5")
+					(name "E+")
+					(type "passive")
+				)
+				(pin
+					(num "6")
+					(name "E-")
+					(type "passive")
+				)
+				(pin
+					(num "7")
+					(name "A+")
+					(type "passive")
+				)
+				(pin
+					(num "8")
+					(name "A-")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "T07_Lib")
+			(part "LCD1602_I2C")
+			(description "LCD 16x2 with PCF8574 I2C backpack (0x27)")
+			(fields
+				(field
+					(name "Reference") "LCD")
+				(field
+					(name "Value") "LCD1602_I2C")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "LCD 16x2 with PCF8574 I2C backpack (0x27)")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "VCC")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "SDA")
+					(type "passive")
+				)
+				(pin
+					(num "3")
+					(name "SCL")
+					(type "passive")
+				)
+				(pin
+					(num "4")
+					(name "GND")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "T07_Lib")
+			(part "LED_H")
+			(description "LED horizontal")
+			(fields
+				(field
+					(name "Reference") "D")
+				(field
+					(name "Value") "LED_H")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "LED horizontal")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "A")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "K")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "T07_Lib")
+			(part "LED_V")
+			(description "LED vertical")
+			(fields
+				(field
+					(name "Reference") "D")
+				(field
+					(name "Value") "LED_V")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "LED vertical")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "A")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "K")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "T07_Lib")
+			(part "LoadCell_4Pin")
+			(description "1kg 4-wire load cell connector")
+			(fields
+				(field
+					(name "Reference") "J")
+				(field
+					(name "Value") "LoadCell_4Pin")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "1kg 4-wire load cell connector")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "E+")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "E-")
+					(type "passive")
+				)
+				(pin
+					(num "3")
+					(name "A+")
+					(type "passive")
+				)
+				(pin
+					(num "4")
+					(name "A-")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "T07_Lib")
+			(part "Polyfuse")
+			(description "2A Resettable Polyfuse JK30-200")
+			(fields
+				(field
+					(name "Reference") "F")
+				(field
+					(name "Value") "Polyfuse")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "2A Resettable Polyfuse JK30-200")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "1")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "2")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "T07_Lib")
+			(part "Q_NPN")
+			(description "S8050 NPN Transistor")
+			(fields
+				(field
+					(name "Reference") "Q")
+				(field
+					(name "Value") "Q_NPN")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "S8050 NPN Transistor")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "B")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "C")
+					(type "passive")
+				)
+				(pin
+					(num "3")
+					(name "E")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "T07_Lib")
+			(part "RC522_SPI")
+			(description "MFRC522 13.56MHz SPI RFID reader")
+			(fields
+				(field
+					(name "Reference") "U")
+				(field
+					(name "Value") "RC522_SPI")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "MFRC522 13.56MHz SPI RFID reader")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "SCK")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "MISO")
+					(type "passive")
+				)
+				(pin
+					(num "3")
+					(name "MOSI")
+					(type "passive")
+				)
+				(pin
+					(num "4")
+					(name "SS")
+					(type "passive")
+				)
+				(pin
+					(num "5")
+					(name "RST")
+					(type "passive")
+				)
+				(pin
+					(num "6")
+					(name "3V3")
+					(type "passive")
+				)
+				(pin
+					(num "7")
+					(name "GND")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "T07_Lib")
+			(part "R_H")
+			(description "Horizontal resistor")
+			(fields
+				(field
+					(name "Reference") "R")
+				(field
+					(name "Value") "R_H")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Horizontal resistor")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "1")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "2")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "T07_Lib")
+			(part "R_V")
+			(description "Vertical resistor")
+			(fields
+				(field
+					(name "Reference") "R")
+				(field
+					(name "Value") "R_V")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Vertical resistor")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "1")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "2")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "T07_Lib")
+			(part "SW_Push")
+			(description "Normally-open tactile switch")
+			(fields
+				(field
+					(name "Reference") "SW")
+				(field
+					(name "Value") "SW_Push")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Normally-open tactile switch")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "1")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "2")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "T07_Lib")
+			(part "Servo_SG90")
+			(description "SG90 5V PWM 50Hz Servo")
+			(fields
+				(field
+					(name "Reference") "SRV")
+				(field
+					(name "Value") "Servo_SG90")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "SG90 5V PWM 50Hz Servo")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "VCC")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "PWM")
+					(type "passive")
+				)
+				(pin
+					(num "3")
+					(name "GND")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "T07_Lib")
+			(part "USB_C_4Pin")
+			(description "USB-C 4-pin power breakout")
+			(fields
+				(field
+					(name "Reference") "J")
+				(field
+					(name "Value") "USB_C_4Pin")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "USB-C 4-pin power breakout")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "VBUS")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "CC1")
+					(type "passive")
+				)
+				(pin
+					(num "3")
+					(name "CC2")
+					(type "passive")
+				)
+				(pin
+					(num "4")
+					(name "GND")
+					(type "passive")
+				)
+			)
+		)
+	)
+	(libraries
+		(library
+			(logical "T07_Lib")
+			(uri "${KIPRJMOD}/T07_Lib.kicad_sym")
+		)
+	)
+	(nets
+		(net
+			(code "1")
+			(name "/+5V")
+			(class "Default")
+			(node
+				(ref "BZ1")
+				(pin "1")
+				(pinfunction "+_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "C1")
+				(pin "1")
+				(pinfunction "+_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "C10")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "C12")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "C2")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "C3")
+				(pin "1")
+				(pinfunction "+_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "C4")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "D1")
+				(pin "1")
+				(pinfunction "A_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "D2")
+				(pin "2")
+				(pinfunction "K_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "F1")
+				(pin "2")
+				(pinfunction "2_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "J2")
+				(pin "1")
+				(pinfunction "5V_IN_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "J2")
+				(pin "3")
+				(pinfunction "+5V_SERVO_3")
+				(pintype "passive")
+			)
+			(node
+				(ref "J2")
+				(pin "4")
+				(pinfunction "+5V_BB_4")
+				(pintype "passive")
+			)
+			(node
+				(ref "J2")
+				(pin "5")
+				(pinfunction "+5V_ESP_5")
+				(pintype "passive")
+			)
+			(node
+				(ref "LCD1")
+				(pin "1")
+				(pinfunction "VCC_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R10")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R5")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R6")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R7")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R8")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R9")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "SRV1")
+				(pin "1")
+				(pinfunction "VCC_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U4")
+				(pin "5")
+				(pinfunction "HV_5")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "2")
+			(name "/3V3")
+			(class "Default")
+			(node
+				(ref "C11")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "C13")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "C14")
+				(pin "1")
+				(pinfunction "+_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "C15")
+				(pin "1")
+				(pinfunction "+_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "C6")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "C7")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "C8")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "C9")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "S1")
+				(pin "1")
+				(pinfunction "VCC_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U1")
+				(pin "2")
+				(pinfunction "3V3_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "U2")
+				(pin "6")
+				(pinfunction "3V3_6")
+				(pintype "passive")
+			)
+			(node
+				(ref "U3")
+				(pin "1")
+				(pinfunction "VCC_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U4")
+				(pin "1")
+				(pinfunction "LV_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U5")
+				(pin "1")
+				(pinfunction "VCC_1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "3")
+			(name "/BTN_FAULT")
+			(class "Default")
+			(node
+				(ref "SW1")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U1")
+				(pin "12")
+				(pinfunction "GPIO4_12")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "4")
+			(name "/BUZZ_CTRL")
+			(class "Default")
+			(node
+				(ref "R3")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U1")
+				(pin "20")
+				(pinfunction "GPIO25_20")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "5")
+			(name "/DHT11_DATA")
+			(class "Default")
+			(node
+				(ref "S1")
+				(pin "2")
+				(pinfunction "DATA_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "U1")
+				(pin "14")
+				(pinfunction "GPIO14_14")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "6")
+			(name "/GND")
+			(class "Default")
+			(node
+				(ref "C1")
+				(pin "2")
+				(pinfunction "-_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C10")
+				(pin "2")
+				(pinfunction "2_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C11")
+				(pin "2")
+				(pinfunction "2_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C12")
+				(pin "2")
+				(pinfunction "2_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C13")
+				(pin "2")
+				(pinfunction "2_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C14")
+				(pin "2")
+				(pinfunction "-_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C15")
+				(pin "2")
+				(pinfunction "-_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C2")
+				(pin "2")
+				(pinfunction "2_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C3")
+				(pin "2")
+				(pinfunction "-_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C4")
+				(pin "2")
+				(pinfunction "2_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C5")
+				(pin "2")
+				(pinfunction "2_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C6")
+				(pin "2")
+				(pinfunction "2_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C7")
+				(pin "2")
+				(pinfunction "2_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C8")
+				(pin "2")
+				(pinfunction "2_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C9")
+				(pin "2")
+				(pinfunction "2_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "D10")
+				(pin "2")
+				(pinfunction "K_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "D9")
+				(pin "2")
+				(pinfunction "K_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "J1")
+				(pin "4")
+				(pinfunction "GND_4")
+				(pintype "passive")
+			)
+			(node
+				(ref "J2")
+				(pin "2")
+				(pinfunction "GND_IN_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "J2")
+				(pin "6")
+				(pinfunction "GND_STAR_6")
+				(pintype "passive")
+			)
+			(node
+				(ref "LCD1")
+				(pin "4")
+				(pinfunction "GND_4")
+				(pintype "passive")
+			)
+			(node
+				(ref "Q1")
+				(pin "3")
+				(pinfunction "E_3")
+				(pintype "passive")
+			)
+			(node
+				(ref "Q2")
+				(pin "3")
+				(pinfunction "E_3")
+				(pintype "passive")
+			)
+			(node
+				(ref "R1")
+				(pin "2")
+				(pinfunction "2_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R2")
+				(pin "2")
+				(pinfunction "2_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "S1")
+				(pin "3")
+				(pinfunction "GND_3")
+				(pintype "passive")
+			)
+			(node
+				(ref "SRV1")
+				(pin "3")
+				(pinfunction "GND_3")
+				(pintype "passive")
+			)
+			(node
+				(ref "SW1")
+				(pin "2")
+				(pinfunction "2_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "U1")
+				(pin "3")
+				(pinfunction "GND_3")
+				(pintype "passive")
+			)
+			(node
+				(ref "U2")
+				(pin "7")
+				(pinfunction "GND_7")
+				(pintype "passive")
+			)
+			(node
+				(ref "U3")
+				(pin "4")
+				(pinfunction "GND_4")
+				(pintype "passive")
+			)
+			(node
+				(ref "U4")
+				(pin "4")
+				(pinfunction "GND_4")
+				(pintype "passive")
+			)
+			(node
+				(ref "U5")
+				(pin "4")
+				(pinfunction "GND_4")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "7")
+			(name "/HX_BOX_DOUT")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "18")
+				(pinfunction "GPIO35_18")
+				(pintype "passive")
+			)
+			(node
+				(ref "U5")
+				(pin "2")
+				(pinfunction "DOUT_2")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "8")
+			(name "/HX_BOX_SCK")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "19")
+				(pinfunction "GPIO33_19")
+				(pintype "passive")
+			)
+			(node
+				(ref "U5")
+				(pin "3")
+				(pinfunction "SCK_3")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "9")
+			(name "/HX_TRAY_DOUT")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "16")
+				(pinfunction "GPIO34_16")
+				(pintype "passive")
+			)
+			(node
+				(ref "U3")
+				(pin "2")
+				(pinfunction "DOUT_2")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "10")
+			(name "/HX_TRAY_SCK")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "17")
+				(pinfunction "GPIO32_17")
+				(pintype "passive")
+			)
+			(node
+				(ref "U3")
+				(pin "3")
+				(pinfunction "SCK_3")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "11")
+			(name "/I2C_SCL_3V3")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "11")
+				(pinfunction "GPIO22_11")
+				(pintype "passive")
+			)
+			(node
+				(ref "U4")
+				(pin "3")
+				(pinfunction "LV2_SCL_3")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "12")
+			(name "/I2C_SDA_3V3")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "10")
+				(pinfunction "GPIO21_10")
+				(pintype "passive")
+			)
+			(node
+				(ref "U4")
+				(pin "2")
+				(pinfunction "LV1_SDA_2")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "13")
+			(name "/LED_GREEN_CTRL")
+			(class "Default")
+			(node
+				(ref "R13")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U1")
+				(pin "23")
+				(pinfunction "GPIO17_23")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "14")
+			(name "/LED_RED_CTRL")
+			(class "Default")
+			(node
+				(ref "R12")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U1")
+				(pin "22")
+				(pinfunction "GPIO16_22")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "15")
+			(name "/RC522_RST")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "9")
+				(pinfunction "GPIO27_9")
+				(pintype "passive")
+			)
+			(node
+				(ref "U2")
+				(pin "5")
+				(pinfunction "RST_5")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "16")
+			(name "/RC522_SS")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "8")
+				(pinfunction "GPIO5_8")
+				(pintype "passive")
+			)
+			(node
+				(ref "U2")
+				(pin "4")
+				(pinfunction "SS_4")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "17")
+			(name "/SERVO_PWM")
+			(class "Default")
+			(node
+				(ref "SRV1")
+				(pin "2")
+				(pinfunction "PWM_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "U1")
+				(pin "13")
+				(pinfunction "GPIO13_13")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "18")
+			(name "/SPI_MISO")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "6")
+				(pinfunction "GPIO19_6")
+				(pintype "passive")
+			)
+			(node
+				(ref "U2")
+				(pin "2")
+				(pinfunction "MISO_2")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "19")
+			(name "/SPI_MOSI")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "7")
+				(pinfunction "GPIO23_7")
+				(pintype "passive")
+			)
+			(node
+				(ref "U2")
+				(pin "3")
+				(pinfunction "MOSI_3")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "20")
+			(name "/SPI_SCK")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "5")
+				(pinfunction "GPIO18_5")
+				(pintype "passive")
+			)
+			(node
+				(ref "U2")
+				(pin "1")
+				(pinfunction "SCK_1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "21")
+			(name "/TRAY_LED_CTRL")
+			(class "Default")
+			(node
+				(ref "R4")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U1")
+				(pin "21")
+				(pinfunction "GPIO26_21")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "22")
+			(name "/VIN_5V")
+			(class "Default")
+			(node
+				(ref "C5")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "D1")
+				(pin "2")
+				(pinfunction "K_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "U1")
+				(pin "1")
+				(pinfunction "VIN_1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "23")
+			(name "Net-(BZ1--)")
+			(class "Default")
+			(node
+				(ref "BZ1")
+				(pin "2")
+				(pinfunction "-_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "D2")
+				(pin "1")
+				(pinfunction "A_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "Q1")
+				(pin "2")
+				(pinfunction "C_2")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "24")
+			(name "Net-(D3-A)")
+			(class "Default")
+			(node
+				(ref "D3")
+				(pin "1")
+				(pinfunction "A_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R5")
+				(pin "2")
+				(pinfunction "2_2")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "25")
+			(name "Net-(D3-K)")
+			(class "Default")
+			(node
+				(ref "D3")
+				(pin "2")
+				(pinfunction "K_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "D4")
+				(pin "2")
+				(pinfunction "K_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "D5")
+				(pin "2")
+				(pinfunction "K_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "D6")
+				(pin "2")
+				(pinfunction "K_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "D7")
+				(pin "2")
+				(pinfunction "K_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "D8")
+				(pin "2")
+				(pinfunction "K_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "Q2")
+				(pin "2")
+				(pinfunction "C_2")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "26")
+			(name "Net-(D4-A)")
+			(class "Default")
+			(node
+				(ref "D4")
+				(pin "1")
+				(pinfunction "A_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R6")
+				(pin "2")
+				(pinfunction "2_2")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "27")
+			(name "Net-(D5-A)")
+			(class "Default")
+			(node
+				(ref "D5")
+				(pin "1")
+				(pinfunction "A_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R7")
+				(pin "2")
+				(pinfunction "2_2")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "28")
+			(name "Net-(D6-A)")
+			(class "Default")
+			(node
+				(ref "D6")
+				(pin "1")
+				(pinfunction "A_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R8")
+				(pin "2")
+				(pinfunction "2_2")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "29")
+			(name "Net-(D7-A)")
+			(class "Default")
+			(node
+				(ref "D7")
+				(pin "1")
+				(pinfunction "A_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R9")
+				(pin "2")
+				(pinfunction "2_2")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "30")
+			(name "Net-(D8-A)")
+			(class "Default")
+			(node
+				(ref "D8")
+				(pin "1")
+				(pinfunction "A_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R10")
+				(pin "2")
+				(pinfunction "2_2")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "31")
+			(name "Net-(D9-A)")
+			(class "Default")
+			(node
+				(ref "D9")
+				(pin "1")
+				(pinfunction "A_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R12")
+				(pin "2")
+				(pinfunction "2_2")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "32")
+			(name "Net-(D10-A)")
+			(class "Default")
+			(node
+				(ref "D10")
+				(pin "1")
+				(pinfunction "A_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R13")
+				(pin "2")
+				(pinfunction "2_2")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "33")
+			(name "Net-(J1-CC1)")
+			(class "Default")
+			(node
+				(ref "J1")
+				(pin "2")
+				(pinfunction "CC1_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R1")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "34")
+			(name "Net-(J1-CC2)")
+			(class "Default")
+			(node
+				(ref "J1")
+				(pin "3")
+				(pinfunction "CC2_3")
+				(pintype "passive")
+			)
+			(node
+				(ref "R2")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "35")
+			(name "Net-(J1-VBUS)")
+			(class "Default")
+			(node
+				(ref "F1")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "J1")
+				(pin "1")
+				(pinfunction "VBUS_1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "36")
+			(name "Net-(J3-A+)")
+			(class "Default")
+			(node
+				(ref "J3")
+				(pin "3")
+				(pinfunction "A+_3")
+				(pintype "passive")
+			)
+			(node
+				(ref "U3")
+				(pin "7")
+				(pinfunction "A+_7")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "37")
+			(name "Net-(J3-A-)")
+			(class "Default")
+			(node
+				(ref "J3")
+				(pin "4")
+				(pinfunction "A-_4")
+				(pintype "passive")
+			)
+			(node
+				(ref "U3")
+				(pin "8")
+				(pinfunction "A-_8")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "38")
+			(name "Net-(J3-E+)")
+			(class "Default")
+			(node
+				(ref "J3")
+				(pin "1")
+				(pinfunction "E+_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U3")
+				(pin "5")
+				(pinfunction "E+_5")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "39")
+			(name "Net-(J3-E-)")
+			(class "Default")
+			(node
+				(ref "J3")
+				(pin "2")
+				(pinfunction "E-_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "U3")
+				(pin "6")
+				(pinfunction "E-_6")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "40")
+			(name "Net-(J4-A+)")
+			(class "Default")
+			(node
+				(ref "J4")
+				(pin "3")
+				(pinfunction "A+_3")
+				(pintype "passive")
+			)
+			(node
+				(ref "U5")
+				(pin "7")
+				(pinfunction "A+_7")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "41")
+			(name "Net-(J4-A-)")
+			(class "Default")
+			(node
+				(ref "J4")
+				(pin "4")
+				(pinfunction "A-_4")
+				(pintype "passive")
+			)
+			(node
+				(ref "U5")
+				(pin "8")
+				(pinfunction "A-_8")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "42")
+			(name "Net-(J4-E+)")
+			(class "Default")
+			(node
+				(ref "J4")
+				(pin "1")
+				(pinfunction "E+_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U5")
+				(pin "5")
+				(pinfunction "E+_5")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "43")
+			(name "Net-(J4-E-)")
+			(class "Default")
+			(node
+				(ref "J4")
+				(pin "2")
+				(pinfunction "E-_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "U5")
+				(pin "6")
+				(pinfunction "E-_6")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "44")
+			(name "Net-(LCD1-SCL)")
+			(class "Default")
+			(node
+				(ref "LCD1")
+				(pin "3")
+				(pinfunction "SCL_3")
+				(pintype "passive")
+			)
+			(node
+				(ref "U4")
+				(pin "7")
+				(pinfunction "HV2_SCL_7")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "45")
+			(name "Net-(LCD1-SDA)")
+			(class "Default")
+			(node
+				(ref "LCD1")
+				(pin "2")
+				(pinfunction "SDA_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "U4")
+				(pin "6")
+				(pinfunction "HV1_SDA_6")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "46")
+			(name "Net-(Q1-B)")
+			(class "Default")
+			(node
+				(ref "Q1")
+				(pin "1")
+				(pinfunction "B_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R3")
+				(pin "2")
+				(pinfunction "2_2")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "47")
+			(name "Net-(Q2-B)")
+			(class "Default")
+			(node
+				(ref "Q2")
+				(pin "1")
+				(pinfunction "B_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R4")
+				(pin "2")
+				(pinfunction "2_2")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "48")
+			(name "unconnected-(U1-EN-Pad4)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "4")
+				(pinfunction "EN_4")
+				(pintype "passive+no_connect")
+			)
+		)
+		(net
+			(code "49")
+			(name "unconnected-(U1-GPIO0-Pad25)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "25")
+				(pinfunction "GPIO0_25")
+				(pintype "passive+no_connect")
+			)
+		)
+		(net
+			(code "50")
+			(name "unconnected-(U1-GPIO2-Pad26)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "26")
+				(pinfunction "GPIO2_26")
+				(pintype "passive+no_connect")
+			)
+		)
+		(net
+			(code "51")
+			(name "unconnected-(U1-GPIO12-Pad27)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "27")
+				(pinfunction "GPIO12_27")
+				(pintype "passive+no_connect")
+			)
+		)
+		(net
+			(code "52")
+			(name "unconnected-(U1-GPIO15-Pad28)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "28")
+				(pinfunction "GPIO15_28")
+				(pintype "passive+no_connect")
+			)
+		)
+		(net
+			(code "53")
+			(name "unconnected-(U1-GPIO36-Pad15)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "15")
+				(pinfunction "GPIO36_15")
+				(pintype "passive+no_connect")
+			)
+		)
+		(net
+			(code "54")
+			(name "unconnected-(U1-GPIO39-Pad24)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "24")
+				(pinfunction "GPIO39_24")
+				(pintype "passive+no_connect")
+			)
+		)
+		(net
+			(code "55")
+			(name "unconnected-(U1-RX0-Pad30)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "30")
+				(pinfunction "RX0_30")
+				(pintype "passive+no_connect")
+			)
+		)
+		(net
+			(code "56")
+			(name "unconnected-(U1-TX0-Pad29)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "29")
+				(pinfunction "TX0_29")
+				(pintype "passive+no_connect")
+			)
+		)
+	)
+)

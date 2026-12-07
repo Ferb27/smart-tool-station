@@ -1,0 +1,99 @@
+import json
+
+from app.db import Database
+from app.messages import handle_message
+
+
+def make_db(tmp_path):
+    return Database(str(tmp_path / "t.db"))
+
+
+def msg(db, state, topic, payload):
+    if not isinstance(payload, (bytes, str)):
+        payload = json.dumps(payload)
+    if isinstance(payload, str):
+        payload = payload.encode()
+    return handle_message(db, state, topic, payload)
+
+
+def test_schema_wal_and_seed(tmp_path):
+    db = make_db(tmp_path)
+    names = [r["name"] for r in db.query("SELECT name FROM sqlite_master WHERE type='table'")]
+    for t in ("users", "tools", "transactions", "processed_events"):
+        assert t in names
+    assert db.query("PRAGMA journal_mode")[0]["journal_mode"] == "wal"
+    assert db.query("PRAGMA synchronous")[0]["synchronous"] == 2   # FULL
+    pin = db.query("SELECT * FROM tools WHERE kind='battery'")[0]
+    assert (pin["qty_total"], pin["unit_mass_g"]) == (6, 46.0)
+    assert len(db.query("SELECT * FROM tools")) == 5
+
+
+def test_seed_not_duplicated_on_reopen(tmp_path):
+    make_db(tmp_path).close()
+    assert len(make_db(tmp_path).query("SELECT * FROM tools")) == 5
+
+
+def test_card_saved_and_state_updated(tmp_path):
+    db, state = make_db(tmp_path), {}
+    assert msg(db, state, "lab/kioskA/card", {"eid": "E1-1", "uid": "04A1B2C3"}) == "ok"
+    assert state["card"]["uid"] == "04A1B2C3"
+    rows = db.query("SELECT * FROM processed_events")
+    assert rows[0]["eid"] == "E1-1" and rows[0]["topic"] == "lab/kioskA/card"
+
+
+def test_duplicate_eid_ignored(tmp_path):
+    db, state = make_db(tmp_path), {}
+    p = {"eid": "E1-2", "m": 352.4, "stable": True}
+    assert msg(db, state, "lab/kioskA/tray", p) == "ok"
+    state["tray"]["m"] = 999        # nếu bản trùng được xử lý lại thì số này bị ghi đè
+    assert msg(db, state, "lab/kioskA/tray", p) == "duplicate"
+    assert state["tray"]["m"] == 999
+    assert len(db.query("SELECT * FROM processed_events")) == 1
+
+
+def test_retained_box_state_restores_after_restart(tmp_path):
+    # backend khởi động lại: eid đã có trong DB nhưng state trống -> vẫn khôi phục state
+    db = make_db(tmp_path)
+    p = {"eid": "E1-9", "g": 352.1, "stable": True, "lock": "locked", "n": 0}
+    msg(db, {}, "lab/cabB/slot/1/state", p)
+    new_state = {}
+    assert msg(db, new_state, "lab/cabB/slot/1/state", p) == "duplicate"
+    assert new_state["box"]["lock"] == "locked"
+
+
+def test_status_plain_string_and_json_string(tmp_path):
+    db, state = make_db(tmp_path), {}
+    assert msg(db, state, "lab/ctrl/status", b"online") == "ok"
+    assert state["status"]["value"] == "online"
+    msg(db, state, "lab/ctrl/status", b'"offline"')
+    assert state["status"]["value"] == "offline"
+
+
+def test_env_has_no_eid(tmp_path):
+    db, state = make_db(tmp_path), {}
+    assert msg(db, state, "lab/cabB/env", {"t": 29.4, "rh": 72.5}) == "ok"
+    assert state["env"]["rh"] == 72.5
+    assert db.query("SELECT * FROM processed_events") == []
+
+
+def test_bad_messages(tmp_path):
+    db, state = make_db(tmp_path), {}
+    assert msg(db, state, "lab/kioskA/card", b"khong phai json") == "bad"
+    assert msg(db, state, "lab/kioskA/card", b"[1, 2]") == "bad"
+    assert msg(db, state, "lab/kioskA/card", {"uid": "04A1B2C3"}) == "bad"   # thiếu eid
+    assert msg(db, state, "lab/kioskA/card", {"eid": "", "uid": "x"}) == "bad"
+    assert state == {} and db.query("SELECT * FROM processed_events") == []
+
+
+def test_own_commands_and_unknown_topics_ignored(tmp_path):
+    db, state = make_db(tmp_path), {}
+    assert msg(db, state, "lab/kioskA/cmd", {"cid": "C-1", "lamp": 1}) == "ignored"
+    assert msg(db, state, "lab/ctrl/ota", {"version": "1"}) == "ignored"
+    assert msg(db, state, "other/topic", b"x") == "ignored"
+    assert state == {}
+
+
+def test_ack_updates_state_without_eid(tmp_path):
+    db, state = make_db(tmp_path), {}
+    assert msg(db, state, "lab/cabB/ack", {"cid": "C-89", "ok": True}) == "ok"
+    assert state["ack_box"]["cid"] == "C-89"

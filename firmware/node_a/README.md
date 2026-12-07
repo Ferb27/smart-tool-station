@@ -1,6 +1,6 @@
 # Firmware ESP32 - phần quầy trả
 
-Trạng thái: **chưa có mã** (khung thư mục). Thiết kế hiện tại chỉ dùng **một ESP32** cho cả quầy trả và hộp chứa đồ, nên `node_a` và `node_b` là hai phần của cùng một chương trình (hai nhóm topic MQTT `kioskA` và `cabB`). Nếu sau này tách hai board thì mỗi thư mục là một firmware.
+Trạng thái: mã của phần này nằm trong `firmware/station/` (bản 3, T29; mới biên dịch và thử logic cân, bản tin trên máy tính, chưa chạy trên board thật). Thiết kế hiện tại chỉ dùng **một ESP32** cho cả quầy trả và hộp chứa đồ, nên `node_a` và `node_b` là hai phần của cùng một chương trình (hai nhóm topic MQTT `kioskA` và `cabB`). Nếu sau này tách hai board thì mỗi thư mục là một firmware.
 
 Người viết: TV1 (Claude hỗ trợ). Việc liên quan (mã trong `docs/PhanCongNhiemVu.xlsx`): T12 sketch kiểm tra từng module, T20 firmware bản 1, T24 firmware bản 2 (HX711), T29 firmware bản 3 (Wi-Fi + MQTT). Dựng mạch và thử: TV2.
 

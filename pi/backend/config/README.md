@@ -8,7 +8,7 @@
 2. **Wi-Fi AP (`hostapd`)**: sao chép `hostapd.conf.example` sang `/etc/hostapd/hostapd.conf`, đặt mật khẩu WPA2-PSK đủ dài.
 3. **DHCP & DNS (`dnsmasq`)**: sao chép `dnsmasq.conf.example` sang `/etc/dnsmasq.conf`, điền đúng địa chỉ MAC của ESP32-A (`192.168.4.11`) và ESP32-B (`192.168.4.12`).
 4. **MQTT Broker (`mosquitto`)**:
-   - Tạo user/password bằng `mosquitto_passwd -c /etc/mosquitto/passwd kioska` (và thêm `cabb`, `backend`).
+   - Tạo user/password bằng `mosquitto_passwd -c /etc/mosquitto/passwd esp32` (và thêm `backend`).
    - Sao chép `mosquitto.acl.example` sang `/etc/mosquitto/acl` và `mosquitto.conf.example` sang `/etc/mosquitto/conf.d/tram.conf`.
 5. **Biến môi trường & bí mật (`/etc/tram/env`)**:
    - Sao chép `env.example` sang `/etc/tram/env`, điền token Telegram, mật khẩu email, mật khẩu MQTT và secret phiên.
@@ -16,4 +16,7 @@
 6. **Đồng bộ thời gian (`chrony` + `fake-hwclock`)**: đặt múi giờ `Asia/Ho_Chi_Minh`.
 7. **Tường lửa (`ufw`)**: chỉ mở các cổng `22`, `53`, `67`, `1883`, `8000` trên giao diện `wlan0`.
 8. **Dịch vụ `systemd`**: cài đặt `tram-backend.service` và `tram-ai.service` (đã bật `Restart=always`).
-9. **Sao lưu & dọn ảnh**: gắn USB flash tại `/mnt/usb`, phân quyền thực thi cho `backup.sh` và cấu hình cron 02:00 hằng ngày; kiểm tra khôi phục ít nhất một lần.
+9. **Sao lưu, dọn ảnh, tắt máy** (backend tự làm, không cần cron):
+   - Gắn USB flash tại `/mnt/usb`, tạo sẵn thư mục `/mnt/usb/tram-backup` (quyền ghi cho user `pi`) và đặt `BACKUP_DIR` trong `/etc/tram/env`. Từ 02:00 mỗi ngày backend sao lưu CSDL, giữ 7 bản, và xóa ảnh quá 30 ngày. Bật máy sau 02:00 thì chạy bù. Lỗi (chưa gắn USB...) sẽ báo qua Telegram/Email (`backup_failed`). Sao lưu thử ngay: `python -m app.backup`.
+   - Khôi phục: `sudo systemctl stop tram-backend`, rồi `python tools/restore_backup.py /mnt/usb/tram-backup --db /var/lib/tram/tram.db`, rồi `sudo systemctl start tram-backend`. **Thử khôi phục ít nhất một lần.**
+   - Nút "Tắt hệ thống" (web, tab Thiết lập): `sudo cp config/sudoers.example /etc/sudoers.d/tram && sudo chmod 440 /etc/sudoers.d/tram`.

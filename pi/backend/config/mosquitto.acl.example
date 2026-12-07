@@ -1,17 +1,20 @@
-# Mẫu, chưa chạy thử trên Pi thật
+# Mẫu, chưa chạy thử trên Pi thật (khớp docs/mqtt_spec.md, thiết kế 1 ESP32)
 # Đường dẫn triển khai trên Pi: /etc/mosquitto/acl
 
-# Node A (kiosk + khay trả): chỉ ghi nhánh kioskA, đọc lệnh và thông báo OTA
-user kioska
-topic write lab/kioskA/#
+# ESP32 (quầy trả + hộp chứa đồ): chỉ ghi các topic của mình, đọc lệnh và OTA
+user esp32
+topic write lab/kioskA/card
+topic write lab/kioskA/tray
+topic write lab/kioskA/button
+topic write lab/kioskA/ack
+topic write lab/cabB/ack
+topic write lab/cabB/slot/1/state
+topic write lab/cabB/env
+topic write lab/ctrl/status
+topic write lab/ctrl/ota/status
 topic read lab/kioskA/cmd
-topic read lab/kioskA/ota
-
-# Node B (tủ 2 ngăn + hộc pin): chỉ ghi nhánh cabB, đọc lệnh và thông báo OTA
-user cabb
-topic write lab/cabB/#
 topic read lab/cabB/cmd
-topic read lab/cabB/ota
+topic read lab/ctrl/ota
 
 # Backend Python trên Pi 4: toàn quyền đọc/ghi nhánh lab/#
 user backend

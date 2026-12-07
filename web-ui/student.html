@@ -4,9 +4,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Sinh viên – Trạm dụng cụ</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&subset=vietnamese&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body id="student-page">
@@ -14,9 +11,8 @@
     <div class="topbar-inner">
       <a href="index.html" class="topbar-brand">TRẠM DỤNG CỤ / SINH VIÊN</a>
       <nav class="topbar-nav" aria-label="Điều hướng chính">
-        <a href="index.html" class="nav-tab">Vai trò</a>
         <a href="student.html" class="nav-tab active">Sinh viên</a>
-        <a href="manager.html" class="nav-tab">Quản lý</a>
+        <button type="button" class="nav-tab" id="logout-btn">Đăng xuất</button>
       </nav>
     </div>
   </header>
@@ -35,14 +31,19 @@
           <span class="meta-v mono" id="sv-mssv">—</span>
         </div>
         <div class="student-meta-cell">
-          <span class="meta-k">LỚP</span>
-          <span class="meta-v mono" id="sv-class">—</span>
-        </div>
-        <div class="student-meta-cell">
-          <span class="meta-k">MÃ THẺ</span>
+          <span class="meta-k">THẺ RFID</span>
           <span class="meta-v mono" id="sv-card">—</span>
         </div>
+        <div class="student-meta-cell">
+          <span class="meta-k">TRẠM</span>
+          <span class="meta-v mono" id="sv-link">—</span>
+        </div>
       </div>
+    </section>
+
+    <!-- Hướng dẫn bước tiếp theo, đổi theo trạng thái quầy -->
+    <section class="panel inline-panel" id="sv-notice-box">
+      <div class="mono" id="sv-notice">—</div>
     </section>
 
     <!-- Dụng cụ đang mượn -->
@@ -67,8 +68,6 @@
         <form id="report-broken-form" class="report-form">
           <label class="field-label" for="report-tool-select">Chọn dụng cụ gặp sự cố</label>
           <select id="report-tool-select" class="field-input"></select>
-          <label class="field-label" for="report-note-input">Mô tả ngắn</label>
-          <input id="report-note-input" class="field-input" type="text" placeholder="Ví dụ: Lưỡi kìm mẻ, thiếu đầu tua vít...">
           <div class="report-form-foot">
             <button type="submit" class="btn-ink">XÁC NHẬN BÁO HỎNG</button>
             <span class="report-feedback mono" id="report-feedback"></span>
@@ -83,10 +82,10 @@
           <button type="button" class="btn-close-text mono" id="close-guide-btn">✕ ĐÓNG</button>
         </div>
         <ol class="guide-ol">
-          <li><span class="mono">01</span> Quét thẻ RFID tại quầy Node A để mở phiên trả.</li>
-          <li><span class="mono">02</span> Đặt dụng cụ hoặc pin lên khay cân (Load cell) đối chiếu khối lượng chuẩn và AI.</li>
-          <li><span class="mono">03</span> Cất đúng Ngăn 1, Ngăn 2 hoặc Hộc pin khi màn hình LCD xác nhận hợp lệ.</li>
-          <li><span class="mono">04</span> Nếu phát hiện hư hỏng, nhấn nút báo hỏng để khóa kiểm tra.</li>
+          <li><span class="mono">01</span> Quẹt thẻ RFID ở quầy để mở phiên.</li>
+          <li><span class="mono">02</span> Đặt dụng cụ hoặc pin lên khay cân; camera và cân kiểm tra đúng món, đúng số lượng.</li>
+          <li><span class="mono">03</span> Khi LCD báo hợp lệ, hộp mở: cất đồ vào hộp trong 30 giây. Trả pin thiếu thì phần thiếu bị ghi nợ.</li>
+          <li><span class="mono">04</span> Nếu dụng cụ hỏng, bấm nút báo hỏng ở quầy hoặc "Báo hỏng dụng cụ" trên trang này.</li>
         </ol>
       </div>
     </section>
@@ -95,7 +94,7 @@
     <section class="section-block">
       <div class="section-head">
         <h2 class="section-label">DỤNG CỤ TRONG TRẠM</h2>
-        <span class="section-meta mono">4 MÓN · 2 NGĂN + HỘC PIN</span>
+        <span class="section-meta mono">4 DỤNG CỤ · 1 HỘP</span>
       </div>
       <div class="panel">
         <div id="student-tools" class="tool-rows"></div>
@@ -106,12 +105,12 @@
     <section class="section-block">
       <div class="section-head">
         <h2 class="section-label">PIN 18650</h2>
-        <span class="section-meta mono">PIN-18650 · TỐI ĐA 4 CELL</span>
+        <span class="section-meta mono">TỐI ĐA 4 CELL / NGƯỜI</span>
       </div>
       <div class="panel battery-panel">
         <div class="battery-meta-grid">
           <div class="student-meta-cell">
-            <span class="meta-k">TỒN KHO HỘC PIN</span>
+            <span class="meta-k">TỒN KHO PIN</span>
             <span class="meta-v mono" id="sv-pin-stock">—</span>
           </div>
           <div class="student-meta-cell">
@@ -144,7 +143,7 @@
     <section class="section-block">
       <div class="section-head">
         <h2 class="section-label">LỊCH SỬ</h2>
-        <span class="section-meta mono">3 LƯỢT GẦN NHẤT</span>
+        <span class="section-meta mono">10 LƯỢT GẦN NHẤT</span>
       </div>
       <div class="panel">
         <div id="student-history-list" class="history-rows"></div>
@@ -152,7 +151,7 @@
     </section>
   </main>
 
-  <script src="data.js"></script>
-  <script src="app.js"></script>
+  <script src="api.js"></script>
+  <script src="student.js"></script>
 </body>
 </html>

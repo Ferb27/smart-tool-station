@@ -1,24 +1,26 @@
-# Giao diện web mẫu (Smart Tool Station)
+# Giao diện web (Smart Tool Station)
 
-Thư mục này chứa bản giao diện web tĩnh (HTML + CSS + JavaScript thuần), dùng dữ liệu giả lập để minh họa giao diện cho sinh viên và người quản lý.
+HTML + CSS + JavaScript thuần, không cần npm hay bước build. Do backend FastAPI (`pi/backend`) phục vụ tại `/`, nên mở `http://localhost:8000/` (máy phát triển) hoặc `http://tram.local:8000/` (trên Pi). **Không mở trực tiếp bằng file://** vì trang gọi API cùng địa chỉ và dùng cookie đăng nhập.
 
-> **Lưu ý (29/11/2026):** bản mẫu này làm theo thiết kế cũ (sơ đồ tủ 2 ngăn + hộc pin, cảm biến DHT22). Thiết kế hiện tại là **một hộp chứa đồ** (dụng cụ và pin cùng hộp, chia bằng vách ngăn) và DHT11; cần sửa sơ đồ tủ và nhãn cảm biến khi nối với backend (T28).
+Trạng thái (T28): đã nối với backend thật. Đã thử trong trình duyệt với backend thật, broker giả lập (amqtt) và ESP32 giả: đăng nhập hai vai trò, đăng ký thẻ, quẹt thẻ, mượn rồi trả một dụng cụ (luồng trả chạy với `AI_OPTIONAL=1`, camera không nối), trang tự cập nhật không cần tải lại. **Chưa thử trên Pi, điện thoại Android/iPhone (T36) và ESP32 thật.**
 
-## Cách mở
+## File
 
-- Không cần cài đặt npm hay chạy server build.
-- Mở trực tiếp file `index.html` bằng trình duyệt web (Chrome, Edge, Firefox).
-- Lưu ý: trang `manager.html` tải thư viện Chart.js (`4.4.1`) qua CDN nên cần có kết nối Internet để hiển thị biểu đồ.
+- `index.html`: chọn vai trò. `login.html` + `login.js`: đăng nhập sinh viên (MSSV + PIN) hoặc quản lý (mật khẩu).
+- `student.html` + `student.js`: thông tin, dụng cụ đang mượn và đếm ngược hạn trả, danh sách dụng cụ có nút Mượn (hiện khi đã quẹt thẻ ở quầy), mượn pin 1 - 4 cell, lịch sử, báo hỏng.
+- `manager.html` + `manager.js`: 5 tab. Tổng quan (số liệu, thiết bị, cảnh báo, nhật ký sự kiện), Cảm biến (khối lượng khay và hộp, nhiệt độ, độ ẩm, biểu đồ 5 phút), Giao dịch, Kho (gắn / gỡ cờ chờ kiểm tra), Thiết lập (thêm sinh viên, đăng ký thẻ, khóa tài khoản).
+- `api.js`: phần dùng chung (gọi API, kiểm tra đăng nhập, WebSocket tự nối lại sau 3 giây, hàm `esc` chống chèn HTML).
+- `style.css`: định dạng chung.
 
-## Cấu trúc file
+## Quyết định cần biết
 
-- `index.html`: trang chọn vai trò (Sinh viên / Quản lý).
-- `student.html`: giao diện sinh viên (thẻ thông tin, dụng cụ đang mượn có đếm ngược/cảnh báo quá hạn, danh sách 4 dụng cụ, khối mượn Pin 18650 theo số lượng 1–4, lịch sử mượn trả).
-- `manager.html`: bảng điều khiển quản lý chia thành 4 tab trên URL hash (`Tổng quan`, `Cảm biến`, `Giao dịch`, `Kho`): chỉ số nhanh (4 dụng cụ + tồn kho Pin 18650), cảnh báo kèm nút "Đã kiểm tra" và cảnh báo pin sắp hết, biểu đồ khối lượng, nhiệt độ – độ ẩm DHT22 (ngưỡng 70 %RH) và số pin trong hộc (stepped), giao dịch gần đây và sơ đồ tủ 2 ngăn + hộc pin.
-- `style.css`: bộ định dạng chung theo phong cách "Giấy kỹ thuật / Bàn đo" (IBM Plex Sans + IBM Plex Mono, viền 1px, không bóng đổ).
-- `data.js`: dữ liệu mẫu (sinh viên, 4 dụng cụ, Pin 18650, giao dịch, cảnh báo).
-- `app.js`: mã xử lý hiển thị, bộ đếm ngược, nút xác nhận kiểm tra và giả lập cập nhật biểu đồ bằng `setInterval`.
+- **Không dùng CDN:** Wi-Fi `TramDungCu` không có Internet, nên đã bỏ Chart.js và Google Fonts (font hệ thống thay thế). Biểu đồ vẽ tay bằng canvas, **chỉ giữ trong bộ nhớ trình duyệt**, tải lại trang là mất lịch sử (lịch sử cảm biến lâu dài chưa có).
+- **Phân quyền ở backend**, trang chỉ ẩn / chuyển trang cho tiện: sinh viên mở `manager.html` bị đưa về `student.html`; gọi thẳng API quản lý trả 403.
+- **Cache:** backend gửi `Cache-Control: no-cache` cho file web, nên sau khi cập nhật trình duyệt tự lấy bản mới.
+- **Bản mẫu cũ** (hai node, tủ 2 ngăn + hộc pin, dữ liệu giả `data.js`, `app.js`) đã bỏ; xem lịch sử Git nếu cần tham khảo.
 
-## Ghi chú tích hợp sau này
+## Chưa có
 
-Đây là bản giao diện mẫu chạy bằng dữ liệu giả trong `data.js`. Khi triển khai trên Raspberry Pi 4, phần dữ liệu và cập nhật thời gian thực sẽ được nối với API HTTP và WebSocket của backend FastAPI (`pi/backend`).
+- Nút "Tắt hệ thống" nằm ở tab Thiết lập (T33). Các khối mạng, sao lưu của bản mẫu cũ đã bỏ vì chưa có dữ liệu thật; nhắc quá hạn và sao lưu chạy ở backend, báo lỗi qua mục Cảnh báo.
+- Tên dụng cụ lấy từ CSDL (đang không dấu, như dữ liệu mẫu `Kim cat`); đổi sang có dấu thì LCD vẫn tự bỏ dấu.
+- Giờ trên trang tính theo múi giờ trình duyệt, backend ghi giờ của Pi; hai bên cùng múi giờ Việt Nam thì khớp.

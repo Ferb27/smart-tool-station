@@ -4,7 +4,7 @@
 Đồ án nhóm 5 người, môn *Kiến trúc và giao thức IoT* (lý thuyết), trường ĐH Sư phạm Kỹ thuật TP. HCM, GVHD PGS-TS Phan Văn Ca.
 Repo: <https://github.com/Ferb27/smart-tool-station> (đang công khai, xem mục "Lưu ý khi đẩy lên GitHub").
 
-> **Cập nhật lần cuối: 5/12/2026.** Thiết kế đã chốt, báo cáo tóm tắt đã gửi và thầy đã duyệt đề tài. Dự án đang ở **đầu tuần 1** của kế hoạch 6 tuần: chưa lắp phần cứng, chưa có mã firmware, backend hay mô hình AI (các thư mục tương ứng mới có README khung). Mọi con số hiệu năng, độ trễ, công suất và giá trong tài liệu là **mục tiêu hoặc ước tính, chưa đo**.
+> **Cập nhật lần cuối: 7/12/2026.** Thiết kế đã chốt, báo cáo tóm tắt đã gửi và thầy đã duyệt đề tài. **Phần mềm đã viết trước phần cứng:** firmware ESP32 bản 3 (cân HX711, Wi-Fi + MQTT, OTA), backend FastAPI (luật mượn/trả, đăng nhập, thông báo, sao lưu, OTA, dịch vụ AI), web nối backend thật, notebook huấn luyện và script đánh giá. Tất cả mới chạy trên máy tính (backend: 136 test đạt với broker giả lập và ESP32 giả; firmware: biên dịch được và thử logic cân, bản tin trên máy tính). **Chưa chạy trên board, Pi, broker Mosquitto, camera hay ảnh thật**, chưa có dữ liệu ảnh nên **chưa có mô hình AI**, chưa lắp mạch hàn. Mọi con số hiệu năng, độ trễ, công suất và giá trong tài liệu là **mục tiêu hoặc ước tính, chưa đo**.
 
 Mục lục: [1. Làm đến đâu](#1-làm-đến-đâu-và-việc-kế-tiếp) · [2. Hệ thống làm gì](#2-hệ-thống-làm-gì) · [3. Thiết kế hiện tại](#3-thiết-kế-hiện-tại-chuẩn) · [4. Linh kiện và chi phí](#4-linh-kiện-và-chi-phí) · [5. Phân công](#5-phân-công-và-kế-hoạch-6-tuần) · [6. Quyết định và lý do](#6-các-quyết-định-chính-và-lý-do) · [7. Chưa kiểm chứng](#7-chưa-kiểm-chứng-và-rủi-ro) · [8. Cấu trúc thư mục](#8-cấu-trúc-thư-mục-và-tài-liệu) · [9. Sinh lại tài liệu](#9-sinh-lại-tài-liệu) · [10. Quy ước làm việc](#10-quy-ước-làm-việc-và-lưu-ý)
 
@@ -13,15 +13,17 @@ Mục lục: [1. Làm đến đâu](#1-làm-đến-đâu-và-việc-kế-tiếp)
 - [x] Báo cáo tóm tắt đã gửi, thầy đã duyệt đề tài
 - [x] Thiết kế chốt (quầy trả + 1 hộp chứa đồ, 1 ESP32, camera điện thoại, 2 load cell, nguồn USB-C), xem mục 3
 - [x] Danh sách linh kiện đã đối chiếu giá 4 shop ([Excel](docs/DanhSachLinhKien.xlsx) hoặc [Google Sheet](https://docs.google.com/spreadsheets/d/1jxe7KYoajD4tbULfkbwj0lyRBEHPHdZ-VVd3OV9FmpE/edit), cùng nội dung), phân công 49 việc ([Excel](docs/PhanCongNhiemVu.xlsx) hoặc [Google Sheet](https://docs.google.com/spreadsheets/d/1H0jkMN80PzStsE3qExCUpDWDRg_--ve17otElM6tJnI/edit))
-- [x] Giao diện web mẫu với dữ liệu giả (`web-ui/`, theo thiết kế cũ), đặc tả MQTT bản nháp
-- [ ] Tuần 1: đặt mua linh kiện, cài Pi và Wi-Fi riêng, KiCad, thiết kế cơ khí, thử camera điện thoại
-- [ ] Tuần 2: hàn mạch trên tấm đồng đục lỗ, gia công quầy và hộp, firmware bản 1, backend khung
-- [ ] Tuần 3: thu ảnh và gán nhãn, huấn luyện chọn model, firmware cân, luật mượn/trả, web
-- [ ] Tuần 4: Wi-Fi + MQTT, dịch vụ AI, luồng trả, thông báo, ghép đầu - cuối
+- [x] Đặc tả MQTT cho 1 ESP32 đã chốt (T01, [docs/mqtt_spec.md](docs/mqtt_spec.md))
+- [x] **Phần mềm, mới thử trên máy tính** (chưa phần cứng thật): sketch kiểm tra từng module (T12), firmware bản 3 gồm cân, Wi-Fi + MQTT và OTA (T20, T24, T29, T34, [firmware/README.md](firmware/README.md)); backend gồm luật mượn, luồng trả, đăng nhập, thông báo, sao lưu, dịch vụ AI (T19, T27, T28, T30, T31, T33, [pi/backend/README.md](pi/backend/README.md)); web nối backend (`web-ui/`); kế hoạch kiểm thử lỗi ([docs/KiemThuLoi.md](docs/KiemThuLoi.md), T43)
+- [x] Notebook huấn luyện và script đánh giá model (`pi/ai/train_colab.ipynb`, `evaluate.py`), **chưa chạy lần nào** vì chưa có ảnh
+- [ ] Tuần 1: đặt mua linh kiện, cài Pi và Wi-Fi riêng, KiCad (Duy đã nộp bản sửa T07 ngày 6/12 trong `Duy_tra_ket_qua/kicad_t07_output/`, đã đối chiếu 6 mục bắt buộc của [docs/YeuCauSuaSoDo_Duy.md](docs/YeuCauSuaSoDo_Duy.md); Duy báo ERC không lỗi, chưa có file báo cáo), thiết kế cơ khí, thử camera điện thoại
+- [ ] Tuần 2: hàn mạch trên tấm đồng đục lỗ, gia công quầy và hộp, nạp và thử firmware trên board thật
+- [ ] Tuần 3: thu ảnh và gán nhãn, huấn luyện chọn model (T21 - T23), hiệu chuẩn cân (T25, T26)
+- [ ] Tuần 4: thử backend với Mosquitto và Pi thật, ghép đầu - cuối trên phần cứng (T35)
 - [ ] Tuần 5: kiểm thử và đo đạc (cân, AI, độ trễ, công suất, điện)
 - [ ] Tuần 6: báo cáo cuối, slide, video demo
 
-**Việc kế tiếp (tuần 1):** TV5 đặt mua linh kiện còn thiếu và cài Pi 4 + Wi-Fi riêng; TV2 kiểm tra thẻ sinh viên (13,56 MHz hay 125 kHz) và vẽ KiCad; TV3 bố trí linh kiện trên tấm đồng đục lỗ và thiết kế hộp; TV4 thiết kế quầy, chuẩn bị vật phẩm, thử camera điện thoại; TV1 chốt đặc tả MQTT và viết sketch kiểm tra từng module. Trạng thái từng việc ghi ở `docs/PhanCongNhiemVu.xlsx` (cột "Trạng thái"); không rõ đã mua hàng chưa nên mục tuần 1 vẫn để chưa xong.
+**Việc kế tiếp:** phần cứng và dữ liệu là chỗ nghẽn. TV5 đặt mua linh kiện còn thiếu và cài Pi 4 + Wi-Fi riêng; TV2 kiểm tra thẻ sinh viên (13,56 MHz hay 125 kHz), sửa KiCad theo yêu cầu rồi hàn mạch; TV3 bố trí linh kiện trên tấm đồng đục lỗ và dựng hộp; TV4 dựng quầy, thử camera điện thoại và **chụp ảnh huấn luyện** (theo [docs/HuongDanChupAnh.md](docs/HuongDanChupAnh.md)); TV1 nạp thử sketch và firmware khi có mạch, huấn luyện khi có ảnh. Trạng thái từng việc ghi ở `docs/PhanCongNhiemVu.xlsx` (cột "Trạng thái"); không rõ đã mua hàng chưa nên các mục phần cứng vẫn để chưa xong. Các mã T01 - T34 đánh dấu xong ở trên chỉ là phần mã nguồn, **tiêu chí "xong" của từng việc (đo trên phần cứng) chưa đạt**.
 
 ## 2. Hệ thống làm gì
 
@@ -103,7 +105,7 @@ Không dùng GPIO 6 - 11 (flash); GPIO 5 chỉ làm SS của RC522 (strapping); 
 - Internet (Telegram, Email, NTP) lấy qua **điện thoại chia sẻ mạng bằng USB (`usb0`)**, không bật NAT, nên điện thoại sinh viên nối vào Wi-Fi của Pi sẽ không có Internet (Android có thể tự chuyển về 4G, chưa kiểm chứng). Giờ hệ thống: chrony + fake-hwclock, múi giờ Asia/Ho_Chi_Minh.
 - Web do **FastAPI (uvicorn, systemd `Restart=always`)** phục vụ ở cổng 8000: `http://tram.local:8000` hoặc `http://192.168.4.1:8000`, kèm mã QR dán trên hộp; chỉ dùng HTTP trong mạng kín. Cổng mở trên `wlan0` (ufw): 22, 53, 67, 1883, 8000. SSH chỉ khóa công khai. Bí mật (mật khẩu MQTT, token Telegram) đặt trong `/etc/tram/env` quyền 600, **không đưa lên Git**.
 - Dữ liệu: **SQLite (chế độ WAL, synchronous=FULL)** tại `/var/lib/tram/tram.db`; ảnh vùng khay giữ 30 ngày; sao lưu 02:00 hằng ngày ra USB flash giữ 7 bản (`sqlite3 .backup`); nút "Tắt hệ thống an toàn" trên web.
-- Cấu hình mẫu cho Pi (hostapd, dnsmasq, Mosquitto, systemd, sao lưu) trong [pi/backend/config/](pi/backend/config/README.md). **Đây là bản mẫu, chưa chạy thử trên Pi thật** (và còn ghi theo thiết kế cũ hai node: cần chỉnh IP và user MQTT).
+- Cấu hình mẫu cho Pi (hostapd, dnsmasq, Mosquitto, systemd, sao lưu) trong [pi/backend/config/](pi/backend/config/README.md). **Đây là bản mẫu, chưa chạy thử trên Pi thật.** User MQTT và ACL đã đổi theo 1 ESP32 (`esp32`, `backend`); `dnsmasq.conf.example` còn ghi hai node (`nodeA` .11, `nodeB` .12), cần đổi thành ESP32 `.11` và điện thoại camera `.12`.
 
 ![Sơ đồ mạng](docs/images/so_do_mang.png)
 
@@ -112,13 +114,13 @@ Không dùng GPIO 6 - 11 (flash); GPIO 5 chỉ làm SS của RC522 (strapping); 
 - Broker Mosquitto trên Pi `192.168.4.1:1883`, user/password + ACL, không TLS trong mạng kín. Mọi bản tin **QoS 1**; loại trùng bằng `eid` (sự kiện từ ESP32, ví dụ `A-1024`) và `cid` (lệnh từ backend, ESP32 trả `ack` kèm `cid`). Keepalive 30 s, broker phát hiện mất kết nối sau tối đa 45 s.
 - **Một ESP32 là một client MQTT** nhưng phát hai nhóm topic theo chức năng: quầy `lab/kioskA/card|tray|button|cmd`, hộp `lab/cabB/cmd|ack|slot/1/state|env`. Hộp chỉ dùng **slot 1**; `slot/1/state` là retained và có trường `n` (số cell pin ước lượng). **Last Will ở `lab/ctrl/status`** (retained `online`/`offline`) thay cho `lab/{node}/status` trong spec cũ.
 - Sau mỗi lần kết nối, ESP32 đưa servo về vị trí khóa **trước khi vào Wi-Fi**, rồi publish lại trạng thái thật của hộp để ghi đè bản tin retained cũ. Lệnh mở hộp không hoàn tất trong 30 s thì hủy và khóa lại.
-- 4 mục còn mở trong spec (đề xuất mặc định, chờ TV1 chốt ở T01): nội dung LCD chỉ ASCII 16 ký tự; `action` chỉ `unlock`/`lock`; có `lab/kioskA/ack` riêng; ngưỡng `stable` là dao động dưới 1 g trong 1 s.
-- OTA (tùy chọn, tuần 4): Pi phục vụ file `.bin` qua HTTP, ESP32 kiểm tra SHA-256, rollback nếu lỗi.
+- 4 mục từng để mở đã chốt (T01, 5/12/2026): nội dung LCD chỉ ASCII 16 ký tự; `action` chỉ `unlock`/`lock`; có `lab/kioskA/ack` riêng; ngưỡng `stable` là dao động dưới 1 g trong 1 s. Spec đã viết lại cho 1 ESP32 (user MQTT `esp32`, `eid` dạng `E<lần khởi động>-<số thứ tự>`, OTA ở `lab/ctrl/ota`).
+- OTA (T34): Pi phục vụ file `.bin` qua HTTP (mã dùng một phiên), ESP32 kiểm tra SHA-256, rollback nếu bản mới không nối được MQTT; chỉ cập nhật khi không có phiên đang mở. Cách dùng: `firmware/README.md` mục OTA.
 
-### 3.7 AI nhận diện (chưa chốt model)
+### 3.7 AI nhận diện (mặc định MobileNetV2 1.0 @ 224 INT8, chốt bằng số đo)
 
-- Bài toán **phân loại ảnh 6 lớp**: kìm cắt, kìm tuốt dây, bộ tua vít, nhíp, pin 18650, khay trống / vật lạ (lớp cuối để chặn việc gán nhầm điện thoại, ví thành dụng cụ). Mỗi lần trả chỉ đặt một loại vật phẩm. Ảnh đầu vào 320 × 320, TFLite INT8 trên Pi 4 (`tflite-runtime`). Chỉ nhận kết quả khi độ tin cậy ≥ 0,8 **và** khối lượng khớp dung sai.
-- **Model chưa chốt:** việc T23 của TV1 là thử MobileNetV2 (hệ số 0,5 và 1,0) và EfficientNet-Lite0 trên cùng dữ liệu, chọn model nhỏ nhất đạt ≥ 90 % và suy luận ≤ 0,5 s trên Pi (hai con số này là mục tiêu, chưa đo). MobileNetV2 là mạng phân loại nhẹ (tích chập tách theo chiều sâu, khối inverted residual), dùng transfer learning từ ImageNet: thay lớp cuối bằng 6 đầu ra, huấn luyện lớp cuối rồi tinh chỉnh vài lớp gần cuối, lượng tử hóa INT8.
+- Bài toán **phân loại ảnh 6 lớp**: kìm cắt, kìm tuốt dây, bộ tua vít, nhíp, pin 18650, khay trống / vật lạ (lớp cuối để chặn việc gán nhầm điện thoại, ví thành dụng cụ). Mỗi lần trả chỉ đặt một loại vật phẩm. TFLite INT8 trên Pi 4 (`tflite-runtime`). Chỉ nhận kết quả khi độ tin cậy ≥ 0,8 **và** khối lượng khớp dung sai.
+- **Model mặc định MobileNetV2 hệ số 1,0, ảnh 224 × 224, INT8; chọn cuối cùng bằng số đo (T23):** đạt ≥ 90 % và suy luận ≤ 0,5 s trên Pi thì dừng ở đây; chỉ khi không đạt mới thử EfficientNet-Lite0 hoặc ảnh 320 × 320 (hai con số này là mục tiêu, chưa đo, vì chưa có ảnh để huấn luyện). **Mã chưa theo kịp quyết định này:** `pi/backend/app/ai.py` (`IMAGE_SIZE = 320`), `pi/ai/make_notebook.py` và `train_colab.ipynb` (`SIZE = 320`, so hệ số 0,5 và 1,0) cùng `pi/ai/README.md` vẫn ghi 320; cần đổi đồng bộ trước khi huấn luyện. MobileNetV2 là mạng phân loại nhẹ (tích chập tách theo chiều sâu, khối inverted residual), dùng transfer learning từ ImageNet: thay lớp cuối bằng 6 đầu ra, huấn luyện lớp cuối rồi tinh chỉnh vài lớp gần cuối, lượng tử hóa INT8.
 - **Không dùng YOLO:** YOLO là mạng phát hiện đối tượng (nhiều khung bao + nhãn), cần vẽ khung từng vật trong từng ảnh và nặng hơn trên Pi 4; chỉ đáng dùng nếu cho phép trả nhiều món một lần. Với phân loại, **gán nhãn chỉ là xếp ảnh vào thư mục theo lớp** và loại ảnh xấu, không vẽ khung.
 - Dữ liệu: ít nhất 150 ảnh mỗi lớp × 6 lớp (pin xếp nhiều kiểu 1 - 4 cell; lớp vật lạ gồm khay trống, điện thoại, ví, chìa khóa), đổi vị trí, góc và ánh sáng phòng. Chia train/val/test 70/15/15 **theo phiên chụp** để ảnh cùng cảnh không rơi vào hai tập. Tập kiểm thử riêng chụp sau (30 ảnh mỗi lớp, điều kiện khác). Ảnh để ngoài repo (`pi/ai/dataset/` đã nằm trong `.gitignore`).
 
@@ -130,7 +132,7 @@ Không dùng GPIO 6 - 11 (flash); GPIO 5 chỉ làm SS của RC522 (strapping); 
 | Thời gian ổn định số cân | ≤ 1 s (dao động < 1 g) |
 | Dung sai khối lượng khi trả | ± min(10 g; ½ phụ kiện nhẹ nhất), lưu trong CSDL |
 | Đếm pin 18650 | đúng 100 % với 1 - 4 cell; n = round(\|Δm\| / m_unit); chấp nhận khi \|Δm − n·m_unit\| ≤ 2 g + 1,5 g × n |
-| Nhận diện | ≥ 90 % / suy luận ≤ 0,5 s (ảnh 320 × 320, Pi 4) |
+| Nhận diện | ≥ 90 % / suy luận ≤ 0,5 s (mặc định ảnh 224 × 224, Pi 4) |
 | Độ trễ đặt đồ lên khay đến mở hộp | ≤ 3 s (ước tính 1,9 - 2,2 s, chưa đo) |
 | Phát hiện ESP32 mất kết nối | ≤ 60 s (keepalive 30 s, Last Will) |
 | Nhiệt độ / độ ẩm | báo cáo đã duyệt ghi ±0,5 °C / ±5 %RH (DHT22); **DHT11 thực tế khoảng ±2 °C / ±5 %RH**, đánh giá theo DHT11; cảnh báo khi độ ẩm > 70 % |
@@ -140,7 +142,7 @@ Luật: tối đa 4 cell pin mỗi người; còn ≤ 2 cell thì cảnh báo s�
 
 ### 3.9 Giao diện web
 
-Hai giao diện: **trang sinh viên** (điện thoại: thông tin, đang mượn và hạn trả, trạng thái dụng cụ, số pin, lịch sử, báo hỏng) và **trang quản lý** (dashboard 5 tab: tổng quan, cảm biến, giao dịch, kho, thiết lập). Bản mẫu tĩnh dữ liệu giả ở `web-ui/` (theo thiết kế cũ, xem mục 7), bố cục khung dây:
+Hai giao diện: **trang sinh viên** (điện thoại: thông tin, đang mượn và hạn trả, trạng thái dụng cụ, số pin, lịch sử, báo hỏng) và **trang quản lý** (dashboard 5 tab: tổng quan, cảm biến, giao dịch, kho, thiết lập). Đã viết ở `web-ui/` và **nối với backend thật** (đăng nhập hai vai trò, mượn/trả, đăng ký thẻ, cập nhật tức thời qua WebSocket; thử trên trình duyệt máy tính với backend + ESP32 giả, chưa thử trên điện thoại hay Pi). Ảnh dưới là khung dây thiết kế ban đầu (còn cảnh tủ 2 ngăn), bố cục thực tế có thể khác:
 
 ![Bố cục giao diện web](docs/images/wf_giaodien.png)
 
@@ -187,27 +189,28 @@ Thứ tự thay đổi thiết kế (từ cũ đến mới):
 
 - **Thẻ sinh viên** chưa kiểm tra có phải 13,56 MHz không (nếu là 125 kHz phải đổi sang RDM6300, UART).
 - **Mạch hàn** chưa làm; chưa có bố trí linh kiện trên tấm đồng. Giá tấm đồng, header, mỏ hàn là ước tính, chưa đối chiếu shop. Chưa có mô phỏng trước khi hàn (thầy nói quy trình chuẩn là nguyên lý, mô phỏng, rồi mới thi công).
-- **Sơ đồ KiCad của Duy** (`Duy_tra_ket_qua/`) còn ghi DHT22 và "Breadboard 830" ở tiêu đề, có điện trở kéo lên 4,7 kΩ ngoài cho DHT (module 3 chân đã có sẵn); chỉ có file `.net` và `.pdf`, chưa có `.kicad_sch` để sửa.
+- **Sơ đồ KiCad của Duy:** bản sửa ngày 6/12 (`Duy_tra_ket_qua/kicad_t07_output/`, có `.kicad_sch`) đã đúng DHT11, bỏ R11, R4 470 Ω, một net +5 V, cờ no-connect cho 9 chân, thêm 2 tụ 10 µF và hai ghi chú; Duy báo đã chạy ERC và không còn lỗi (7/12/2026), **chưa có ảnh hoặc file báo cáo ERC** để đính vào báo cáo cuối. Bản cũ cùng thư mục `Duy_tra_ket_qua/` (DHT22, breadboard) đã lỗi thời.
 - **Bảng chân** là đề xuất, chưa chạy thật. **Địa chỉ I2C của LCD** (0x27 hay 0x3F) và **chân RATE của HX711** (cần 10 mẫu/s) chưa kiểm tra.
 - **Tải load cell của hộp:** tổng khoảng 790 g chưa kể tấm đỡ, sát giới hạn 1 kg; chưa cân thử tấm đỡ thật. Nếu vượt thì đổi hộp sang load cell 5 kg (sai số lớn hơn) hoặc giảm số pin.
 - **Sai số theo vị trí đặt vật trên khay** (một load cell dưới khay lớn) chưa đo; cần thử 5 vị trí. Chưa thử lực khóa của SG90 trên chốt thật (khoảng 1,8 kg·cm).
 - **Jack USB-C** chưa biết có điện trở CC sẵn không; củ sạc 65 W chia công suất giữa các cổng khi dùng nhiều cổng, cần đo 5 V lúc servo và đèn cùng chạy (không tụt dưới 4,7 V). Pi 4 vừa chạy AI, phát Wi-Fi vừa cấp điện cho điện thoại tethering, USB flash và quạt có thể báo thiếu điện: theo dõi `vcgencmd get_throttled`.
 - **Camera điện thoại:** độ trễ lấy ảnh qua Wi-Fi chưa đo; ứng dụng phải giữ ở nền trước, điện thoại có thể nóng và hao pin.
-- **Model AI** và hai mục tiêu ≥ 90 % / ≤ 0,5 s chưa có số liệu. **Độ trễ 1,9 - 2,2 s** chỉ là ước tính; công suất và dòng điện ở mục 3.3 cũng mới là ước tính từ datasheet.
+- **Phần mềm chưa chạy trên phần cứng thật:** firmware chưa nạp lên ESP32 (chỉ biên dịch và thử logic trên máy tính); backend chưa chạy trên Pi, chưa thử với Mosquitto thật (user/password, ACL, retained, Last Will), chưa có model và camera thật; web chưa thử trên điện thoại; OTA và rollback chưa thử. 136 test tự động của backend (chạy ngày 7/12/2026, dùng broker giả lập amqtt, ESP32 giả, AI giả) chỉ chứng minh logic và hợp đồng bản tin, **không thay cho đo trên máy thật**; các con số lọc cân (5 mẫu, 4 giá trị, 1 g, 5 g, 10 s), góc servo 0 và 90, ngưỡng chờ chụp ảnh đều là giá trị tạm.
+- **Model AI** và hai mục tiêu ≥ 90 % / ≤ 0,5 s chưa có số liệu; mã và notebook còn để ảnh 320 × 320 trong khi mặc định đã là 224 (xem mục 3.7). **Độ trễ 1,9 - 2,2 s** chỉ là ước tính; công suất và dòng điện ở mục 3.3 cũng mới là ước tính từ datasheet.
 - **DHT11** sai số lớn hơn thông số trong báo cáo đã duyệt.
-- **Tài liệu cũ hơn thiết kế (chưa sửa):** [báo cáo đầy đủ](docs/BaoCaoYTuong.pdf) (2 ngăn + hộc pin, 4 load cell, 3 servo, Node A và B, camera Pi, DHT22); [docs/hardware_checklist.md](docs/hardware_checklist.md) (còn các mục camera CSI, hàn mạch); `web-ui/` (sơ đồ tủ 2 ngăn + hộc pin); `pi/backend/config/*.example` (hai node, IP .11/.12 cũ, user `kioska`/`cabb`); [docs/mqtt_spec.md](docs/mqtt_spec.md) mới chỉ có ghi chú đầu trang cho thiết kế 1 ESP32.
+- **Tài liệu cũ hơn thiết kế (chưa sửa):** [báo cáo đầy đủ](docs/BaoCaoYTuong.pdf) (2 ngăn + hộc pin, 4 load cell, 3 servo, Node A và B, camera Pi, DHT22); [docs/hardware_checklist.md](docs/hardware_checklist.md) (còn các mục camera CSI, hàn mạch); `web-ui/` chỉ còn ảnh khung dây cũ (mục 3.9); `pi/backend/config/dnsmasq.conf.example` (hai node `nodeA`, `nodeB`).
 
 ## 8. Cấu trúc thư mục và tài liệu
 
 ```
 docs/             Báo cáo, bìa, danh sách linh kiện, phân công, đặc tả MQTT, checklist, ảnh
-firmware/node_a   Firmware ESP32 phần quầy trả (khung; một board dùng chung với node_b)
-firmware/node_b   Firmware ESP32 phần hộp chứa đồ (khung)
-pi/backend        Backend FastAPI, CSDL SQLite, cấu hình mẫu cho Pi (config/)
-pi/ai             Thu ảnh, huấn luyện, mô hình TFLite, dịch vụ suy luận (khung)
+firmware/station  Firmware chính của ESP32, bản 3 (cân, Wi-Fi + MQTT, OTA; PlatformIO); firmware/test_modules: sketch kiểm tra từng module (T12); firmware/common: bảng chân, bản tin, logic cân dùng chung; firmware/tests: test logic trên máy tính
+firmware/node_a, node_b   Chỉ còn README yêu cầu từng phần (quầy trả, hộp chứa đồ)
+pi/backend        Backend FastAPI (app/), test (tests/), công cụ dòng lệnh (tools/), cấu hình mẫu cho Pi (config/)
+pi/ai             Notebook huấn luyện Colab, script đánh giá model; dịch vụ suy luận nằm ở pi/backend/app/ai.py (chưa có dữ liệu, chưa có model)
 hardware/kicad    Sơ đồ nguyên lý và nối dây (khung)
-Duy_tra_ket_qua/  Kết quả việc T07 của Duy: netlist KiCad, PDF sơ đồ nguyên lý, bảng chân (chưa có file .kicad_sch)
-web-ui/           Giao diện web mẫu (HTML, CSS, JavaScript, dữ liệu giả)
+Duy_tra_ket_qua/  Kết quả việc T07 của Duy: bản đầu (`.net`, PDF, bảng chân, lỗi thời) và bản sửa 6/12 trong `kicad_t07_output/` (dự án KiCad có `.kicad_sch`, `.net`, PDF, bảng chân)
+web-ui/           Giao diện web (HTML, CSS, JavaScript thuần) nối với backend, không cần build
 tools/            Script sinh lại báo cáo, bìa, sơ đồ, Excel (xem mục 9)
 ```
 
@@ -218,10 +221,13 @@ tools/            Script sinh lại báo cáo, bìa, sơ đồ, Excel (xem mục
 | [docs/BaoCaoYTuong.pdf](docs/BaoCaoYTuong.pdf) | Báo cáo đầy đủ 21 trang | Cũ hơn thiết kế |
 | [docs/DanhSachLinhKien.xlsx](docs/DanhSachLinhKien.xlsx) ([Google Sheet](https://docs.google.com/spreadsheets/d/1jxe7KYoajD4tbULfkbwj0lyRBEHPHdZ-VVd3OV9FmpE/edit)) | Danh sách linh kiện, giá, shop, link, cột "đã có" tự tính tiền cần mua | **Chuẩn** |
 | [docs/PhanCongNhiemVu.xlsx](docs/PhanCongNhiemVu.xlsx) ([Google Sheet](https://docs.google.com/spreadsheets/d/1H0jkMN80PzStsE3qExCUpDWDRg_--ve17otElM6tJnI/edit)) | 49 việc cho 5 thành viên, cột trạng thái | **Chuẩn** |
-| [docs/mqtt_spec.md](docs/mqtt_spec.md) | Topic, payload, QoS, ACL, OTA | Nháp, có ghi chú 1 ESP32 |
+| [docs/mqtt_spec.md](docs/mqtt_spec.md) | Topic, payload, QoS, ACL, OTA | Đã chốt cho 1 ESP32 (T01) |
 | [docs/hardware_checklist.md](docs/hardware_checklist.md) | Điểm chưa xác minh trên phần cứng và cách kiểm tra | Một phần cũ |
 | [docs/NganSachDongDien.xlsx](docs/NganSachDongDien.xlsx) | Ngân sách dòng điện theo nhánh và kịch bản, kiểm tra polyfuse, cổng USB-C, điện áp VIN, công suất toàn hệ thống | Mới, số ước tính |
 | [docs/HuongDanChupAnh.md](docs/HuongDanChupAnh.md) | Hướng dẫn chụp, đặt tên, duyệt và chia tập ảnh huấn luyện (T21, T22) | Mới |
+| [docs/KiemThuLoi.md](docs/KiemThuLoi.md) | Bảng kiểm thử lỗi (T43): tình huống, test tự động tương ứng, việc phải thử trên máy thật, cột kết quả | Mới, cột "Kết quả" còn trống |
+| [docs/YeuCauSuaSoDo_Duy.md](docs/YeuCauSuaSoDo_Duy.md) | Yêu cầu sửa sơ đồ KiCad gửi Duy (R4 470 Ω, DHT11, xóa R11, gộp net 5 V, no-connect, ERC) | Duy đã nộp bản sửa 6/12, báo ERC không lỗi (chưa có file) |
+| [docs/HANDOFF.md](docs/HANDOFF.md) | Ghi chú bàn giao giữa các session làm việc với Claude | Nội bộ |
 | [docs/ui_research.md](docs/ui_research.md) | So sánh template và hướng thiết kế giao diện | Tham khảo |
 | `docs/images/` | Hình báo cáo (`.png`, `.pdf`, `.svg`), ảnh giao diện, ảnh linh kiện (`parts/SOURCES.md` ghi nguồn) | |
 
@@ -244,7 +250,7 @@ File PDF được xuất bằng Microsoft Word (Save As). Muốn đổi linh ki�
 ## 10. Quy ước làm việc và lưu ý
 
 - **Phân vai khi làm với Claude:** TV1 (người giữ repo) viết code với Claude hỗ trợ; ảnh minh họa và sơ đồ vẽ bằng Inkscape (script trong `tools/figures`), phong cách ấn phẩm khoa học, đầu mũi tên chạm đúng mép ô. Văn bản báo cáo theo văn phong kỹ thuật (nêu linh kiện, giao thức, thông số), không dùng gạch dài, ngoặc kép thẳng hay in đậm tràn lan.
-- **Commit và push** do TV1 yêu cầu khi cần (chạy bằng công cụ `agy` trên máy TV1). Hiện có nhiều thay đổi **chưa commit** (báo cáo tóm tắt, bìa, checklist, hình mới, `tools/lib.js`, `add_cover.py`...).
+- **Commit và push** do TV1 yêu cầu khi cần (chạy bằng công cụ `agy` trên máy TV1). Tính đến 7/12/2026 toàn bộ phần mềm nói ở mục 1 (firmware, backend, notebook, web, tài liệu mới) **chưa commit**; `main` mới đến commit `11fa212`.
 - **Lưu ý khi đẩy lên GitHub (repo đang công khai):**
   - `docs/BiaBaoCao.*` và `docs/BaoCaoRutGon.*` chứa **họ tên và MSSV** của 3 thành viên; cân nhắc chuyển repo sang riêng tư hoặc bỏ các file này trước khi push.
   - `file_cua_ban.pdf` ở thư mục gốc là báo cáo của nhóm khác (dùng làm mẫu định dạng), **đã thêm vào `.gitignore`, không đưa lên Git**.

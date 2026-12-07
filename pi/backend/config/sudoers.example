@@ -1,0 +1,4 @@
+# Mẫu, chưa chạy thử trên Pi thật
+# Cho user chạy backend (pi) tắt máy mà không cần mật khẩu, nhưng chỉ đúng một lệnh này.
+# Cài: sudo cp sudoers.example /etc/sudoers.d/tram && sudo chmod 440 /etc/sudoers.d/tram && sudo visudo -c
+pi ALL=(root) NOPASSWD: /usr/sbin/shutdown -h now

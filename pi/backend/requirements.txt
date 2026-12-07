@@ -1,0 +1,10 @@
+fastapi
+uvicorn[standard]
+paho-mqtt
+numpy
+pillow
+# Trên Pi cài thêm: tflite-runtime (máy Windows không có bản này, test dùng interpreter giả)
+# chỉ để chạy thử trên máy phát triển (tests/):
+pytest
+httpx
+amqtt
