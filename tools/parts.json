@@ -184,16 +184,16 @@
         ]
       ],
       [
-        "Tấm đồng đục lỗ 9 × 15 cm (2 mặt)",
+        "Tấm đồng đục lỗ 9 × 15 cm (1 mặt đồng)",
         2,
-        18000,
-        "Hàn toàn bộ mạch chính trên 1 tấm; mua 2 tấm (1 dự phòng); tấm 7 × 9 cm không đủ chỗ cho ESP32 + 2 HX711 + header; giá ước tính từ lần đối chiếu trước, chưa kiểm tra lại",
+        7000,
+        "Hàn toàn bộ mạch chính trên 1 tấm, đi dây ở mặt dưới; mua 2 tấm (1 dự phòng); tấm 7 × 9 cm không đủ chỗ cho ESP32 + 2 HX711 + header. Đã chọn loại 1 mặt đồng (7/12/2026); khi nhận hàng kiểm mặt dưới có vành đồng rời từng lỗ (không phải dải)",
         0,
         "",
         [
-          "Tuyết Nga: Board Đồng Đục Lỗ PCB 9x15cm, 7.000 đ (danh sách ghi 1 mặt đồng); IC Dày Rồi 9.000 (không ghi số mặt). CẦN QUYẾT: giá ở cột D vẫn là ước tính 18.000 cho loại 2 mặt; nếu chọn loại 1 mặt thì sửa D thành 7.000",
-          "2 mặt phủ xanh 9x15cm: IC Dày Rồi 40.000; Thế Giới IC không có",
-          "https://dientutuyetnga.com/products/board-dong-duc-lo-pcb-9x15cm ; https://icdayroi.com/board-dong-duc-lo-pcb-9x15cm"
+          "Tuyết Nga: Board Đồng Đục Lỗ PCB 9x15cm, 7.000 đ (danh sách ghi 1 mặt đồng)",
+          "IC Dày Rồi 9.000 (không ghi số mặt); loại 2 mặt phủ xanh 9x15cm IC Dày Rồi 40.000; Thế Giới IC không có",
+          "https://dientutuyetnga.com/products/board-dong-duc-lo-pcb-9x15cm"
         ]
       ],
       [
@@ -286,7 +286,7 @@
         "Jack nguồn USB-C cái có dây (đỏ +5 V, đen GND)",
         1,
         7000,
-        "Cắm cáp USB-C đầu C - C từ củ sạc 65 W (nhà có sẵn thì dùng). Trang bán không nói rõ có điện trở CC; nếu củ sạc không ra 5 V thì hàn 2 điện trở 5,1 kΩ từ CC1 và CC2 xuống GND. Không dùng mạch PD trigger; đo 5 V đúng cực bằng VOM trước khi nối",
+        "Cắm cáp USB-C đầu C - C từ củ sạc 65 W (nhà có sẵn thì dùng). Trang bán không nói có điện trở CC 5,1 kΩ hay không. Cách làm (phương án A): (1) nhận jack, cắm vào củ sạc bằng cáp C - C, đo bằng VOM giữa dây đỏ và đen, ra khoảng 5 V (4,75 - 5,25 V) thì dùng luôn; (2) ra 0 V thì xem jack có chân CC lộ ra không, có thì hàn 2 điện trở 5,1 kΩ từ CC1 và CC2 xuống GND (đã có trong danh sách), không có thì bỏ jack; (3) dự phòng: cắt một cáp USB-A cũ lấy dây đỏ đen, cắm cổng USB-A của củ sạc (không cần CC, nhưng đo lại 5 V lúc servo chạy vì cổng A có thể bị chia công suất). Không dùng mạch PD trigger; đo 5 V đúng cực trước khi nối vào tấm hàn",
         0,
         "",
         [
