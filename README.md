@@ -17,6 +17,7 @@ Mục lục: [1. Làm đến đâu](#1-làm-đến-đâu-và-việc-kế-tiếp)
 - [x] Thẻ sinh viên là 13,56 MHz (T06, Duy ghi "Xong" trên Sheet phân công), RC522 dùng được
 - [x] Sơ đồ nguyên lý KiCad T07 của Duy đã sửa theo yêu cầu (6/12), Duy báo ERC không lỗi; **chưa có file hoặc ảnh báo cáo ERC** trong repo
 - [x] Hình bố trí linh kiện trên tấm đồng đục lỗ 9 × 15 cm, tỉ lệ 1:1 ([docs/BoTriTamDong.pdf](docs/BoTriTamDong.pdf), 8 trang: mặt trên, mặt dưới đi dây, 4 trang phóng to, bảng lỗ, danh sách dây); **dựa trên kích thước điển hình, TV2 và TV3 phải đo lại ESP32, HX711, BSS138 và đếm lỗ tấm thật trước khi hàn** (các giả định ghi ở trang 7)
+- [x] Hướng dẫn hàn từng bước ([docs/HuongDanHanTamDong.pdf](docs/HuongDanHanTamDong.pdf), 10 trang): hàn linh kiện từ thấp lên cao theo 6 bước, rồi đi dây theo 7 nhóm, mỗi nhóm có danh sách dây theo thứ tự, điểm đo bằng VOM và sketch kiểm tra trong `firmware/test_modules`
 - [x] Tính toán chọn điện trở, tụ, diode, transistor, polyfuse có công thức và nguồn ([docs/TinhToanLinhKienNho.xlsx](docs/TinhToanLinhKienNho.xlsx)); số "giả định" trong đó phải đo lại trên mạch thật
 - [x] **Phần mềm, mới thử trên máy tính** (chưa phần cứng thật): sketch kiểm tra từng module (T12), firmware bản 3 gồm cân, Wi-Fi + MQTT và OTA (T20, T24, T29, T34, [firmware/README.md](firmware/README.md)); backend gồm luật mượn, luồng trả, đăng nhập, thông báo, sao lưu, dịch vụ AI (T19, T27, T28, T30, T31, T33, [pi/backend/README.md](pi/backend/README.md)); web nối backend (`web-ui/`); kế hoạch kiểm thử lỗi ([docs/KiemThuLoi.md](docs/KiemThuLoi.md), T43)
 - [x] Notebook huấn luyện và script đánh giá model (`pi/ai/train_colab.ipynb`, `evaluate.py`), **chưa chạy lần nào** vì chưa có ảnh
@@ -229,6 +230,7 @@ tools/            Script sinh lại báo cáo, bìa, sơ đồ, Excel (xem mục
 | [docs/mqtt_spec.md](docs/mqtt_spec.md) | Topic, payload, QoS, ACL, OTA | Đã chốt cho 1 ESP32 (T01) |
 | [docs/hardware_checklist.md](docs/hardware_checklist.md) | Điểm chưa xác minh trên phần cứng và cách kiểm tra | Một phần cũ |
 | [docs/BoTriTamDong.pdf](docs/BoTriTamDong.pdf) | Bố trí linh kiện trên tấm đồng đục lỗ 90 × 150 mm (A4, in 100 %, có thước 100 mm để kiểm), tên lỗ cột chữ + hàng số, danh sách dây mặt dưới (sinh bằng `tools/perfboard_layout.py`, tự kiểm trùng lỗ, chồng thân, vùng anten, khớp bảng chân và số linh kiện của Duy) | Mới, kích thước module là số điển hình |
+| [docs/HuongDanHanTamDong.pdf](docs/HuongDanHanTamDong.pdf) | Thứ tự hàn: 6 bước linh kiện (hình tô sáng từng bước) và 7 nhóm dây (hình, danh sách dây, điểm đo VOM, sketch kiểm tra); sinh bằng `tools/perfboard_guide.py` từ cùng dữ liệu bố trí | Mới |
 | [docs/TinhToanLinhKienNho.xlsx](docs/TinhToanLinhKienNho.xlsx) | Công thức chọn linh kiện nhỏ (điện trở, tụ, diode, transistor, polyfuse), đối chiếu số lượng với netlist KiCad, danh sách nguồn | Mới, số datasheet kèm số giả định phải đo |
 | [docs/NganSachDongDien.xlsx](docs/NganSachDongDien.xlsx) | Ngân sách dòng điện theo nhánh và kịch bản, kiểm tra polyfuse, cổng USB-C, điện áp VIN, công suất toàn hệ thống | Mới, số ước tính |
 | [docs/HuongDanChupAnh.md](docs/HuongDanChupAnh.md) | Hướng dẫn chụp, đặt tên, duyệt và chia tập ảnh huấn luyện (T21, T22) | Mới |
@@ -248,6 +250,7 @@ pip install openpyxl pillow pymupdf
 cd figures && python kientruc.py && python khoi_phancung.py && python tuan_tu.py && python so_do_mang.py && python wf_giaodien.py && cd ..
 python xlsx_parts.py             # docs/DanhSachLinhKien.xlsx từ tools/parts.json
 python tinh_toan_linh_kien.py    # docs/TinhToanLinhKienNho.xlsx (đọc netlist KiCad, tự kiểm công thức)
+python perfboard_guide.py        # docs/HuongDanHanTamDong.pdf (sinh sau perfboard_layout.py, dùng chung dữ liệu)
 python perfboard_layout.py       # docs/BoTriTamDong.pdf + docs/images/botri_*.png (sửa số đo module ở đầu file rồi chạy lại; --check chỉ kiểm tra)
 python tasks.py                  # docs/PhanCongNhiemVu.xlsx (GHI ĐÈ cột trạng thái, đọc trước khi chạy)
 node build_report.js             # docs/BaoCaoYTuong.docx (đầy đủ)
