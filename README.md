@@ -12,18 +12,21 @@ Mục lục: [1. Làm đến đâu](#1-làm-đến-đâu-và-việc-kế-tiếp)
 
 - [x] Báo cáo tóm tắt đã gửi, thầy đã duyệt đề tài
 - [x] Thiết kế chốt (quầy trả + 1 hộp chứa đồ, 1 ESP32, camera điện thoại, 2 load cell, nguồn USB-C), xem mục 3
-- [x] Danh sách linh kiện đã đối chiếu giá 4 shop ([Excel](docs/DanhSachLinhKien.xlsx) hoặc [Google Sheet](https://docs.google.com/spreadsheets/d/1jxe7KYoajD4tbULfkbwj0lyRBEHPHdZ-VVd3OV9FmpE/edit), cùng nội dung), phân công 49 việc ([Excel](docs/PhanCongNhiemVu.xlsx) hoặc [Google Sheet](https://docs.google.com/spreadsheets/d/1H0jkMN80PzStsE3qExCUpDWDRg_--ve17otElM6tJnI/edit))
+- [x] Danh sách linh kiện đã đối chiếu giá 4 shop, **link sản phẩm và giá rẻ nhất kiểm lại ngày 7/12/2026, cần mua thêm 338.633 đồng**, chọn tấm đồng đục lỗ 1 mặt ([Excel](docs/DanhSachLinhKien.xlsx) hoặc [Google Sheet](https://docs.google.com/spreadsheets/d/1jxe7KYoajD4tbULfkbwj0lyRBEHPHdZ-VVd3OV9FmpE/edit), cùng nội dung), phân công 49 việc ([Excel](docs/PhanCongNhiemVu.xlsx) hoặc [Google Sheet](https://docs.google.com/spreadsheets/d/1H0jkMN80PzStsE3qExCUpDWDRg_--ve17otElM6tJnI/edit))
 - [x] Đặc tả MQTT cho 1 ESP32 đã chốt (T01, [docs/mqtt_spec.md](docs/mqtt_spec.md))
+- [x] Thẻ sinh viên là 13,56 MHz (T06, Duy ghi "Xong" trên Sheet phân công), RC522 dùng được
+- [x] Sơ đồ nguyên lý KiCad T07 của Duy đã sửa theo yêu cầu (6/12), Duy báo ERC không lỗi; **chưa có file hoặc ảnh báo cáo ERC** trong repo
+- [x] Tính toán chọn điện trở, tụ, diode, transistor, polyfuse có công thức và nguồn ([docs/TinhToanLinhKienNho.xlsx](docs/TinhToanLinhKienNho.xlsx)); số "giả định" trong đó phải đo lại trên mạch thật
 - [x] **Phần mềm, mới thử trên máy tính** (chưa phần cứng thật): sketch kiểm tra từng module (T12), firmware bản 3 gồm cân, Wi-Fi + MQTT và OTA (T20, T24, T29, T34, [firmware/README.md](firmware/README.md)); backend gồm luật mượn, luồng trả, đăng nhập, thông báo, sao lưu, dịch vụ AI (T19, T27, T28, T30, T31, T33, [pi/backend/README.md](pi/backend/README.md)); web nối backend (`web-ui/`); kế hoạch kiểm thử lỗi ([docs/KiemThuLoi.md](docs/KiemThuLoi.md), T43)
 - [x] Notebook huấn luyện và script đánh giá model (`pi/ai/train_colab.ipynb`, `evaluate.py`), **chưa chạy lần nào** vì chưa có ảnh
-- [ ] Tuần 1: đặt mua linh kiện, cài Pi và Wi-Fi riêng, KiCad (Duy đã nộp bản sửa T07 ngày 6/12 trong `Duy_tra_ket_qua/kicad_t07_output/`, đã đối chiếu 6 mục bắt buộc của [docs/YeuCauSuaSoDo_Duy.md](docs/YeuCauSuaSoDo_Duy.md); Duy báo ERC không lỗi, chưa có file báo cáo), thiết kế cơ khí, thử camera điện thoại
+- [ ] Tuần 1: đặt mua linh kiện (danh sách và link đã sẵn, chưa biết đã đặt chưa), cài Pi và Wi-Fi riêng, thiết kế cơ khí, thử camera điện thoại; đã xong thẻ sinh viên (T06) và KiCad (T07)
 - [ ] Tuần 2: hàn mạch trên tấm đồng đục lỗ, gia công quầy và hộp, nạp và thử firmware trên board thật
 - [ ] Tuần 3: thu ảnh và gán nhãn, huấn luyện chọn model (T21 - T23), hiệu chuẩn cân (T25, T26)
 - [ ] Tuần 4: thử backend với Mosquitto và Pi thật, ghép đầu - cuối trên phần cứng (T35)
 - [ ] Tuần 5: kiểm thử và đo đạc (cân, AI, độ trễ, công suất, điện)
 - [ ] Tuần 6: báo cáo cuối, slide, video demo
 
-**Việc kế tiếp:** phần cứng và dữ liệu là chỗ nghẽn. TV5 đặt mua linh kiện còn thiếu và cài Pi 4 + Wi-Fi riêng; TV2 kiểm tra thẻ sinh viên (13,56 MHz hay 125 kHz), sửa KiCad theo yêu cầu rồi hàn mạch; TV3 bố trí linh kiện trên tấm đồng đục lỗ và dựng hộp; TV4 dựng quầy, thử camera điện thoại và **chụp ảnh huấn luyện** (theo [docs/HuongDanChupAnh.md](docs/HuongDanChupAnh.md)); TV1 nạp thử sketch và firmware khi có mạch, huấn luyện khi có ảnh. Trạng thái từng việc ghi ở `docs/PhanCongNhiemVu.xlsx` (cột "Trạng thái"); không rõ đã mua hàng chưa nên các mục phần cứng vẫn để chưa xong. Các mã T01 - T34 đánh dấu xong ở trên chỉ là phần mã nguồn, **tiêu chí "xong" của từng việc (đo trên phần cứng) chưa đạt**.
+**Việc kế tiếp:** phần cứng và dữ liệu là chỗ nghẽn. TV5 đặt mua linh kiện theo link trong Sheet và cài Pi 4 + Wi-Fi riêng; **trước khi hàn, thử jack USB-C với củ sạc bằng VOM (cần ra khoảng 5 V; không ra thì hàn 2 điện trở 5,1 kΩ vào CC, hoặc dùng cáp USB-A cắt dây làm dự phòng)**; TV2 nộp file báo cáo ERC rồi hàn mạch khi có linh kiện; TV3 bố trí linh kiện trên tấm đồng đục lỗ và dựng hộp; TV4 dựng quầy, thử camera điện thoại và **chụp ảnh huấn luyện** (theo [docs/HuongDanChupAnh.md](docs/HuongDanChupAnh.md)); TV1 nạp thử sketch và firmware khi có mạch, huấn luyện khi có ảnh. Trạng thái từng việc ghi ở `docs/PhanCongNhiemVu.xlsx` (cột "Trạng thái"); không rõ đã mua hàng chưa nên các mục phần cứng vẫn để chưa xong. Các mã T01 - T34 đánh dấu xong ở trên chỉ là phần mã nguồn, **tiêu chí "xong" của từng việc (đo trên phần cứng) chưa đạt**.
 
 ## 2. Hệ thống làm gì
 
@@ -187,7 +190,7 @@ Thứ tự thay đổi thiết kế (từ cũ đến mới):
 
 ## 7. Chưa kiểm chứng và rủi ro
 
-- **Thẻ sinh viên** chưa kiểm tra có phải 13,56 MHz không (nếu là 125 kHz phải đổi sang RDM6300, UART).
+- **Thẻ sinh viên** đã được Duy kiểm tra là 13,56 MHz (ghi trên Sheet phân công, chưa có ảnh kết quả đính kèm); vẫn cần quẹt thử với RC522 thật.
 - **Mạch hàn** chưa làm; chưa có bố trí linh kiện trên tấm đồng. Giá tấm đồng, header, mỏ hàn là ước tính, chưa đối chiếu shop. Chưa có mô phỏng trước khi hàn (thầy nói quy trình chuẩn là nguyên lý, mô phỏng, rồi mới thi công).
 - **Sơ đồ KiCad của Duy:** bản sửa ngày 6/12 (`Duy_tra_ket_qua/kicad_t07_output/`, có `.kicad_sch`) đã đúng DHT11, bỏ R11, R4 470 Ω, một net +5 V, cờ no-connect cho 9 chân, thêm 2 tụ 10 µF và hai ghi chú; Duy báo đã chạy ERC và không còn lỗi (7/12/2026), **chưa có ảnh hoặc file báo cáo ERC** để đính vào báo cáo cuối. Bản cũ cùng thư mục `Duy_tra_ket_qua/` (DHT22, breadboard) đã lỗi thời.
 - **Bảng chân** là đề xuất, chưa chạy thật. **Địa chỉ I2C của LCD** (0x27 hay 0x3F) và **chân RATE của HX711** (cần 10 mẫu/s) chưa kiểm tra.
