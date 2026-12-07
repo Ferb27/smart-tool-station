@@ -90,7 +90,7 @@ Không dùng GPIO 6 - 11 (flash); GPIO 5 chỉ làm SS của RC522 (strapping); 
 - Polyfuse 2 A (giảm còn khoảng 1,6 A khi nóng) còn dự trữ 1,35 lần ở dòng đỉnh; cổng USB-C 5 V / 3 A dự trữ 2,5 lần.
 - Điện áp VIN của ESP32 ở dòng đỉnh khoảng 4,53 V (sau polyfuse và 1N5819), chỉ hơn mức tối thiểu cho bộ điều áp 3,3 V (khoảng 4,4 V) 0,13 V. Servo kẹt có thể làm ESP32 sụt nguồn nên cần tụ 1000 µF, dây nguồn ≥ 0,5 mm² ngắn, và ngắt PWM servo sau khi quay xong.
 - Công suất toàn hệ thống (cộng Pi 4, không tính điện thoại camera): chờ khoảng 4,8 W, đang xử lý ảnh khoảng 8,8 W, mở khóa khoảng 7,1 W. Mục tiêu dưới 10 W còn dự trữ khoảng 1,2 W ở kịch bản xấu nhất thực tế; con số "khoảng 6 W" trong báo cáo đã duyệt thấp hơn các giá trị này.
-- Điện trở nền transistor đèn khay trong sơ đồ hiện là 220 Ω (11,8 mA, sát giới hạn GPIO), nên đổi 470 Ω (5,5 mA, S8050 vẫn đủ cho 120 mA).
+- Điện trở nền transistor đèn khay: bản đầu là 220 Ω (11,8 mA, vượt mức thiết kế 10 mA của GPIO), đã đổi 470 Ω trong sơ đồ KiCad (5,5 mA, S8050 vẫn bão hòa sâu ở 126 mA). Tính toán chọn điện trở, tụ, diode, transistor và công thức nằm ở [docs/TinhToanLinhKienNho.xlsx](docs/TinhToanLinhKienNho.xlsx) (sinh bằng `tools/tinh_toan_linh_kien.py`).
 
 ### 3.4 Camera: điện thoại dư làm camera IP (thầy cho phép dùng cho bản demo)
 
@@ -148,11 +148,11 @@ Hai giao diện: **trang sinh viên** (điện thoại: thông tin, đang mượ
 
 ## 4. Linh kiện và chi phí
 
-Nguồn chuẩn: [docs/DanhSachLinhKien.xlsx](docs/DanhSachLinhKien.xlsx) (sinh từ `tools/parts.json`), có bản [Google Sheet](https://docs.google.com/spreadsheets/d/1jxe7KYoajD4tbULfkbwj0lyRBEHPHdZ-VVd3OV9FmpE/edit) cùng nội dung (cột "Link" và "Giá ở shop khác" ghi cách mua). Hai bản được sửa riêng; khi đổi linh kiện thì sửa `tools/parts.json`, sinh lại Excel rồi cập nhật Sheet. Giá đối chiếu ngày 29/11/2026 trên Thế Giới IC, IC Dày Rồi, Điện Tử Tuyết Nga, Nshop; giá và tồn kho đổi liên tục, kiểm tra lại khi đặt. Tổng toàn bộ khoảng 3,25 triệu đồng, **cần mua thêm 391.325 đồng** (đã tính tấm đồng đục lỗ và header, giá hai món này ước tính, chưa đối chiếu shop; đã trừ mỏ hàn, thiếc hàn, ống co nhiệt, dây bus, 2 hộp đế pin vì đã có hoặc mượn được).
+Nguồn chuẩn: [docs/DanhSachLinhKien.xlsx](docs/DanhSachLinhKien.xlsx) (sinh từ `tools/parts.json`), có bản [Google Sheet](https://docs.google.com/spreadsheets/d/1jxe7KYoajD4tbULfkbwj0lyRBEHPHdZ-VVd3OV9FmpE/edit) cùng nội dung (cột "Link" và "Giá ở shop khác" ghi cách mua). Hai bản được sửa riêng; khi đổi linh kiện thì sửa `tools/parts.json`, sinh lại Excel rồi cập nhật Sheet. Giá đối chiếu ngày 29/11/2026 trên Thế Giới IC, IC Dày Rồi, Điện Tử Tuyết Nga, Nshop; giá và tồn kho đổi liên tục, kiểm tra lại khi đặt. Tổng toàn bộ khoảng 3,25 triệu đồng, **cần mua thêm 397.575 đồng** (đã tính tấm đồng đục lỗ và header, giá hai món này ước tính, chưa đối chiếu shop; đã trừ mỏ hàn, thiếc hàn, ống co nhiệt, dây bus, 2 hộp đế pin vì đã có hoặc mượn được).
 
 **Đã có sẵn:** Pi 4 + microSD + nguồn USB-C + tản nhiệt, 2 ESP32 DevKit (dùng 1, 1 dự phòng) + 2 cáp micro USB, LCD 1602 + I2C, LED (6 trắng, đỏ, xanh), 6 pin 18650 có mạch bảo vệ, USB flash, củ sạc 65 W (1 USB-A, 2 USB-C), điện thoại dư + cáp USB-C, 3 nút nhấn, DHT11 (module 3 chân), và (cập nhật 7/12) mỏ hàn, thiếc hàn, ống co nhiệt + dây rút, dây bus đực-cái, 2 hộp đế pin 18650 3 cell. 2 breadboard có sẵn nhưng không dùng cho mạch chính (chỉ để thử nhanh từng module nếu cần).
 
-**Cần mua (đơn giá, shop đề xuất):** RC522 + thẻ 28.728 (Thế Giới IC); mạch đổi mức BSS138 5.745; 2 bộ load cell 1 kg + HX711 45.060/bộ (load cell Thế Giới IC, HX711 IC Dày Rồi); còi active 4.560; S8050 × 20 342/con (mua tối thiểu 20); servo SG90 29.640; 2 tấm đồng đục lỗ 9 × 15 cm 18.000/tấm và header cái 2,54 mm 15.000 (ước tính); jack USB-C có dây 7.000; tụ 1000 µF × 2, tụ gốm 100 nF, điện trở (cần 2 con 5,1 kΩ), polyfuse 2 A (loại xuyên lỗ), 1N5819, domino × 4, dây điện, dây nguồn; giá đỡ điện thoại 30.000 (tự làm hoặc mua); Formex, xốp EVA, bản lề, ốc vít. Dây điện, domino, Formex... chưa đối chiếu 4 shop (mua tiệm). Đã có hoặc mượn được (nên không tính tiền): mỏ hàn, thiếc hàn, ống co nhiệt, dây bus, 2 hộp đế pin 18650.
+**Cần mua (đơn giá, shop đề xuất):** RC522 + thẻ 28.728 (Thế Giới IC); mạch đổi mức BSS138 5.745; 2 bộ load cell 1 kg + HX711 45.060/bộ (load cell Thế Giới IC, HX711 IC Dày Rồi); còi active 4.560; S8050 × 20 342/con (mua tối thiểu 20); servo SG90 29.640; 2 tấm đồng đục lỗ 9 × 15 cm 18.000/tấm và header cái 2,54 mm 15.000 (ước tính); jack USB-C có dây 7.000; tụ 1000 µF × 2, tụ gốm 100 nF × 15, tụ 10 µF × 5 (giá ước tính), điện trở (gói 100, 330, 470 Ω, 1 kΩ, 5,1 kΩ; 5,1 kΩ cần 2 con), polyfuse 2 A (loại xuyên lỗ), 1N5819, domino × 4, dây điện, dây nguồn; giá đỡ điện thoại 30.000 (tự làm hoặc mua); Formex, xốp EVA, bản lề, ốc vít. Dây điện, domino, Formex... chưa đối chiếu 4 shop (mua tiệm). Đã có hoặc mượn được (nên không tính tiền): mỏ hàn, thiếc hàn, ống co nhiệt, dây bus, 2 hộp đế pin 18650.
 
 ## 5. Phân công và kế hoạch 6 tuần
 
@@ -198,6 +198,7 @@ Thứ tự thay đổi thiết kế (từ cũ đến mới):
 - **Phần mềm chưa chạy trên phần cứng thật:** firmware chưa nạp lên ESP32 (chỉ biên dịch và thử logic trên máy tính); backend chưa chạy trên Pi, chưa thử với Mosquitto thật (user/password, ACL, retained, Last Will), chưa có model và camera thật; web chưa thử trên điện thoại; OTA và rollback chưa thử. 136 test tự động của backend (chạy ngày 7/12/2026, dùng broker giả lập amqtt, ESP32 giả, AI giả) chỉ chứng minh logic và hợp đồng bản tin, **không thay cho đo trên máy thật**; các con số lọc cân (5 mẫu, 4 giá trị, 1 g, 5 g, 10 s), góc servo 0 và 90, ngưỡng chờ chụp ảnh đều là giá trị tạm.
 - **Model AI** và hai mục tiêu ≥ 90 % / ≤ 0,5 s chưa có số liệu; mã và notebook còn để ảnh 320 × 320 trong khi mặc định đã là 224 (xem mục 3.7). **Độ trễ 1,9 - 2,2 s** chỉ là ước tính; công suất và dòng điện ở mục 3.3 cũng mới là ước tính từ datasheet.
 - **DHT11** sai số lớn hơn thông số trong báo cáo đã duyệt.
+- **Ba điểm từ bảng tính linh kiện nhỏ** ([docs/TinhToanLinhKienNho.xlsx](docs/TinhToanLinhKienNho.xlsx)) cần đo thật: (1) điện áp VIN của ESP32 ở dòng đỉnh khoảng 4,53 V với Vf 1N5819 giả định 0,35 V, nhưng nếu Vf thật gần mức 0,6 V của datasheet (ở 1 A) thì chỉ còn khoảng 4,28 V, dưới mức tối thiểu 4,4 V của bộ điều áp 3,3 V (dropout 1,1 V là giả định); (2) đèn khay: LED trắng bin Vf thấp (2,8 V) với 100 Ω cho khoảng 21 mA, hơi vượt 20 mA, nếu LED nóng hoặc lệch màu thì đổi 120 Ω; (3) I2C qua module BSS138 chỉ đạt ở 100 kHz (thời gian lên khoảng 850 ns với 10 kΩ và 100 pF giả định), không đặt `Wire.setClock(400000)`.
 - **Tài liệu cũ hơn thiết kế (chưa sửa):** [báo cáo đầy đủ](docs/BaoCaoYTuong.pdf) (2 ngăn + hộc pin, 4 load cell, 3 servo, Node A và B, camera Pi, DHT22); [docs/hardware_checklist.md](docs/hardware_checklist.md) (còn các mục camera CSI, hàn mạch); `web-ui/` chỉ còn ảnh khung dây cũ (mục 3.9); `pi/backend/config/dnsmasq.conf.example` (hai node `nodeA`, `nodeB`).
 
 ## 8. Cấu trúc thư mục và tài liệu
@@ -223,6 +224,7 @@ tools/            Script sinh lại báo cáo, bìa, sơ đồ, Excel (xem mục
 | [docs/PhanCongNhiemVu.xlsx](docs/PhanCongNhiemVu.xlsx) ([Google Sheet](https://docs.google.com/spreadsheets/d/1H0jkMN80PzStsE3qExCUpDWDRg_--ve17otElM6tJnI/edit)) | 49 việc cho 5 thành viên, cột trạng thái | **Chuẩn** |
 | [docs/mqtt_spec.md](docs/mqtt_spec.md) | Topic, payload, QoS, ACL, OTA | Đã chốt cho 1 ESP32 (T01) |
 | [docs/hardware_checklist.md](docs/hardware_checklist.md) | Điểm chưa xác minh trên phần cứng và cách kiểm tra | Một phần cũ |
+| [docs/TinhToanLinhKienNho.xlsx](docs/TinhToanLinhKienNho.xlsx) | Công thức chọn linh kiện nhỏ (điện trở, tụ, diode, transistor, polyfuse), đối chiếu số lượng với netlist KiCad, danh sách nguồn | Mới, số datasheet kèm số giả định phải đo |
 | [docs/NganSachDongDien.xlsx](docs/NganSachDongDien.xlsx) | Ngân sách dòng điện theo nhánh và kịch bản, kiểm tra polyfuse, cổng USB-C, điện áp VIN, công suất toàn hệ thống | Mới, số ước tính |
 | [docs/HuongDanChupAnh.md](docs/HuongDanChupAnh.md) | Hướng dẫn chụp, đặt tên, duyệt và chia tập ảnh huấn luyện (T21, T22) | Mới |
 | [docs/KiemThuLoi.md](docs/KiemThuLoi.md) | Bảng kiểm thử lỗi (T43): tình huống, test tự động tương ứng, việc phải thử trên máy thật, cột kết quả | Mới, cột "Kết quả" còn trống |
@@ -240,6 +242,7 @@ npm install                      # thư viện docx
 pip install openpyxl pillow pymupdf
 cd figures && python kientruc.py && python khoi_phancung.py && python tuan_tu.py && python so_do_mang.py && python wf_giaodien.py && cd ..
 python xlsx_parts.py             # docs/DanhSachLinhKien.xlsx từ tools/parts.json
+python tinh_toan_linh_kien.py    # docs/TinhToanLinhKienNho.xlsx (đọc netlist KiCad, tự kiểm công thức)
 python tasks.py                  # docs/PhanCongNhiemVu.xlsx (GHI ĐÈ cột trạng thái, đọc trước khi chạy)
 node build_report.js             # docs/BaoCaoYTuong.docx (đầy đủ)
 node build_short.js              # docs/BaoCaoRutGon.docx, tự ghép bìa docs/BiaBaoCao.docx bằng add_cover.py (NO_COVER=1 để bỏ bìa)

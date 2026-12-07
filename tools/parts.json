@@ -309,10 +309,10 @@
         ]
       ],
       [
-        "Tụ gốm 100 nF 50 V xuyên lỗ (10 con)",
-        10,
+        "Tụ gốm 100 nF 50 V xuyên lỗ (15 con)",
+        15,
         250,
-        "Lọc nguồn từng module",
+        "Lọc nguồn từng module: 11 vị trí trong sơ đồ KiCad (C2, C4 - C13), mua 15 (dư 4)",
         0,
         "",
         [
@@ -322,10 +322,23 @@
         ]
       ],
       [
-        "Điện trở 1/4 W (100 Ω, 330 Ω, 1 kΩ, 4,7 kΩ, 5,1 kΩ, 10 kΩ)",
+        "Tụ 10 µF (hóa hoặc gốm, ≥ 10 V) (5 con)",
+        5,
+        1000,
+        "C14, C15: song song với 100 nF ở chân VCC của 2 HX711 (U3, U5) theo bản sửa KiCad của Duy; mua 5 (dư 3); giá ước tính, chưa đối chiếu shop",
+        0,
+        "",
+        [
+          "Tiệm điện tử / tạp hóa (chưa đối chiếu 4 shop)",
+          "",
+          ""
+        ]
+      ],
+      [
+        "Điện trở 1/4 W (100 Ω, 330 Ω, 470 Ω, 1 kΩ, 5,1 kΩ)",
         1,
         15000,
-        "Mua gói mỗi loại 10 - 20 con; 5,1 kΩ cần 2 con cho dây USB-C; 100 Ω cho LED trắng",
+        "Mua gói mỗi loại 10 con. Cần: 100 Ω × 6 (LED trắng), 330 Ω × 2 (LED đỏ, xanh), 470 Ω × 1 (nền S8050 đèn khay), 1 kΩ × 1 (nền S8050 còi), 5,1 kΩ × 2 (CC1, CC2, chỉ gắn nếu jack USB-C chưa có sẵn). Không còn cần 4,7 kΩ và 10 kΩ. Xem docs/TinhToanLinhKienNho.xlsx",
         0,
         "",
         [
