@@ -261,7 +261,7 @@
         2,
         8000,
         "2 hộp 3 cell cho 6 pin; đặt trong ngăn pin riêng của hộp chứa đồ, giữ từng cell tách biệt",
-        0,
+        2,
         "",
         [
           "IC Dày Rồi: Hộp đế pin 18650 loại 3 cell",
@@ -352,7 +352,7 @@
         1,
         32000,
         "Nối module rời (RC522, HX711, LCD, servo, DHT11) với header trên tấm hàn; chọn loại cái-cái hoặc đực-cái tùy header hàn trên tấm",
-        0,
+        1,
         "",
         [
           "IC Dày Rồi: Dây bus đực cái 20 cm loại tốt (gói 10 sợi, 8.000)",
@@ -404,7 +404,7 @@
         1,
         70000,
         "Mượn của phòng thực hành hoặc người trong nhóm thì bỏ khỏi cần mua (nhập SL đã có = 1); giá ước tính, chưa đối chiếu shop",
-        0,
+        1,
         "",
         [
           "Tiệm điện tử / tạp hóa (chưa đối chiếu 4 shop)",
@@ -417,7 +417,7 @@
         1,
         25000,
         "Hàn toàn bộ mạch trên tấm đồng đục lỗ (header, điện trở, transistor, tụ, polyfuse, diode) và dây load cell vào 2 HX711; ống co nhiệt bọc mối hàn dây",
-        0,
+        1,
         "",
         [
           "Tiệm điện tử / tạp hóa (chưa đối chiếu 4 shop)",
@@ -451,7 +451,7 @@
         1,
         15000,
         "Bọc mối hàn dây load cell, buộc gọn dây trong hộp",
-        0,
+        1,
         "",
         [
           "Tiệm điện tử / tạp hóa (chưa đối chiếu 4 shop)",
