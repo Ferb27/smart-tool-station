@@ -62,9 +62,12 @@ class TfliteClassifier:
         if not self.model_path.is_file():
             raise AiError("model_missing", f"chua co file {self.model_path}")
         try:
-            from tflite_runtime.interpreter import Interpreter     # trên Pi
+            from ai_edge_litert.interpreter import Interpreter     # trên Pi (Python 3.13 trở lên)
         except ImportError:
-            from tensorflow.lite import Interpreter                # trên máy phát triển
+            try:
+                from tflite_runtime.interpreter import Interpreter     # Pi dùng Python cũ hơn
+            except ImportError:
+                from tensorflow.lite import Interpreter                # trên máy phát triển
         self.interp = Interpreter(model_path=str(self.model_path), num_threads=4)
         self.interp.allocate_tensors()
 

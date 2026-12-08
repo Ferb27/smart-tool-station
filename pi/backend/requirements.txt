@@ -3,7 +3,7 @@ uvicorn[standard]
 paho-mqtt
 numpy
 pillow
-# Trên Pi cài thêm: tflite-runtime (máy Windows không có bản này, test dùng interpreter giả)
+# Trên Pi cài thêm: ai-edge-litert (Python 3.13, đã thử trên Trixie) hoặc tflite-runtime (Python cũ hơn); máy Windows không có, test dùng interpreter giả
 # chỉ để chạy thử trên máy phát triển (tests/):
 pytest
 httpx

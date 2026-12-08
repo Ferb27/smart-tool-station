@@ -5,7 +5,7 @@
 #   python evaluate.py --data dataset/test --model model.tflite --runs 100 --out ketqua.md
 #
 # --data: thư mục có các thư mục con theo lớp (tên lớp như pi/backend/app/ai.py CLASSES), ảnh .jpg/.png.
-# Chạy trên Pi 4 để có thời gian thật. Cần tflite-runtime (Pi) hoặc tensorflow (máy phát triển).
+# Chạy trên Pi 4 để có thời gian thật. Cần ai-edge-litert hoặc tflite-runtime (Pi) hoặc tensorflow (máy phát triển).
 import argparse
 import statistics
 import sys

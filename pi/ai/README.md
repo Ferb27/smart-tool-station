@@ -6,7 +6,7 @@ Phụ trách: TV1 huấn luyện và viết dịch vụ suy luận (T23, T30); T
 
 - Bài toán phân loại ảnh 6 lớp: kìm cắt, kìm tuốt dây, bộ tua vít, nhíp, pin 18650, khay trống / vật lạ.
 - Ảnh lấy từ **điện thoại dư làm camera IP** (HTTP, `192.168.4.12:8080`), không dùng Picamera2. Ảnh huấn luyện phải chụp bằng đúng điện thoại, độ cao và góc dùng khi demo.
-- Suy luận bằng `tflite-runtime` (XNNPACK), TFLite INT8, ảnh 224 × 224. Mặc định MobileNetV2 hệ số 1,0; đạt ≥ 90 % và ≤ 0,5 s (mục tiêu, chưa đo) thì dừng, không đạt mới thử hệ số 0,5, EfficientNet-Lite0 hoặc ảnh 320 × 320.
+- Suy luận bằng `ai-edge-litert` (Pi Trixie, Python 3.13, không có `tflite-runtime`) hoặc `tflite-runtime` (Python cũ hơn), XNNPACK, TFLite INT8, ảnh 224 × 224. Mặc định MobileNetV2 hệ số 1,0; đạt ≥ 90 % và ≤ 0,5 s (mục tiêu, chưa đo) thì dừng, không đạt mới thử hệ số 0,5, EfficientNet-Lite0 hoặc ảnh 320 × 320.
 - Dữ liệu: ≥ 150 ảnh mỗi lớp, chia 70/15/15 theo phiên chụp, gán nhãn bằng cách xếp ảnh vào thư mục theo lớp. Ảnh để ngoài repo (`dataset/` đã nằm trong `.gitignore`).
 
 Cách chụp, đặt tên, duyệt và chia tập ảnh: `docs/HuongDanChupAnh.md`. Chi tiết thiết kế: `README.md` gốc, mục 3.7.
@@ -26,4 +26,4 @@ Cách chụp, đặt tên, duyệt và chia tập ảnh: `docs/HuongDanChupAnh.m
 python pi/ai/evaluate.py --data pi/ai/dataset/test --model int8=pi/ai/model.tflite --model fp32=pi/ai/model_fp32.tflite --out ketqua.md
 ```
 
-  Chạy trên Pi 4 để số thời gian là thật (cần `tflite-runtime`). RAM chỉ đo được trên Linux và là phần tăng thêm khi nạp từng model nối tiếp trong một lần chạy, nên chạy riêng từng model nếu cần số chính xác. Test: `pi/backend/tests/test_evaluate.py` (dùng classifier giả).
+  Chạy trên Pi 4 để số thời gian là thật (cần `ai-edge-litert` hoặc `tflite-runtime`). RAM chỉ đo được trên Linux và là phần tăng thêm khi nạp từng model nối tiếp trong một lần chạy, nên chạy riêng từng model nếu cần số chính xác. Test: `pi/backend/tests/test_evaluate.py` (dùng classifier giả).
