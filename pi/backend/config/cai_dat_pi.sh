@@ -10,7 +10,8 @@ ME=$(id -un)
 REPO=${REPO:-$HOME/smart-tool-station}
 VENV=${VENV:-$HOME/tram-venv}
 CFG=$REPO/pi/backend/config
-command -v mosquitto >/dev/null || { echo "Chua cai mosquitto: sudo apt install -y mosquitto mosquitto-clients"; exit 1; }
+# mosquitto nam o /usr/sbin (khong co trong PATH cua user thuong) nen kiem bang dpkg
+dpkg -s mosquitto mosquitto-clients >/dev/null 2>&1 || { echo "Chua cai mosquitto: sudo apt install -y mosquitto mosquitto-clients"; exit 1; }
 [ -x "$VENV/bin/uvicorn" ] || { echo "Khong thay $VENV/bin/uvicorn"; exit 1; }
 [ -f "$CFG/mosquitto.acl.example" ] || { echo "Khong thay $CFG/mosquitto.acl.example"; exit 1; }
 
