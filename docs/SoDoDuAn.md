@@ -86,7 +86,8 @@ markmap:
   - SQLite WAL, `synchronous=FULL`
   - Thông báo Telegram / Email, sao lưu 02:00 ra USB, OTA
   - Đã thử trên Pi: 133 test pass, chạy với Mosquitto thật và ESP32 giả
-  - Chưa làm: systemd tự chạy
+  - systemd `tram-backend` tự chạy khi bật Pi, Mosquitto có user + ACL (đã chạy thật)
+  - Đã đặt mật khẩu quản lý (`MANAGER_PASSWORD_HASH`)
 - Dịch vụ AI
   - `ai-edge-litert` (Trixie không có `tflite-runtime`)
   - Chưa có `model.tflite`

@@ -1,6 +1,6 @@
 # Backend trên Raspberry Pi 4
 
-Trạng thái: **T19 (backend khung), T27 (luật mượn), T31 (luồng trả) T30 (dịch vụ AI, chưa có model thật) và T28 (đăng nhập, phân quyền, đăng ký thẻ và web-ui đã nối) đã viết và thử trên máy Windows với broker giả lập (amqtt) và script giả lập ESP32; chưa chạy trên Pi thật, chưa thử với Mosquitto thật (user/password, ACL, retained thật).** Thư mục `config/` là cấu hình mẫu cho Pi (hostapd, dnsmasq, Mosquitto, systemd, sao lưu), **chưa chạy thử và còn ghi theo thiết kế cũ hai node** (cần sửa IP: ESP32 `.11`, điện thoại camera `.12`; user MQTT đã đổi thành `esp32` và `backend` trong `mosquitto.acl.example`).
+Trạng thái: **T19 (backend khung), T27 (luật mượn), T31 (luồng trả) T30 (dịch vụ AI, chưa có model thật) và T28 (đăng nhập, phân quyền, đăng ký thẻ và web-ui đã nối) đã viết và thử trên máy Windows với broker giả lập (amqtt) và script giả lập ESP32; đã chạy thử trên Pi 4 (9/12/2026) với Mosquitto thật (user/password, ACL), ESP32 giả và systemd.** Thư mục `config/` có cấu hình cho Pi: Mosquitto, ACL, systemd đã chạy thật qua `cai_dat_pi.sh`; hostapd, dnsmasq, ufw, sao lưu vẫn là bản mẫu chưa chạy thử.
 
 Phụ trách: TV1 viết backend (T19 khung, T27 luật nghiệp vụ, T28 xác thực + web, T31 luồng trả, T33 thông báo/sao lưu, T34 OTA); TV5 cài và cấu hình Pi, mạng, Telegram bot (T05, T32). Mã việc: `docs/PhanCongNhiemVu.xlsx`.
 

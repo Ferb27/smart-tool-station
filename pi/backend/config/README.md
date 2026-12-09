@@ -1,10 +1,10 @@
 # Cấu hình hạ tầng mẫu trên Raspberry Pi 4
 
-> **Lưu ý:** Toàn bộ các file `.example` trong thư mục này là cấu hình **mẫu, chưa chạy thử trên Pi thật**.
+> **Lưu ý:** Các file `.example` về Mosquitto, ACL và systemd đã được `cai_dat_pi.sh` dùng và chạy thật trên Pi (9/12/2026). Các file hostapd, dnsmasq, ufw, sao lưu vẫn là cấu hình **mẫu, chưa chạy thử trên Pi thật**.
 
 ## Cài nhanh Mosquitto + backend (bước 4, 5, 8) bằng script
 
-`cai_dat_pi.sh` làm một lượt: user MQTT `esp32` / `backend` (mật khẩu ngẫu nhiên), ACL, `/etc/mosquitto/conf.d/tram.conf`, `/etc/tram/env`, dịch vụ `tram-backend` (systemd), rồi tự kiểm tra (an danh bi tu choi, ACL chặn `esp32` ghi `lab/kioskA/cmd`). Chạy trên Pi bằng user thường (hỏi mật khẩu sudo): `bash cai_dat_pi.sh`. Giả định repo ở `~/smart-tool-station`, venv ở `~/tram-venv`. **Chưa chạy thử trên Pi thật.** Script chưa làm hotspot, ufw, `tram-ai.service` (backend đã chứa dịch vụ AI, `inference_service.py` không tồn tại) nên bước 1 - 3, 6, 7 vẫn theo danh sách dưới. Mật khẩu `esp32` in ra một lần ở cuối, cần điền vào firmware.
+`cai_dat_pi.sh` làm một lượt: user MQTT `esp32` / `backend` (mật khẩu ngẫu nhiên), ACL, `/etc/mosquitto/conf.d/tram.conf`, `/etc/tram/env`, dịch vụ `tram-backend` (systemd), rồi tự kiểm tra (an danh bi tu choi, ACL chặn `esp32` ghi `lab/kioskA/cmd`). Chạy trên Pi bằng user thường (hỏi mật khẩu sudo): `bash cai_dat_pi.sh`. Giả định repo ở `~/smart-tool-station`, venv ở `~/tram-venv`. **Đã chạy thật trên Pi (9/12/2026): 5 kiểm tra đạt.** Script chưa làm hotspot, ufw, `tram-ai.service` (backend đã chứa dịch vụ AI, `inference_service.py` không tồn tại) nên bước 1 - 3, 6, 7 vẫn theo danh sách dưới. Mật khẩu `esp32` in ra một lần ở cuối, cần điền vào firmware.
 
 ## Thứ tự cài đặt và khởi động
 
