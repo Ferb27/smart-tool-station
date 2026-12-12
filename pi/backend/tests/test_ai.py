@@ -179,6 +179,33 @@ def test_http_camera_real_http_server():
         ai.HttpCamera(base + "/shot.jpg", timeout=1).grab()
 
 
+def test_parse_crop_and_crop_jpeg():
+    assert ai.parse_crop("") is None and ai.parse_crop(None) is None
+    assert ai.parse_crop("0.25, 0, 0.75, 1") == (0.25, 0.0, 0.75, 1.0)
+    for bad in ("0.5,0,0.5,1", "0,0,1.2,1", "0.1,0.2,0.3", "a,b,c,d", "0.6,0,0.4,1"):
+        with pytest.raises(ValueError):
+            ai.parse_crop(bad)
+    img = Image.new("RGB", (200, 100), (10, 20, 30))
+    buf = io.BytesIO()
+    img.save(buf, "JPEG")
+    out = Image.open(io.BytesIO(ai.crop_jpeg(buf.getvalue(), (0.25, 0.0, 0.75, 0.5))))
+    assert out.size == (100, 50)
+
+
+def test_http_camera_crop(monkeypatch):
+    buf = io.BytesIO()
+    Image.new("RGB", (200, 100)).save(buf, "JPEG")
+
+    class R:
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+        def read(self): return buf.getvalue()
+
+    monkeypatch.setattr(ai.urllib.request, "urlopen", lambda url, timeout: R())
+    assert Image.open(io.BytesIO(ai.HttpCamera("http://x", crop=(0, 0, 0.5, 1)).grab())).size == (100, 100)
+    assert ai.HttpCamera("http://x").grab() == buf.getvalue()       # không cắt thì giữ nguyên byte
+
+
 # ---------- qua API ----------
 def test_api_classify_end_to_end(tmp_path):
     app = create_app(db_path=str(tmp_path / "t.db"), mqtt_enabled=False, manager_hash=MANAGER_HASH)

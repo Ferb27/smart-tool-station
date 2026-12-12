@@ -12,6 +12,9 @@ from pathlib import Path
 
 from chup_anh import ANH_NHO, TIEN_TO, lay_anh, so_tiep_theo
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "pi" / "backend"))
+from app.ai import parse_crop   # noqa: E402  (cùng cách kiểm tra vùng cắt với backend)
+
 MUC_TIEU = 150
 TEN_ANH = re.compile(r"^[a-z]+_s\d{2}_\d{3}\.jpg$")
 
@@ -45,7 +48,9 @@ TRANG = """<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="view
 <style>
 body{font:16px system-ui,sans-serif;margin:0;background:#1b1b1f;color:#eee;display:flex;gap:16px;padding:16px;flex-wrap:wrap}
 .cot{flex:1 1 560px;min-width:320px}.cot2{flex:0 1 380px}
-#pv{width:100%;background:#000;border-radius:8px;display:block;min-height:200px}
+#kv{position:relative;overflow:hidden;border-radius:8px;cursor:crosshair;user-select:none}
+#pv{width:100%;background:#000;display:block;min-height:200px;pointer-events:none}
+#roi{position:absolute;border:2px dashed #ffd24a;box-shadow:0 0 0 9999px rgba(0,0,0,.55);display:none;pointer-events:none}
 select,input,button{font:inherit;padding:8px 10px;border-radius:6px;border:1px solid #555;background:#2a2a30;color:#eee}
 .hang{display:flex;gap:8px;margin:10px 0;flex-wrap:wrap;align-items:center}
 #chup{flex:1;font-size:22px;font-weight:700;padding:16px;background:#1f8f4e;border:0;cursor:pointer}
@@ -57,7 +62,10 @@ table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #3a3a42;
 tr.chon{background:#26323f}small{color:#999}
 </style>
 <div class="cot">
- <img id="pv" alt="xem trước camera">
+ <div id="kv"><img id="pv" alt="xem trước camera"><div id="roi"></div></div>
+ <div class="hang"><small>Kéo chuột trên hình để chọn vùng khay cần giữ (loại bỏ mép bàn, nền xung quanh).</small>
+  <button id="luuroi">Lưu vùng cắt</button><button id="boroi">Bỏ vùng cắt</button></div>
+ <div><small id="croptxt"></small></div>
  <div class="hang">
   <select id="lop"></select>
   <label>Phiên <input id="phien" type="number" min="1" max="99" value="1" style="width:70px"></label>
@@ -123,6 +131,26 @@ $('tudong').onchange=()=>{
     if(tdXong>=toi){tatTuDong();ting(true);tb(`Xong ${toi} ảnh tự động. Đổi ánh sáng, đặt lại vật rồi tăng số phiên.`,'ok')}
   },1000);
 };
+let vung=null, daLuu=null, keo=null;
+const kv=$('kv'), roi=$('roi'), kep=v=>Math.min(1,Math.max(0,v));
+function veVung(){
+  if(!vung){roi.style.display='none';$('croptxt').textContent='Chưa chọn vùng cắt: lấy cả khung hình.';return}
+  roi.style.display='block'; roi.style.left=vung[0]*100+'%'; roi.style.top=vung[1]*100+'%';
+  roi.style.width=(vung[2]-vung[0])*100+'%'; roi.style.height=(vung[3]-vung[1])*100+'%';
+  const t=vung.map(x=>x.toFixed(3)).join(',');
+  $('croptxt').textContent=(vung+''===daLuu+''?'Đã lưu. ':'Chưa lưu. ')+'Backend trên Pi: CAMERA_CROP='+t;
+}
+function toa(e){const r=kv.getBoundingClientRect();return [kep((e.clientX-r.left)/r.width),kep((e.clientY-r.top)/r.height)]}
+kv.onmousedown=e=>{keo=toa(e);e.preventDefault()};
+window.onmousemove=e=>{if(!keo)return;const p=toa(e);vung=[Math.min(keo[0],p[0]),Math.min(keo[1],p[1]),Math.max(keo[0],p[0]),Math.max(keo[1],p[1])];veVung()};
+window.onmouseup=()=>{if(!keo)return;keo=null;if(vung&&(vung[2]-vung[0]<0.05||vung[3]-vung[1]<0.05))vung=daLuu;veVung()};
+async function luuVung(v){
+  const r=await fetch('/roi',{method:'POST',body:JSON.stringify({crop:v})}); const j=await r.json();
+  if(!r.ok)return tb(j.loi,'loi'); daLuu=v; vung=v; veVung(); tb(v?'Đã lưu vùng cắt':'Đã bỏ vùng cắt','ok');
+}
+$('luuroi').onclick=()=>vung?luuVung(vung):tb('Chưa kéo chọn vùng nào','loi');
+$('boroi').onclick=()=>luuVung(null);
+fetch('/roi').then(r=>r.json()).then(j=>{daLuu=vung=j.crop;veVung()});
 $('chup').onclick=chup; $('xoa').onclick=xoa; sel.onchange=()=>{ve();tatTuDong()}; $('phien').onchange=tatTuDong;
 document.addEventListener('keydown',e=>{ if(e.code==='Space'&&e.target.tagName!=='INPUT'&&e.target.tagName!=='SELECT'){e.preventDefault();chup()} });
 taiDem(); xemTruoc();
@@ -152,6 +180,9 @@ def tao_may_chu(url, goc):
                 self.gui(200, "text/html; charset=utf-8", trang.encode())
             elif duong == "/dem":
                 self.json(200, dem_anh(goc))
+            elif duong == "/roi":
+                f = goc / "roi.json"
+                self.json(200, json.loads(f.read_text()) if f.is_file() else {"crop": None})
             elif duong == "/xemtruoc.jpg":
                 try:
                     self.gui(200, "image/jpeg", lay_anh(url))
@@ -180,6 +211,13 @@ def tao_may_chu(url, goc):
                     f.write_bytes(data)
                     vua_chup.append(f)
                     return self.json(200, {"lop": lop, "ten": f.name, "kb": len(data) // 1024, "canhbao": len(data) < ANH_NHO})
+                if self.path == "/roi":
+                    crop = yeu_cau.get("crop")
+                    if crop is not None:
+                        crop = list(parse_crop(",".join(str(float(x)) for x in crop)))
+                    goc.mkdir(parents=True, exist_ok=True)
+                    (goc / "roi.json").write_text(json.dumps({"crop": crop}))
+                    return self.json(200, {"crop": crop})
                 if self.path == "/xoa":
                     if not vua_chup:
                         return self.json(400, {"loi": "chưa có ảnh nào chụp trong lần chạy này để xóa"})
@@ -187,6 +225,8 @@ def tao_may_chu(url, goc):
                     f.unlink(missing_ok=True)
                     return self.json(200, {"ten": f.name})
                 self.json(404, {"loi": "không có"})
+            except ValueError as e:
+                self.json(400, {"loi": f"dữ liệu không hợp lệ ({e})"})
             except Exception as e:
                 self.json(502, {"loi": f"không lấy được ảnh từ điện thoại ({e})"})
 

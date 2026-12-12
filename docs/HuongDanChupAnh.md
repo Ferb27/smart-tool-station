@@ -64,6 +64,10 @@ Enter chụp một ảnh, `x` xóa ảnh vừa chụp, `q` thoát. Ảnh nhỏ b
 
 Muốn bấm nút trên trang web thay vì gõ lệnh: `python tools/chup_anh_web.py --url http://192.168.1.131:8080 --out D:/dataset_raw`, rồi mở `http://localhost:8765`. Trang có xem trước camera, chọn lớp và phiên, nút CHỤP (hoặc phím cách), nút xóa ảnh vừa chụp và bảng đếm ảnh theo lớp.
 
+### Khi nền không che kín được khung: chọn vùng khay
+
+Nếu trong khung vẫn lộ mép bàn hoặc đồ xung quanh, kéo chuột trên hình xem trước của trang chụp (`tools/chup_anh_web.py`) để chọn vùng khay cần giữ, rồi bấm **Lưu vùng cắt**. Vùng được lưu thành `roi.json` trong thư mục `--out`. Ảnh chụp vẫn lưu nguyên khung; `tools/chia_tap.py` tự đọc `roi.json` và cắt ảnh khi chia tập (hoặc dùng `--crop trái,trên,phải,dưới`). Lúc chạy thật, đặt cùng giá trị cho backend trên Pi: dòng `CAMERA_CROP=...` hiện dưới hình xem trước, dán vào `/etc/tram/env` rồi khởi động lại `tram-backend`. **Vùng cắt khi huấn luyện và khi chạy phải giống nhau**, và không được đổi giữa chừng sau khi đã chụp xong.
+
 ## 4. Đặt tên và lưu
 
 Chụp lớp nào thì lưu thẳng vào thư mục lớp đó, ngay từ đầu, để không phải gán lại:
@@ -94,6 +98,10 @@ Mở từng thư mục bằng File Explorer, chế độ xem ảnh lớn. Xóa:
 - ảnh nằm sai thư mục (kìm cắt nằm trong thư mục kìm tuốt dây): chuyển về đúng thư mục.
 
 Nhờ TV2 và TV3 kiểm chéo, mỗi người hai lớp, vì người chụp dễ bỏ sót lỗi của chính mình. Sau khi duyệt vẫn phải còn **≥ 150 ảnh mỗi lớp**; thiếu thì quay lại chụp thêm một phiên.
+
+### Lọc tự động ảnh hỏng trước khi chia tập
+
+`python tools/loc_anh.py --raw D:/dataset_raw --chi-bao` in danh sách ảnh nên loại; bỏ `--chi-bao` thì ảnh được **chuyển** (không xóa) sang `D:/dataset_raw/_loai/<lý do>/`, muốn giữ lại thì chép về thư mục lớp. Các lý do: `mo` (nhòe, so với các ảnh cùng lớp), `qua_toi`, `chay_sang`, `trung` (gần giống một ảnh trước trong cùng phiên), `khong_thay_vat` và `cham_mep` (vật hoặc tay chạm sát mép khung). Hai lý do cuối chỉ chạy khi cùng phiên có ít nhất một ảnh `khay_trong_vat_la` làm nền, nên mỗi phiên hãy chụp vài ảnh khay trống. Script chạy trong vùng cắt đã lưu (`roi.json`). Phần kiểm tra bằng mắt ở mục 5 vẫn cần: script không nhận ra ảnh nằm nhầm thư mục lớp, hay ảnh có tay nếu tay không chạm mép.
 
 ## 6. Chia tập
 

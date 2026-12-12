@@ -3,6 +3,7 @@
 # identify(eid): bật đèn khay -> chờ đèn sáng -> lấy 1 ảnh JPEG từ điện thoại (HTTP)
 #   -> tắt đèn -> suy luận TFLite INT8 -> lưu ảnh <eid>.jpg + 1 dòng bảng ai_results -> trả {lớp, độ tin cậy}.
 # Mô hình chưa có (T23), nên Classifier và Camera là hai đối tượng thay được: test dùng bản giả.
+import io
 import logging
 import os
 import re
@@ -29,10 +30,31 @@ class AiError(Exception):
         self.code = code
 
 
+def parse_crop(text):
+    """'trái,trên,phải,dưới' theo tỉ lệ 0..1 của khung hình -> bộ 4 số; chuỗi rỗng -> None. Sai thì ValueError."""
+    if not str(text or "").strip():
+        return None
+    l, t, r, b = (float(x) for x in str(text).split(","))
+    if not (0 <= l < r <= 1 and 0 <= t < b <= 1):
+        raise ValueError("vung cat can 0 <= trai < phai <= 1 va 0 <= tren < duoi <= 1")
+    return l, t, r, b
+
+
+def crop_jpeg(data, box):
+    """Cắt ảnh JPEG theo tỉ lệ box (parse_crop). Dùng chung cho camera, tools/chia_tap.py và web chụp ảnh."""
+    from PIL import Image
+    img = Image.open(io.BytesIO(data)).convert("RGB")
+    w, h = img.size
+    out = io.BytesIO()
+    img.crop((round(box[0] * w), round(box[1] * h), round(box[2] * w), round(box[3] * h))).save(out, "JPEG", quality=95)
+    return out.getvalue()
+
+
 class HttpCamera:
-    """Lấy một khung hình JPEG từ ứng dụng IP camera trên điện thoại (IP Webcam: /shot.jpg)."""
-    def __init__(self, url, timeout=3.0):
-        self.url, self.timeout = url, timeout
+    """Lấy một khung hình JPEG từ ứng dụng IP camera trên điện thoại (IP Webcam: /shot.jpg).
+    crop: vùng khay cần giữ (parse_crop), loại bỏ mép bàn và nền xung quanh; phải trùng vùng đã dùng khi chia tập huấn luyện."""
+    def __init__(self, url, timeout=3.0, crop=None):
+        self.url, self.timeout, self.crop = url, timeout, crop
 
     def grab(self):
         try:
@@ -42,6 +64,11 @@ class HttpCamera:
             raise AiError("camera_error", f"{self.url}: {e}")
         if data[:2] != b"\xff\xd8":                    # JPEG luôn bắt đầu bằng FF D8
             raise AiError("camera_error", "camera tra ve du lieu khong phai JPEG")
+        if self.crop:
+            try:
+                return crop_jpeg(data, self.crop)
+            except Exception as e:
+                raise AiError("camera_error", f"khong cat duoc anh: {e}")
         return data
 
 
@@ -165,7 +192,7 @@ def from_env(db, lamp, default_image_dir="images"):
     """Tạo AiService từ biến môi trường (cùng tên trong config/env.example)."""
     return AiService(
         db,
-        HttpCamera(os.getenv("CAMERA_URL", "http://192.168.4.12:8080/shot.jpg")),
+        HttpCamera(os.getenv("CAMERA_URL", "http://192.168.4.12:8080/shot.jpg"), crop=parse_crop(os.getenv("CAMERA_CROP"))),
         TfliteClassifier(os.getenv("AI_MODEL", str(Path(__file__).resolve().parents[2] / "ai" / "model.tflite"))),
         lamp=lamp,
         image_dir=os.getenv("IMG_DIR", str(default_image_dir)),
