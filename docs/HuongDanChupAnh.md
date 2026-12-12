@@ -60,6 +60,8 @@ python tools/chup_anh.py --url http://192.168.1.131:8080 --lop kim_cat --phien 1
 
 Enter chụp một ảnh, `x` xóa ảnh vừa chụp, `q` thoát. Ảnh nhỏ bất thường (dưới 30 KB) bị cảnh báo vì thường là ảnh đen. Thư mục `--out` phải nằm ngoài repo.
 
+Muốn bấm nút trên trang web thay vì gõ lệnh: `python tools/chup_anh_web.py --url http://192.168.1.131:8080 --out D:/dataset_raw`, rồi mở `http://localhost:8765`. Trang có xem trước camera, chọn lớp và phiên, nút CHỤP (hoặc phím cách), nút xóa ảnh vừa chụp và bảng đếm ảnh theo lớp.
+
 ## 4. Đặt tên và lưu
 
 Chụp lớp nào thì lưu thẳng vào thư mục lớp đó, ngay từ đầu, để không phải gán lại:
