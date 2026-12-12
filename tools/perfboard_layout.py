@@ -1,6 +1,6 @@
 # Hình bố trí linh kiện trên tấm đồng đục lỗ 9 x 15 cm (lưới 2,54 mm), tỉ lệ 1:1.
 # Chạy: python perfboard_layout.py  ->  docs/BoTriTamDong.pdf (A4, in 100 %) và docs/images/botri_*.png
-# Mọi vị trí tính theo LỖ (x: cột 0..33 từ trái, y: hàng 0..57 từ trên, nhìn từ MẶT LINH KIỆN).
+# Mọi vị trí tính theo LỖ (x: cột 0..29 từ trái, y: hàng 0..47 từ trên, nhìn từ MẶT LINH KIỆN). Cột 26..29 là A..D in lần thứ hai trên tấm, trong tài liệu ghi AA..AD.
 # Kích thước module là số điển hình, CHƯA đo trên hàng thật (xem bảng GIẢ ĐỊNH trong trang 3);
 # sửa các hằng số ở đầu file rồi chạy lại để sinh lại hình.
 import math, os, subprocess, sys
@@ -14,7 +14,7 @@ TMP = os.environ.get("PERF_TMP", os.path.join(os.environ.get("TEMP", HERE), "per
 # ---------------- tấm đồng ----------------
 P = 2.54                      # bước lỗ (mm)
 BW, BH = 90.0, 150.0          # kích thước tấm (mm)
-NX, NY = 34, 58               # số lỗ ngang / dọc (GIẢ ĐỊNH, đếm lại trên tấm thật)
+NX, NY = 30, 48               # số lỗ ngang / dọc, ĐÃ ĐẾM trên tấm thật (ảnh 12/2026): cột in A..Z rồi A..D, hàng in 01 (dưới) .. 48 (trên)
 MX = (BW - (NX - 1) * P) / 2  # lề từ mép tấm tới tâm lỗ đầu tiên (mm)
 MY = (BH - (NY - 1) * P) / 2
 
@@ -30,7 +30,7 @@ def col(x):
     return "ABCDEFGHIJKLMNOPQRSTUVWXYZ"[x] if x < 26 else "A" + "ABCDEFGHIJKLMNOPQRSTUVWXYZ"[x - 26]
 
 def hole(x, y):
-    return "%s%d" % (col(x), y + 1)
+    return "%s%d" % (col(x), NY - y)      # tên hàng theo chữ in trên tấm: hàng 1 ở dưới, hàng 48 ở trên
 
 def mm(x, y):
     return MX + x * P, MY + y * P
@@ -54,7 +54,7 @@ def hdr_h(pid, x, y, labels, nets, value, note=""):
 
 # ---- ESP32 DevKit 38 chân, chân hàng trái x=XL, hàng phải x=XL+10, từ y=Y0 (USB ở dưới) ----
 # Thứ tự theo pinout DevKitC V4 / NodeMCU-32S. SD2, SD3, CMD, SD1, SD0, CLK = GPIO9, 10, 11, 8, 7, 6 nối flash: KHÔNG DÙNG.
-XL, Y0 = 13, 39
+XL, Y0 = 11, 29
 left = ["3V3", "EN", "VP/36", "VN/39", "34", "35", "32", "33", "25", "26", "27", "14", "12", "GND", "13", "SD2", "SD3", "CMD", "5V"]
 right = ["GND", "23", "22", "TX0", "RX0", "21", "GND", "19", "18", "5", "17", "16", "4", "0", "2", "15", "SD1", "SD0", "CLK"]
 assert len(left) == len(right) == ESP_N
@@ -72,21 +72,16 @@ for i, l in enumerate(right):
 xc = XL + ESP_ROW / 2
 esp_body = (xc - ESP_W / 2 / P, Y0 - ESP_TOP / P, xc + ESP_W / 2 / P, Y0 + ESP_N - 1 + ESP_BOT / P)
 add("U1", "esp32", "ESP32 DevKit 38 chân", esp_pins, esp_body,
-    "Cắm vào 2 thanh header cái 1x19; đầu USB thò ra mép dưới tấm; đầu anten để trống")
+    "Cắm vào 2 thanh header cái 1x19; đầu USB quay xuống mép dưới tấm (cách mép khoảng 11 mm); đầu anten để trống")
 ANT = (esp_body[0] - 0.5, esp_body[1] - 1.0, esp_body[2] + 0.5, Y0 - 0.5)   # vùng cấm trên/dây quanh anten
 
-# ---- HX711 (đặt đứng, đầu cắm ở đáy module, đầu nối load cell ở trên) ----
-def hx(pid, y, nets, label):
-    labels = ["GND", "DT", "SCK", "VCC"]
-    pins = [(l, 4 + i, y, n) for i, (l, n) in enumerate(zip(labels, nets))]
-    cx = 5.5
-    w = HX_W / P
-    top = y + 0.6 - HX_L / P
-    add(pid, "hx711", "HX711 " + label, pins, (cx - w / 2, top, cx + w / 2, y + 0.6),
-        "Header cái 1x4; chân GND-DT-SCK-VCC từ trái sang phải khi nhìn từ trên, đầu nối load cell hướng lên", overlay=True)
+# ---- HX711: module đặt gần load cell, nối vào header cái 1x4 trên tấm bằng dây Dupont đực-cái ----
+def hx(pid, x, y, nets, label):
+    hdr_h(pid, x, y, ["GND", "DT", "SCK", "VCC"], nets, "HX711 " + label,
+          "Header cái 1x4; dây Dupont: đầu đực cắm vào header, đầu cái cắm vào chân GND-DT-SCK-VCC của module HX711")
 
-hx("U3", 17, ["GND", "HXT_DT", "HXT_SCK", "V3"], "khay")
-hx("U5", 35, ["GND", "HXB_DT", "HXB_SCK", "V3"], "hộp")
+hx("U3", 2, 14, ["GND", "HXT_DT", "HXT_SCK", "V3"], "khay")
+hx("U5", 2, 21, ["GND", "HXB_DT", "HXB_SCK", "V3"], "hộp")
 
 def cap_h(pid, x, y, n1, n2, value, kind="cap"):     # 2 chân cách 2 lỗ (5,08 mm), nằm ngang
     add(pid, kind, value, [("1", x, y, n1), ("2", x + 2, y, n2)], (x - 0.4, y - 0.8, x + 2.4, y + 0.8))
@@ -94,23 +89,23 @@ def cap_h(pid, x, y, n1, n2, value, kind="cap"):     # 2 chân cách 2 lỗ (5,0
 def cap_e(pid, x, y, nminus, nplus, value):          # tụ hóa nhỏ, 2 chân kề nhau (chân dài là +)
     add(pid, "elec", value, [("-", x, y, nminus), ("+", x + 1, y, nplus)], (x - 0.6, y - 1.0, x + 1.6, y + 1.0))
 
-cap_h("C8", 4, 19, "GND", "V3", "100 nF")
-cap_e("C14", 8, 19, "GND", "V3", "10 µF")
-cap_h("C9", 4, 37, "GND", "V3", "100 nF")
-cap_e("C15", 8, 37, "GND", "V3", "10 µF")
+cap_h("C8", 2, 16, "GND", "V3", "100 nF")
+cap_e("C14", 6, 16, "GND", "V3", "10 µF")
+cap_h("C9", 2, 23, "GND", "V3", "100 nF")
+cap_e("C15", 6, 23, "GND", "V3", "10 µF")
 
 # ---- khối nguồn (góc dưới trái) ----
 add("TB1", "domino", "Domino 2 chân 5,08 mm: NGUỒN VÀO",
-    [("GND", 1, 56, "GND"), ("5V", 3, 56, "V5IN")], (-0.1, 54.3, 4.1, 57.7),
+    [("GND", 1, 47, "GND"), ("5V", 3, 47, "V5IN")], (-0.1, 45.3, 4.1, 48.7),
     "Dây đen jack USB-C vào GND, dây đỏ vào 5V")
 add("F1", "polyfuse", "Polyfuse 2 A (JK30-200)",
-    [("1", 5, 56, "V5IN"), ("2", 7, 56, "V5")], (4.3, 51.8, 8.1, 56.6), "Không phân cực")
+    [("1", 5, 47, "V5IN"), ("2", 7, 47, "V5")], (4.3, 42.8, 8.1, 47.6), "Không phân cực")
 add("D1", "diode", "1N5819 (VIN ESP32)",
-    [("A", 11, 52, "V5"), ("K", 11, 56, "VIN5")], (10.5, 51.6, 11.5, 56.4), "Vạch bạc ở phía catot (K), nối về VIN")
-add("C5", "cap_v", "100 nF (VIN)", [("1", 9, 55, "VIN5"), ("2", 9, 53, "GND")], (8.4, 52.4, 9.6, 55.6))
-add("C1", "elec_big", "1000 µF 16 V (servo)", [("+", 3, 52, "V5"), ("-", 1, 52, "GND")], (-0.1, 49.6, 4.1, 53.9),
+    [("A", 9, 43, "V5"), ("K", 9, 47, "VIN5")], (8.5, 42.6, 9.5, 47.4), "Vạch bạc ở phía catot (K), nối về VIN")
+add("C5", "cap_v", "100 nF (VIN)", [("1", 7, 41, "VIN5"), ("2", 7, 39, "GND")], (6.4, 38.4, 7.6, 41.6))
+add("C1", "elec_big", "1000 µF 16 V (servo)", [("+", 3, 43, "V5"), ("-", 1, 43, "GND")], (-0.1, 40.6, 4.1, 44.9),
     "Phân cực: chân ngắn (vạch) là âm; đặt sát JSERVO")
-add("C3", "elec_big", "1000 µF 16 V (thanh 5 V)", [("+", 30, 56, "V5"), ("-", 28, 56, "GND")], (26.9, 52.8, 31.1, 57.1),
+add("C3", "elec_big", "1000 µF 16 V (thanh 5 V)", [("+", 26, 25, "V5"), ("-", 24, 25, "GND")], (22.9, 21.8, 27.1, 26.1),
     "Phân cực: chân ngắn (vạch) là âm")
 
 # ---- cụm còi (Q1) và đèn khay (Q2) ----
@@ -122,45 +117,45 @@ def res_h(pid, x, y, n1, n2, value):
     add(pid, "res", value, [("1", x, y, n1), ("2", x + 4, y, n2)], (x - 0.3, y - 0.6, x + 4.3, y + 0.6))
 
 TRNOTE = "TO-92: dò chân E-B-C bằng VOM (thang thông mạch/diode) trước khi hàn, không tin ký hiệu KiCad"
-tr("Q1", 4, 41, ["GND", "Q1B", "BUZ_NEG"], "S8050 (còi)", TRNOTE)
-res_h("R3", 5, 43, "Q1B", "BUZ_CTRL", "1 kΩ")
-add("D2", "diode", "1N5819 (dập xung còi)", [("A", 4, 45, "BUZ_NEG"), ("K", 8, 45, "V5")], (3.5, 44.4, 8.5, 45.6),
+tr("Q1", 3, 29, ["GND", "Q1B", "BUZ_NEG"], "S8050 (còi)", TRNOTE)
+res_h("R3", 5, 31, "Q1B", "BUZ_CTRL", "1 kΩ")
+add("D2", "diode", "1N5819 (dập xung còi)", [("A", 4, 27, "BUZ_NEG"), ("K", 8, 27, "V5")], (3.5, 26.4, 8.5, 27.6),
     "Catot (vạch bạc) về +5 V; hàn ngược sẽ chập nguồn khi còi kêu")
-tr("Q2", 4, 48, ["GND", "Q2B", "LAMP_NEG"], "S8050 (đèn khay)", TRNOTE)
-res_h("R4", 5, 50, "Q2B", "LAMP_CTRL", "470 Ω")
+tr("Q2", 3, 33, ["GND", "Q2B", "LAMP_NEG"], "S8050 (đèn khay)", TRNOTE)
+res_h("R4", 5, 35, "Q2B", "LAMP_CTRL", "470 Ω")
 
 # ---- đầu nối ra ngoài, cạnh trái (header cái 1xN, dây Dupont đực-cái) ----
-hdr_v("JBUZ", 1, 41, ["+5V", "-"], ["V5", "BUZ_NEG"], "Còi 5 V active", "Chân + còi vào +5V")
-hdr_v("JLAMP", 1, 48, ["+5V", "-"], ["V5", "LAMP_NEG"], "Thanh đèn khay (6 LED + 6 điện trở 100 Ω)", "R5-R10 hàn cùng LED trên thanh đèn")
-hdr_v("JSERVO", 1, 44, ["GND", "5V", "SIG"], ["GND", "V5", "SERVO_SIG"], "Servo SG90", "Dây nâu GND, đỏ 5V, cam tín hiệu")
-hdr_v("JDHT", 32, 33, ["DATA", "VCC", "GND"], ["DHT_DATA", "V3", "GND"], "DHT11 module 3 chân",
-      "Thứ tự theo nhãn trên module (thường S, +, -); đổi dây nếu nhãn khác")
+hdr_v("JBUZ", 1, 29, ["+5V", "-"], ["V5", "BUZ_NEG"], "Còi 5 V active", "Chân + còi vào +5V")
+hdr_v("JLAMP", 1, 33, ["+5V", "-"], ["V5", "LAMP_NEG"], "Thanh đèn khay (6 LED + 6 điện trở 100 Ω)", "R5-R10 hàn cùng LED trên thanh đèn")
+hdr_v("JSERVO", 1, 37, ["GND", "5V", "SIG"], ["GND", "V5", "SERVO_SIG"], "Servo SG90", "Dây nâu GND, đỏ 5V, cam tín hiệu")
+hdr_v("JDHT", 1, 5, ["DATA", "VCC", "GND"], ["DHT_DATA", "V3", "GND"], "DHT11 module 3 chân",
+      "Thứ tự S, +, - theo nhãn trên module (đã xác nhận)")
 
-# ---- cụm phía đông ----
+# ---- cụm phía trên ----
 # BSS138 (đổi mức I2C 3,3 V <-> 5 V): hàng LV (3,3 V) ở dưới, hàng HV (5 V) ở trên, hai hàng cách nhau 5 lỗ
 add("U4", "bss138", "Module chuyển mức 4 kênh (BSS138)",
-    [("HV", 24, 24, "V5"), ("B1", 25, 24, "I2C_SDA5"), ("B2", 26, 24, "I2C_SCL5"), ("B3", 27, 24, None), ("B4", 28, 24, None), ("GND", 29, 24, "GND"),
-     ("LV", 24, 29, "V3"), ("A1", 25, 29, "I2C_SDA3"), ("A2", 26, 29, "I2C_SCL3"), ("A3", 27, 29, None), ("A4", 28, 29, None), ("GND", 29, 29, "GND")],
-    (23.2, 22.4, 29.8, 30.6), "2 header cái 1x6; thứ tự chân theo chữ in trên module (HV B1..B4 GND / LV A1..A4 GND)", overlay=True)
-hdr_v("JLCD", 33, 24, ["GND", "5V", "SCL", "SDA"], ["GND", "V5", "I2C_SCL5", "I2C_SDA5"], "LCD 1602 + PCF8574",
+    [("HV", 14, 8, "V5"), ("B1", 15, 8, "I2C_SDA5"), ("B2", 16, 8, "I2C_SCL5"), ("B3", 17, 8, None), ("B4", 18, 8, None), ("GND", 19, 8, "GND"),
+     ("LV", 14, 13, "V3"), ("A1", 15, 13, "I2C_SDA3"), ("A2", 16, 13, "I2C_SCL3"), ("A3", 17, 13, None), ("A4", 18, 13, None), ("GND", 19, 13, "GND")],
+    (13.2, 6.4, 19.8, 14.6), "2 header cái 1x6; thứ tự chân theo chữ in trên module (HV B1..B4 GND / LV A1..A4 GND)", overlay=True)
+hdr_v("JLCD", 24, 8, ["GND", "5V", "SCL", "SDA"], ["GND", "V5", "I2C_SCL5", "I2C_SDA5"], "LCD 1602 + PCF8574",
       "Thứ tự GND-VCC-SCL-SDA theo nhãn trên mạch I2C của LCD (đã xác nhận)")
-cap_h("C13", 20, 28, "V3", "GND", "100 nF (LV)")
-cap_h("C4", 20, 23, "V5", "GND", "100 nF (HV)")
-cap_h("C10", 29, 20, "V5", "GND", "100 nF (LCD)")
+cap_h("C13", 10, 13, "V3", "GND", "100 nF (LV)")
+cap_h("C4", 10, 8, "V5", "GND", "100 nF (HV)")
+cap_h("C10", 26, 8, "V5", "GND", "100 nF (LCD)")
+cap_h("C11", 3, 7, "V3", "GND", "100 nF (DHT)")
 
-# RC522 và đầu nối phía đông dưới
-hdr_v("JRC522", 32, 40, ["SDA", "SCK", "MOSI", "MISO", "IRQ", "GND", "RST", "3V3"],
+# RC522 và các đầu nối phía phải dưới
+hdr_v("JRC522", 28, 30, ["SDA", "SCK", "MOSI", "MISO", "IRQ", "GND", "RST", "3V3"],
       ["RC_SS", "SPI_SCK", "SPI_MOSI", "SPI_MISO", None, "GND", "RC_RST", "V3"], "RC522 RFID",
       "Thứ tự theo nhãn module: SDA SCK MOSI MISO IRQ GND RST 3.3V")
-hdr_v("JBTN", 32, 50, ["BTN", "GND"], ["BTN", "GND"], "Nút báo hỏng", "Kéo lên nội của ESP32, nút nối GPIO4 xuống GND")
-hdr_v("JLEDR", 32, 53, ["CTRL", "GND"], ["LEDR_CTRL", "GND"], "LED đỏ (khóa) + R 330 Ω", "Điện trở 330 Ω hàn nối tiếp ở đầu LED, dây dài đi tới LED")
-hdr_v("JLEDG", 32, 56, ["CTRL", "GND"], ["LEDG_CTRL", "GND"], "LED xanh (mở) + R 330 Ω", "Điện trở 330 Ω hàn nối tiếp ở đầu LED")
+hdr_v("JBTN", 28, 40, ["BTN", "GND"], ["BTN", "GND"], "Nút báo hỏng", "Kéo lên nội của ESP32, nút nối GPIO4 xuống GND")
+hdr_v("JLEDR", 28, 43, ["CTRL", "GND"], ["LEDR_CTRL", "GND"], "LED đỏ (khóa) + R 330 Ω", "Điện trở 330 Ω hàn nối tiếp ở đầu LED, dây dài đi tới LED")
+hdr_v("JLEDG", 28, 46, ["CTRL", "GND"], ["LEDG_CTRL", "GND"], "LED xanh (mở) + R 330 Ω", "Điện trở 330 Ω hàn nối tiếp ở đầu LED")
 
-cap_h("C6", 10, 41, "V3", "GND", "100 nF (3V3 ESP)")
-cap_h("C7", 28, 48, "V3", "GND", "100 nF (RC522)")
-cap_h("C11", 26, 34, "V3", "GND", "100 nF (DHT)")
-cap_h("C12", 25, 52, "V5", "GND", "100 nF (còi, đèn)")
-cap_h("C2", 8, 39, "V5", "GND", "100 nF (servo)")
+cap_h("C6", 7, 29, "V3", "GND", "100 nF (3V3 ESP)")
+cap_h("C7", 24, 38, "V3", "GND", "100 nF (RC522)")
+cap_h("C12", 7, 33, "V5", "GND", "100 nF (còi, đèn)")
+cap_h("C2", 3, 38, "V5", "GND", "100 nF (servo)")
 
 
 # =====================================================================
@@ -534,7 +529,7 @@ def draw_board(pg, v):
     for yy in range(NY):
         _, cy = v.xy(0, yy)
         for sx, anc in ((BX0 - 1.8, "end"), (BX0 + BW + 1.8, "start")):
-            pg.text(sx, cy + 0.65, str(yy + 1), 1.9, anc)
+            pg.text(sx, cy + 0.65, "%02d" % (NY - yy), 1.9, anc)
     # thước 100 mm để kiểm tra tỉ lệ in
     pg.line(BX0, BY0 + BH + 8.5, BX0 + 100.0, BY0 + BH + 8.5, "#000", 0.4)
     for k in range(0, 101, 10):
@@ -561,7 +556,7 @@ def draw_parts_top(pg, v):
             pg.rect(x, y, w, h, fill="#DCE9F5", stroke="#1F4E79", sw=0.5, rx=1.0, op=0.55)
             ux, uy = x + w / 2 - 4.0, y + h - 0.4
             pg.rect(ux, uy - 4.5, 8.0, 6.0, fill="#B0B0B0", stroke="#333", sw=0.3)
-            pg.text(x + w / 2, uy + 6.6, "cổng USB (thò ra ngoài mép tấm)", 1.8, "middle", fill="#1F4E79")
+            pg.text(x + w / 2, uy + 6.6, "cổng USB (quay xuống mép dưới)", 1.8, "middle", fill="#1F4E79")
             pg.text(x + w / 2, y + 4.0, "anten", 2.0, "middle", fill="#1F4E79", italic=True)
             pg.text(x + w / 2, y + 17.0, "ESP32", 3.4, "middle", fill="#1F4E79", bold=True)
             pg.text(x + w / 2, y + 20.5, "38 chân", 2.4, "middle", fill="#1F4E79")
@@ -615,7 +610,10 @@ def draw_parts_top(pg, v):
                 pg.text(tx - (-0.0) + (-1.0 if side == "l" else 1.0) * 0.0, ty - 2.6, pid, 2.3, "middle", bold=True)
             else:
                 tx, ty = v.xy(pins[0][1], pins[0][2])
-                pg.text(tx, ty - 2.6, pid, 2.3, "start", bold=True)
+                pg.text(tx, ty - 4.8, pid, 2.3, "start", bold=True)
+                for (l, hx_, hy_, n) in pins:
+                    cx, cy = v.xy(hx_, hy_)
+                    pg.text(cx, cy - 1.9, l, 1.4, "middle")
             continue
         # linh kiện rời
         fillc = {"cap": "#F6C9A8", "cap_v": "#F6C9A8", "elec": "#BBD7F0", "elec_big": "#BBD7F0", "res": "#E8D2A9",
@@ -676,13 +674,13 @@ def page_top():
         yy = y0 + (i if i < half else i - half) * 3.5
         pg.text(cx, yy, pid, 2.1, bold=True)
         pg.text(cx + 9.0, yy, parts[pid]["value"].split(" (")[0].split(":")[0][:22], 2.0)
-    pg.text(112.0, y0 + half * 3.5 + 4, "Phóng to từng góc: trang 3 đến 6. Lỗ từng chân: trang 7. Dây: trang 2, 8.", 2.2, italic=True)
+    pg.text(112.0, y0 + half * 3.5 + 4, "Phóng to từng vùng: trang 3 đến 8. Lỗ từng chân: trang 9. Dây: trang 2, 10.", 2.2, italic=True)
     return pg
 
 def legend(pg, top):
     x0, y0 = 112.0, 34.0
-    items = [("Mặt trên", "Cắm/hàn linh kiện ở mặt này; chân hàn ra mặt dưới."), ("Tên lỗ", "Cột chữ A..AH, hàng số 1..58 (cùng tên ở cả hai mặt)."),
-             ("Mép dưới tấm", "Đầu USB của ESP32 thò ra ngoài để cắm cáp."), ("Vùng gạch đỏ", "Đầu anten của ESP32: không hàn, không đi dây, không để linh kiện.")]
+    items = [("Mặt trên", "Cắm/hàn linh kiện ở mặt này; chân hàn ra mặt dưới."), ("Tên lỗ", "Cột chữ A..Z rồi AA..AD (AA..AD là A..D in lần thứ hai trên tấm), hàng số 1 (dưới) .. 48 (trên), giống chữ in trên tấm."),
+             ("Mép dưới tấm", "Đầu USB của ESP32 quay xuống, cách mép khoảng 11 mm để cắm cáp."), ("Vùng gạch đỏ", "Đầu anten của ESP32: không hàn, không đi dây, không để linh kiện.")]
     pg.text(x0, y0, "Chú giải", 3.4, bold=True)
     y = y0 + 6
     for a, b in items:
@@ -748,8 +746,9 @@ def pinname(pid, l):
         return "GPIO%s" % base if base.isdigit() else "%s-%s" % (base, side)
     return l
 
-ZOOMS = [("A", "góc dưới trái", "gồm nguồn vào, polyfuse, còi, đèn khay, servo", 0.0, 12.6, 37.0, 57.9, 3.6),
-         ("B", "phía phải", "gồm BSS138, LCD, DHT11, RC522, nút, hai LED", 19.0, 33.9, 19.0, 57.9, 2.35)]
+ZOOMS = [("A", "góc dưới trái", "gồm nguồn vào, polyfuse, còi, đèn khay, servo", -0.7, 11.9, 25.4, 48.6, 3.4),
+         ("B", "nửa trên bên trái", "gồm hai header HX711, DHT11, BSS138", -0.7, 20.5, -0.6, 25.9, 3.0),
+         ("C", "phía phải", "gồm LCD, RC522, nút, hai LED, tụ 1000 uF", 20.5, 30.7, 3.4, 48.6, 2.2)]
 
 def zoom_region(v, x0, x1, y0, y1):
     """Hình chữ nhật trên trang (mm) bao các lỗ x0..x1, y0..y1."""
@@ -766,7 +765,7 @@ def zoom_labels(pg, v, x0, x1, y0, y1):
         pg.text(cx, ry + 1.5, col(x), 1.9, "middle", bold=True, fill="#0D47A1", halo=True)
     for y in ys:
         _, cy = v.xy(0, y)
-        pg.text(rx + 0.4, cy + 0.6, str(y + 1), 1.9, "start", bold=True, fill="#0D47A1", halo=True)
+        pg.text(rx + 0.4, cy + 0.6, str(NY - y), 1.9, "start", bold=True, fill="#0D47A1", halo=True)
 
 def page_zoom(tag, name, desc, x0, x1, y0, y1, z, mirror, wires=None):
     face = "MẶT DƯỚI (lật ngang)" if mirror else "MẶT TRÊN"
@@ -811,16 +810,16 @@ def text_pages(wires):
     pg.text(12, y, "GIẢ ĐỊNH, phải đo bằng thước cặp hoặc nhìn nhãn trên hàng thật trước khi hàn", 3.0, bold=True, fill="#C62828")
     y += 5
     notes = [
-        "1. Tấm 90 x 150 mm có %d x %d lỗ, lề tới tâm lỗ đầu: %.2f mm (ngang), %.2f mm (dọc). Đếm lại lỗ thật; nếu khác thì sửa NX, NY trong tools/perfboard_layout.py." % (NX, NY, MX, MY),
+        "1. Tấm 90 x 150 mm: ĐÃ ĐẾM trên tấm thật %d cột (chữ in A..Z rồi A..D) x %d hàng (số in 01 dưới .. 48 trên). Lề từ mép tới tâm lỗ đầu %.2f mm (ngang), %.2f mm (dọc) chỉ là số TÍNH theo tấm cân đối, chưa đo: đo lề thật bằng thước, lệch quá 1 mm thì sửa MX, MY trong tools/perfboard_layout.py (chỉ ảnh hưởng hình in 1:1, tên lỗ không đổi). Bốn lỗ bắt vít ở góc tấm nằm ngoài vùng lỗ, không dùng." % (NX, NY, MX, MY),
         "2. ESP32 DevKit 38 chân (2 hàng x 19 chân): hai hàng chân cách 25,4 mm (10 lỗ), chân đầu cách đầu anten 5,0 mm, chân cuối cách đầu USB 3,7 mm, thân rộng 28 mm, dài 54,4 mm (số điển hình của DevKitC V4 / NodeMCU-32S, chưa đo board thật; đo lại khoảng cách hai hàng và chiều dài). Thứ tự chân (anten ở trên, USB ở dưới): hàng trái 3V3, EN, VP, VN, 34, 35, 32, 33, 25, 26, 27, 14, 12, GND, 13, SD2, SD3, CMD, 5V; hàng phải GND, 23, 22, TX0, RX0, 21, GND, 19, 18, 5, 17, 16, 4, 0, 2, 15, SD1, SD0, CLK. SD0-SD3, CMD, CLK là GPIO6-11 nối flash, không dùng (ô đỏ trên hình). Đối chiếu chữ in trên board; board nhái có thể xếp chân khác.",
-        "3. HX711: thân 38 x 21 mm, chân MCU GND-DT-SCK-VCC nối vào header cái 1x4. Thứ tự chân theo nhãn in trên module; nếu ngược thì đổi dây ở mặt dưới, không đổi vị trí lỗ.",
-        "4. BSS138 4 kênh: giả định 2 hàng header 1x6 cách nhau 5 lỗ (12,7 mm), HV ở hàng trên (y=%d), LV ở hàng dưới (y=%d). Hàng thật có thể khác bước, phải đo trước khi hàn header." % (25, 30),
+        "3. HX711: hai module để gần load cell (ngoài tấm), nối với header cái 1x4 U3, U5 trên tấm bằng dây Dupont đực-cái (đầu đực vào header, đầu cái vào chân module). Thứ tự chân GND-DT-SCK-VCC lấy theo module phổ biến; đọc nhãn in trên module, nếu ngược thì đổi dây ở mặt dưới, không đổi vị trí lỗ.",
+        "4. BSS138 4 kênh: giả định 2 hàng header 1x6 cách nhau 5 lỗ (12,7 mm), HV ở hàng trên (hàng %d), LV ở hàng dưới (hàng %d). Hàng thật có thể khác bước, phải đo trước khi hàn header." % (NY - 8, NY - 13),
         "5. Linh kiện TO-92 (S8050): thứ tự chân E-B-C lấy giả định, dùng VOM kiểm. Tụ hóa và diode có cực, xem vạch trên hình.",
         "6. R5-R10 (6 điện trở 100 Ω) hàn cùng 6 LED trắng trên thanh đèn rời; R12, R13 (330 Ω) hàn nối tiếp ở đầu LED đỏ và xanh. Sơ đồ KiCad để các điện trở này trên mạch chính; chỉ khác vị trí vật lý, không khác điện.",
         "7. R1, R2 (5,1 kΩ) chỉ hàn tại jack USB-C nếu jack không có sẵn, không nằm trên tấm.",
         "8. Servo cần thêm header ĐỰC 1x3 (hoặc Dupont đực-đực) vì giắc servo là cái. Các đầu nối khác dùng header cái trên tấm và dây Dupont đực-cái đã có.",
-        "9. Thứ tự hàn gợi ý: cầu nối nguồn (TB1, F1, D1, tụ 1000 uF) -> kiểm tra 5 V bằng VOM -> header cái ESP32 -> HX711 -> BSS138 -> linh kiện nhỏ -> dây tín hiệu; chỉ cắm ESP32 sau khi đo xong nguồn.",
-        "10. Mối hàn ở hai lỗ liền kề khác mạng dễ dính nhau (ví dụ chân tụ 10 uF ở hàng 20 và 38): kiểm thông mạch bằng VOM trước khi cấp điện.",
+        "9. Thứ tự hàn gợi ý: cầu nối nguồn (TB1, F1, D1, tụ 1000 uF) -> kiểm tra 5 V bằng VOM -> header cái ESP32 -> BSS138 -> linh kiện nhỏ -> dây tín hiệu; chỉ cắm ESP32 sau khi đo xong nguồn.",
+        "10. Mối hàn ở hai lỗ liền kề khác mạng dễ dính nhau (ví dụ hai chân tụ 10 uF C14, C15 nằm kề nhau): kiểm thông mạch bằng VOM trước khi cấp điện.",
     ]
     import textwrap
     for t in notes:

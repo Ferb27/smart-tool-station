@@ -29,8 +29,8 @@ PART_STEPS = [
       "JSERVO dùng header ĐỰC 1x3 (giắc servo là cái). Các cụm còn lại dùng header cái.",
       "JDHT: thứ tự DATA-VCC-GND theo nhãn trên module DHT11; nếu nhãn khác, đổi dây ở bước 7, không đổi lỗ."]),
     ("Bước 6: header cho ESP32, HX711, BSS138", ["U1", "U3", "U4", "U5"],
-     ["Cắt 2 thanh header cái 1x19 cho ESP32 38 chân (kiểm tra bằng cách đặt thử board lên: 19 chân mỗi hàng, hai hàng cách đúng 10 lỗ), 2 thanh 1x4 cho 2 HX711, 2 thanh 1x6 cho BSS138.",
-      "Cắm module vào header để làm khuôn giữ đúng khoảng cách, hàn từng chân (dưới 3 giây), rồi rút module ra.",
+     ["Cắt 2 thanh header cái 1x19 cho ESP32 38 chân (kiểm tra bằng cách đặt thử board lên: 19 chân mỗi hàng, hai hàng cách đúng 10 lỗ), 2 thanh 1x4 cho 2 HX711 (module HX711 để gần load cell, nối bằng dây Dupont), 2 thanh 1x6 cho BSS138.",
+      "Với ESP32 và BSS138: cắm module vào header để làm khuôn giữ đúng khoảng cách, hàn từng chân (dưới 3 giây), rồi rút module ra. Header 1x4 của HX711 hàn thẳng, không có module cắm vào.",
       "KHÔNG cắm lại module nào cho tới khi đo nguồn xong (nhóm dây B2)."]),
 ]
 
@@ -60,7 +60,7 @@ WIRE_STEPS = [
       "LED đỏ và xanh: điện trở 330 Ω hàn nối tiếp ở đầu LED, dây dài nối tới JLEDR, JLEDG."],
      [], ["servo", "button", "led"], "Servo quay đủ góc mà ESP32 không khởi động lại."),
     ("Nhóm B5: hai cân HX711", ["HXT_DT", "HXT_SCK", "HXB_DT", "HXB_SCK"],
-     ["Cắm 2 module HX711 vào header 1x4; load cell nối vào các chân E+ E- A- A+ ở đầu trên module.",
+     ["Hai module HX711 đặt gần load cell; mỗi module nối với header 1x4 (U3 khay, U5 hộp) bằng 4 dây Dupont đực-cái GND, DT, SCK, VCC (đầu đực vào header, đầu cái vào module). Load cell nối vào chân E+ E- A- A+ của module.",
       "Hai dây DT và SCK của từng cân đi riêng, đừng để hai cân dùng chung dây."],
      [], ["hx711_tray", "hx711_box"], "Số raw thay đổi khi ấn tay lên khay."),
     ("Nhóm B6: I2C, BSS138, LCD", ["I2C_SDA3", "I2C_SCL3", "I2C_SDA5", "I2C_SCL5"],
@@ -259,11 +259,11 @@ def page_overview(total):
     y = 26.0
     rows = [
         ("Dụng cụ", "Mỏ hàn 60 W (nhiệt khoảng 330 °C), thiếc 0,8 mm, nhựa thông, kìm cắt, kìm mỏ nhọn, VOM, dây đỏ đen ≥ 0,5 mm² cho nguồn, dây 0,2 - 0,3 mm² cho tín hiệu."),
-        ("Chuẩn bị", "In trang 1 đến 6 của BoTriTamDong.pdf ở 100 % để đặt linh kiện lên giấy đối chiếu từng lỗ. Đếm lỗ tấm thật (34 x 58), đo ESP32, HX711, BSS138, dò chân E-B-C của S8050."),
+        ("Chuẩn bị", "In trang 1 đến 8 của BoTriTamDong.pdf ở 100 % để đặt linh kiện lên giấy đối chiếu từng lỗ. Tấm thật có 30 cột x 48 hàng; tên lỗ theo chữ in trên tấm (hàng 01 ở dưới, cột AA..AD là A..D in lần thứ hai). Đo ESP32 và BSS138, dò chân E-B-C của S8050."),
         ("Phần A (trang 2, 3)", "Hàn linh kiện ở mặt dưới, từ thấp lên cao: điện trở, diode, tụ gốm, transistor, polyfuse, tụ hóa, domino, các đầu nối và header cho module. Chưa cắm ESP32 và module."),
         ("Phần B (trang 4 đến 10)", "Đi dây ở mặt dưới theo 7 nhóm. Mỗi nhóm có danh sách dây theo thứ tự, điểm đo bằng VOM và sketch kiểm tra tương ứng trong firmware/test_modules."),
         ("Quy tắc", "Dây đồng cứng có vỏ cách điện, nắn thẳng theo hàng/cột lỗ, gập góc vuông tại các điểm \"qua\" ghi trong danh sách (đo chiều dài theo đường gập, cắt dư 1 cm mỗi đầu). Hàn ngắn (dưới 3 giây mỗi chân). Sau mỗi nhóm kiểm thông mạch giữa các cặp lỗ kề nhau khác mạng. Nhóm nguồn B1 và B2 phải đạt mới làm tiếp."),
-        ("Khi lỗi", "Không lên nguồn hoặc nóng: rút điện ngay, kiểm chập 5 V - GND và chiều tụ hóa, diode. Module không chạy: kiểm thứ tự chân theo nhãn in trên module và bảng lỗ ở BoTriTamDong.pdf trang 7."),
+        ("Khi lỗi", "Không lên nguồn hoặc nóng: rút điện ngay, kiểm chập 5 V - GND và chiều tụ hóa, diode. Module không chạy: kiểm thứ tự chân theo nhãn in trên module và bảng lỗ ở BoTriTamDong.pdf trang 9."),
     ]
     for a, b in rows:
         pg.text(12, y, a, 2.8, bold=True)
