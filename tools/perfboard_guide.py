@@ -192,7 +192,7 @@ def page_wires(idx, step, by):
     prev = [n for t in WIRE_STEPS[:idx] for n in t[1]]
     for n in prev:
         for a, b, pl in by.get(n, []):
-            pg.poly([v.xy(x, y) for x, y in pl], "#BDBDBD", 0.6)
+            pg.poly([v.xy(x, y) for x, y in pl], "#DADADA", 0.45)
     names = []
     cur_parts = set()
     for n in nets:
@@ -262,7 +262,7 @@ def page_overview(total):
         ("Chuẩn bị", "In trang 1 đến 6 của BoTriTamDong.pdf ở 100 % để đặt linh kiện lên giấy đối chiếu từng lỗ. Đếm lỗ tấm thật (34 x 58), đo ESP32, HX711, BSS138, dò chân E-B-C của S8050."),
         ("Phần A (trang 2, 3)", "Hàn linh kiện ở mặt dưới, từ thấp lên cao: điện trở, diode, tụ gốm, transistor, polyfuse, tụ hóa, domino, các đầu nối và header cho module. Chưa cắm ESP32 và module."),
         ("Phần B (trang 4 đến 10)", "Đi dây ở mặt dưới theo 7 nhóm. Mỗi nhóm có danh sách dây theo thứ tự, điểm đo bằng VOM và sketch kiểm tra tương ứng trong firmware/test_modules."),
-        ("Quy tắc", "Dây cách điện, đi thẳng điểm - điểm. Hàn ngắn (dưới 3 giây mỗi chân). Sau mỗi nhóm kiểm thông mạch giữa các cặp lỗ kề nhau khác mạng. Nhóm nguồn B1 và B2 phải đạt mới làm tiếp."),
+        ("Quy tắc", "Dây đồng cứng có vỏ cách điện, nắn thẳng theo hàng/cột lỗ, gập góc vuông tại các điểm \"qua\" ghi trong danh sách (đo chiều dài theo đường gập, cắt dư 1 cm mỗi đầu). Hàn ngắn (dưới 3 giây mỗi chân). Sau mỗi nhóm kiểm thông mạch giữa các cặp lỗ kề nhau khác mạng. Nhóm nguồn B1 và B2 phải đạt mới làm tiếp."),
         ("Khi lỗi", "Không lên nguồn hoặc nóng: rút điện ngay, kiểm chập 5 V - GND và chiều tụ hóa, diode. Module không chạy: kiểm thứ tự chân theo nhãn in trên module và bảng lỗ ở BoTriTamDong.pdf trang 7."),
     ]
     for a, b in rows:

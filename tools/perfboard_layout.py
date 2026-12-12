@@ -220,10 +220,6 @@ def check_layout():
 NETCOL = {"GND": "#111111", "V5": "#E53935", "V5IN": "#7B0000", "VIN5": "#FF9800", "V3": "#2E7D32"}
 SIGCOL = ["#1565C0", "#2E7D32", "#6A1B9A", "#00838F", "#AD1457", "#4E342E", "#827717", "#0277BD", "#558B2F",
           "#C62828", "#283593", "#00695C", "#EF6C00", "#5D4037", "#3949AB", "#7B1FA2"]
-OVERRIDE = {   # (net, 'hole_a', 'hole_b') -> [điểm trung gian]
-    # 3V3 từ chân 3V3 của ESP32 (đầu trên hàng trái, sát anten) đi vòng bên trái anten rồi lên cụm BSS138
-    ("V3", hole(XL, Y0), hole(20, 28)): [(XL - 2, Y0), (XL - 2, 28)],
-}
 
 def net_pads():
     nets = {}
@@ -232,45 +228,172 @@ def net_pads():
             nets.setdefault(n, []).append((pid, l, x, y))
     return nets
 
-def route_net(net, pads):
-    """Trả về danh sách dây [(padA, padB, polyline)]."""
-    wires = []
+def mst_edges(pads):
+    """Cây khung nhỏ nhất theo khoảng cách Manhattan: [(padA, padB)], mỗi cạnh là một sợi dây."""
     if len(pads) < 2:
-        return wires
-    inside = [pads[0]]
-    rest = pads[1:]
+        return []
+    inside, rest, out = [pads[0]], list(pads[1:]), []
     while rest:
-        best = None
-        for a in inside:
-            for b in rest:
-                d = math.hypot(a[2] - b[2], a[3] - b[3])
-                if best is None or d < best[0]:
-                    best = (d, a, b)
-        _, a, b = best
+        d, a, b = min((abs(a[2] - b[2]) + abs(a[3] - b[3]), a, b) for a in inside for b in rest)
         rest.remove(b)
         inside.append(b)
-        wires.append((a, b, poly(net, a, b)))
-    return wires
+        out.append((a, b))
+    return out
 
-def poly(net, a, b):
-    pa, pb = (a[2], a[3]), (b[2], b[3])
-    key = (net, hole(*pa), hole(*pb))
-    key2 = (net, hole(*pb), hole(*pa))
-    if key in OVERRIDE:
-        return [pa] + OVERRIDE[key] + [pb]
-    if key2 in OVERRIDE:
-        return [pa] + OVERRIDE[key2][::-1] + [pb]
-    cands = [[pa, pb], [pa, (pb[0], pa[1]), pb], [pa, (pa[0], pb[1]), pb]]
-    for c in cands:
-        if all(not seg_hit_rect(c[i], c[i + 1], ANT) for i in range(len(c) - 1)):
-            return c
-    return cands[0]   # sẽ bị check_wires báo lỗi
+BEND, OVL_OTHER, OVL_SAME, X_PEN, PAD_PEN, PAD_UNUSED = 2.5, 14.0, 5.0, 4.0, 150.0, 6.0
+DIRS = ((1, 0), (-1, 0), (0, 1), (0, -1))
 
-def build_wires():
-    out = []
+def in_ant(x, y):
+    return ANT[0] < x < ANT[2] and ANT[1] < y < ANT[3]
+
+def astar(net, a, b, padnet, edge_use, node_use):
+    """Đường dây nắn thẳng theo hàng/cột lỗ, góc vuông, tránh anten và các mối hàn mạng khác."""
+    import heapq
+    s, g = (a[2], a[3]), (b[2], b[3])
+    h = lambda x, y: abs(x - g[0]) + abs(y - g[1])
+    pq = [(h(*s), 0.0, s[0], s[1], 4)]
+    best = {(s[0], s[1], 4): 0.0}
+    prev = {}
+    while pq:
+        f, c, x, y, d = heapq.heappop(pq)
+        if (x, y) == g:
+            pts, k = [], (x, y, d)
+            while k in prev:
+                pts.append((k[0], k[1]))
+                k = prev[k]
+            pts.append(s)
+            pts.reverse()
+            out = [pts[0]]
+            for i in range(1, len(pts) - 1):      # chỉ giữ các điểm gập
+                if (pts[i][0] - out[-1][0]) * (pts[i + 1][1] - pts[i][1]) != (pts[i][1] - out[-1][1]) * (pts[i + 1][0] - pts[i][0]):
+                    out.append(pts[i])
+            out.append(pts[-1])
+            return out
+        if c > best.get((x, y, d), 1e18):
+            continue
+        for nd, (dx, dy) in enumerate(DIRS):
+            nx, ny = x + dx, y + dy
+            if not (0 <= nx < NX and 0 <= ny < NY) or in_ant(nx, ny):
+                continue
+            w = 1.0 + (BEND if d != 4 and d != nd else 0.0)
+            if (nx, ny) != g:
+                pn = padnet.get((nx, ny))
+                if pn is not None and pn != net:
+                    w += PAD_UNUSED if pn.startswith("#") else PAD_PEN
+                for on, cnt in node_use.get((nx, ny), ()):
+                    w += X_PEN if on != net else 0.0
+            ek = ((x, y), (nx, ny)) if (x, y) < (nx, ny) else ((nx, ny), (x, y))
+            for on in edge_use.get(ek, ()):
+                w += OVL_SAME if on == net else OVL_OTHER
+            nc = c + w
+            k = (nx, ny, nd)
+            if nc < best.get(k, 1e18):
+                best[k] = nc
+                prev[k] = (x, y, d)
+                heapq.heappush(pq, (nc + h(nx, ny), nc, nx, ny, nd))
+    return [s, g]     # không tìm được đường (không xảy ra); check_wires sẽ báo
+
+def _cells(pl, b):
+    """Các cạnh lưới và các nút (trừ nút đích) mà một đường dây đi qua."""
+    es, ns = [], []
+    for (x0, y0), (x1, y1) in zip(pl, pl[1:]):
+        sx, sy = (x1 > x0) - (x1 < x0), (y1 > y0) - (y1 < y0)
+        x, y = x0, y0
+        while (x, y) != (x1, y1):
+            nx, ny = x + sx, y + sy
+            es.append(((x, y), (nx, ny)) if (x, y) < (nx, ny) else ((nx, ny), (x, y)))
+            x, y = nx, ny
+            if (x, y) != (b[2], b[3]):
+                ns.append((x, y))
+    return es, ns
+
+def _add(w, edge_use, node_use):
+    es, ns = _cells(w[3], w[2])
+    for e in es:
+        edge_use.setdefault(e, []).append(w[0])
+    for n in ns:
+        node_use.setdefault(n, []).append((w[0], 1))
+
+def _del(w, edge_use, node_use):
+    es, ns = _cells(w[3], w[2])
+    for e in es:
+        edge_use[e].remove(w[0])
+    for n in ns:
+        node_use[n].remove((w[0], 1))
+
+def route_set(order, padnet, rounds=3, seed=0):
+    import random
+    edge_use, node_use, res = {}, {}, []
+    for net, a, b in order:
+        w = (net, a, b, astar(net, a, b, padnet, edge_use, node_use))
+        res.append(w)
+        _add(w, edge_use, node_use)
+    rng = random.Random(seed)
+    for _ in range(rounds):          # gỡ từng dây ra rồi đi lại, bỏ các đường vòng thừa
+        for k in rng.sample(range(len(res)), len(res)):
+            _del(res[k], edge_use, node_use)
+            net, a, b, _old = res[k]
+            res[k] = (net, a, b, astar(net, a, b, padnet, edge_use, node_use))
+            _add(res[k], edge_use, node_use)
+    return res
+
+def score_wires(res, padnet):
+    sc = 0.0
+    nodes, edges = {}, {}
+    for net, a, b, pl in res:
+        for (x0, y0), (x1, y1) in zip(pl, pl[1:]):
+            sc += abs(x1 - x0) + abs(y1 - y0)
+            sx, sy = (x1 > x0) - (x1 < x0), (y1 > y0) - (y1 < y0)
+            x, y = x0, y0
+            while (x, y) != (x1, y1):
+                nx, ny = x + sx, y + sy
+                ek = ((x, y), (nx, ny)) if (x, y) < (nx, ny) else ((nx, ny), (x, y))
+                edges.setdefault(ek, []).append(net)
+                x, y = nx, ny
+                if (x, y) != (b[2], b[3]):
+                    nodes.setdefault((x, y), []).append(net)
+        sc += BEND * (len(pl) - 2)
+    for ek, l in edges.items():
+        sc += 80 * (len(l) - 1)
+    for k, l in nodes.items():
+        if len(set(l)) > 1:
+            sc += 8 * (len(set(l)) - 1)
+        pn = padnet.get(k)
+        if pn is not None and any(n != pn for n in l):
+            sc += 10 if pn.startswith("#") else 300
+    return sc
+
+_wire_cache = []
+def build_wires(tries=40):
+    if _wire_cache:
+        return _wire_cache[0]
+    import random
+    padnet = {(x, y): (n or "#%s.%s" % (pid, l)) for pid, l, x, y, n in all_pads()}   # chân không dùng cũng là mối hàn cần tránh
+    edges = []
     for n, pads in sorted(net_pads().items()):
-        for a, b, pl in route_net(n, list(pads)):
-            out.append((n, a, b, pl))
+        for a, b in mst_edges(list(pads)):
+            edges.append((n, a, b))
+    ln = lambda e: abs(e[1][2] - e[2][2]) + abs(e[1][3] - e[2][3])
+    best = None
+    for t in range(tries):
+        order = list(edges)
+        pw = lambda e: e[0] in NETCOL
+        if t % 6 == 0:
+            order.sort(key=lambda e: (pw(e), ln(e)))
+        elif t % 6 == 1:
+            order.sort(key=lambda e: (pw(e), -ln(e)))
+        elif t % 6 == 2:
+            order.sort(key=lambda e: (not pw(e), ln(e)))
+        else:
+            random.Random(t).shuffle(order)
+            if t % 2:
+                order.sort(key=lambda e: pw(e))
+        res = route_set(order, padnet, 3, t)
+        sc = score_wires(res, padnet)
+        if best is None or sc < best[0]:
+            best = (sc, res)
+    out = sorted(best[1], key=lambda w: (w[0], w[1][2:4], w[2][2:4]))
+    _wire_cache.append(out)
     return out
 
 def check_wires(wires):
@@ -610,7 +733,7 @@ def legend_bottom(pg, wires):
     pg.text(x0, y + 3, "Dây nguồn dùng dây ≥ 0,5 mm², dây tín hiệu 0,2 - 0,3 mm².", 2.2)
 
 def page_bottom(wires):
-    pg = Page("Hình 2: MẶT DƯỚI (mặt hàn, đi dây) - tỉ lệ 1:1, LẬT NGANG", "Nhìn từ mặt dưới: cột A ở bên PHẢI. Mỗi đường là một sợi dây cách điện nối điểm - điểm; chấm tròn là mối hàn.")
+    pg = Page("Hình 2: MẶT DƯỚI (mặt hàn, đi dây) - tỉ lệ 1:1, LẬT NGANG", "Nhìn từ mặt dưới: cột A ở bên PHẢI. Dây đồng cứng có vỏ, nắn theo hàng/cột lỗ, gập góc vuông; chấm tròn là mối hàn.")
     v = View(True)
     draw_bottom(pg, v, wires)
     legend_bottom(pg, wires)
@@ -706,7 +829,7 @@ def text_pages(wires):
             y += 3.3
         y += 1.0
     pgs.append(pg)
-    pg = Page("Danh sách dây mặt dưới theo mạng", "Hai đầu mỗi sợi dây: tên lỗ (linh kiện.chân). Dây thẳng điểm - điểm, cách điện, hàn ở mặt dưới.")
+    pg = Page("Danh sách dây mặt dưới theo mạng", "Hai đầu mỗi sợi dây: tên lỗ (linh kiện.chân). Dây cứng có vỏ, nắn thẳng theo hàng/cột lỗ, gập góc vuông tại các lỗ ghi sau chữ qua; hàn ở mặt dưới.")
     lines = []
     last = None
     for n, a, b, pl in sorted(wires, key=lambda w: (w[0] not in NETCOL, w[0])):
