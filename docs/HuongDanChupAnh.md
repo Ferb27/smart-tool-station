@@ -35,6 +35,31 @@ Một phiên là một lần dựng lại khay: đổi ánh sáng phòng, đặt
 
 Mỗi ảnh chỉ có **một loại** vật phẩm (trừ lớp pin có nhiều cell, và lớp vật lạ có thể có vài vật).
 
+## 3b. Chụp từng lớp thế nào (kế hoạch một phiên 30 ảnh)
+
+Mỗi lớp chụp 6 phiên, mỗi phiên 30 ảnh (dư khoảng 20 % so với mức tối thiểu 150). Trước mỗi phiên: đổi ánh sáng phòng, xê dịch nhẹ khay, đặt lại vật. Dùng lại cùng một giá điện thoại cho mọi lớp.
+
+| Lớp | Cách bày trong 30 ảnh của một phiên | Lưu ý riêng |
+|---|---|---|
+| `kim_cat` | 6 vị trí (giữa, bốn góc, sát mép) × 5 hướng (0°, 45°, 90°, 135°, 180°); nửa số ảnh kìm khép, nửa kìm mở; vài ảnh nằm nghiêng trên cạnh | Chụp cả hai mặt (úp, ngửa). Giữ phần cán và phần lưỡi cùng nằm trong khung |
+| `kim_tuot_day` | Giống kìm cắt: cùng 6 vị trí, 5 hướng, khép và mở | Hai lớp kìm dễ nhầm nhau: chụp rõ phần đầu kìm (lưỡi cắt so với rãnh tuốt dây), đừng chỉ chụp cán |
+| `bo_tua_vit` | Cả bộ trong hộp (đóng và mở); cả bộ bày rời cạnh nhau; cán nằm sấp; vài ảnh có 1 - 2 cây lệch ra ngoài | Bày đúng như lúc trả thật. Nếu lúc trả luôn để trong hộp thì phần lớn ảnh là hộp |
+| `nhip` | 6 vị trí × 5 hướng, cả vị trí sát mép; nhíp khép và nhíp hơi hé | Vật nhỏ và mảnh: giá phải đủ thấp để nhíp chiếm đủ lớn trong ảnh, nên kiểm tra ảnh mẫu trước khi chụp cả đợt |
+| `pin_18650` | 1, 2, 3, 4 cell, mỗi số khoảng 7 - 8 ảnh: song song sát nhau, cách nhau, chồng lên, chéo nhau; đầu cực lúc hướng lên, lúc úp | Một cell dễ bị nhầm với "vật lạ": chụp nhiều ảnh 1 cell ở nhiều hướng |
+| `khay_trong_vat_la` | 10 ảnh khay trống (đổi sáng, có bóng đổ nhẹ, có bụi hoặc một ít vụn giấy); 20 ảnh vật lạ: điện thoại, ví, chìa khóa, bút, kẹp giấy, chai nhỏ, thẻ nhựa (bọc kín, không để lộ thông tin) | Vật lạ **không được** là kìm, tua vít, nhíp hay pin. Một ảnh có thể có hai ba vật lạ |
+
+Thứ tự chụp gợi ý: kim_cat, kim_tuot_day, bo_tua_vit, nhip, pin_18650, rồi khay_trong_vat_la. Mỗi lần chỉ đổi một lớp, để dụng cụ các lớp khác ra khỏi khung.
+
+### Chụp bằng script thay vì chụp tay
+
+`tools/chup_anh.py` kéo ảnh từ IP Webcam qua đúng đường mà backend dùng lúc demo (`/shot.jpg`), tự đặt tên theo quy ước và nối tiếp số thứ tự nếu chạy lại. Chạy trên máy tính cùng Wi-Fi với điện thoại:
+
+```
+python tools/chup_anh.py --url http://192.168.1.131:8080 --lop kim_cat --phien 1 --out D:/dataset_raw
+```
+
+Enter chụp một ảnh, `x` xóa ảnh vừa chụp, `q` thoát. Ảnh nhỏ bất thường (dưới 30 KB) bị cảnh báo vì thường là ảnh đen. Thư mục `--out` phải nằm ngoài repo.
+
 ## 4. Đặt tên và lưu
 
 Chụp lớp nào thì lưu thẳng vào thư mục lớp đó, ngay từ đầu, để không phải gán lại:
