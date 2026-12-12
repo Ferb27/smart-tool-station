@@ -40,7 +40,7 @@
     "group": "B. Quầy trả (khay, RFID, LCD, bộ điều khiển ESP32)",
     "items": [
       [
-        "ESP32 DevKit V1 30 chân (ESP32-WROOM-32, CH340)",
+        "ESP32 DevKit 38 chân (ESP32-WROOM-32)",
         2,
         95000,
         "Chỉ dùng 1 board cho cả quầy trả và hộp chứa đồ, board còn lại để dự phòng; bản CH340 rẻ hơn CP2102; nên lấy loại đã hàn sẵn chân",
@@ -200,7 +200,7 @@
         "Header cái 2,54 mm, thanh 40 chân (hàng rào cái, cắt theo ý), mua 3 thanh",
         3,
         2000,
-        "Cần khoảng 70 lỗ: ESP32 2 hàng 15 chân (30), RC522 (8), LCD (4), 2 HX711 (8), module BSS138 (12), servo, DHT11, nút và LED; mỗi thanh 40 chân nên mua 3 thanh (cắt theo ý). Giá 2.000/thanh theo IC Dày Rồi (7/12/2026). ESP32 cắm vào header trước rồi mới hàn để khớp bước chân hai hàng",
+        "Cần khoảng 90 lỗ: ESP32 2 hàng 19 chân (38), RC522 (8), LCD (4), 2 HX711 (8), module BSS138 (12), servo, DHT11, nút và LED; mỗi thanh 40 chân nên mua 3 thanh (cắt theo ý). Giá 2.000/thanh theo IC Dày Rồi (7/12/2026). ESP32 cắm vào header trước rồi mới hàn để khớp bước chân hai hàng",
         0,
         "",
         [

@@ -15,7 +15,7 @@ PART_STEPS = [
       "Hàn xong cắt chân sát mối hàn."]),
     ("Bước 2: tụ gốm 100 nF (11 con)", CAPS100,
      ["Không phân cực, chân cách 2 lỗ.",
-      "Mỗi tụ đặt sát chỗ nó lọc nguồn (xem tên: C8, C9 cạnh HX711; C13 và C4 cạnh BSS138; C6 cạnh chân 3V3 của ESP32; C5 cạnh VIN)."]),
+      "Mỗi tụ đặt sát chỗ nó lọc nguồn (xem tên: C8, C9 cạnh HX711; C13 và C4 cạnh BSS138; C6 cạnh chân 3V3 (đầu trên hàng trái) của ESP32; C5 cạnh chân 5V/VIN (đầu dưới hàng trái))."]),
     ("Bước 3: transistor, tụ 10 µF, polyfuse", ["Q1", "Q2", "C14", "C15", "F1"],
      ["S8050: dò chân E-B-C bằng VOM trước khi hàn, hàn ngập ngắn (dưới 3 giây), cách mặt tấm khoảng 2 mm.",
       "Tụ 10 µF có cực: chân dài là +, dấu + in trên hình. C14, C15 đặt kế header HX711.",
@@ -29,7 +29,7 @@ PART_STEPS = [
       "JSERVO dùng header ĐỰC 1x3 (giắc servo là cái). Các cụm còn lại dùng header cái.",
       "JDHT: thứ tự DATA-VCC-GND theo nhãn trên module DHT11; nếu nhãn khác, đổi dây ở bước 7, không đổi lỗ."]),
     ("Bước 6: header cho ESP32, HX711, BSS138", ["U1", "U3", "U4", "U5"],
-     ["Cắt 2 thanh header cái 1x15 cho ESP32, 2 thanh 1x4 cho 2 HX711, 2 thanh 1x6 cho BSS138.",
+     ["Cắt 2 thanh header cái 1x19 cho ESP32 38 chân (kiểm tra bằng cách đặt thử board lên: 19 chân mỗi hàng, hai hàng cách đúng 10 lỗ), 2 thanh 1x4 cho 2 HX711, 2 thanh 1x6 cho BSS138.",
       "Cắm module vào header để làm khuôn giữ đúng khoảng cách, hàn từng chân (dưới 3 giây), rồi rút module ra.",
       "KHÔNG cắm lại module nào cho tới khi đo nguồn xong (nhóm dây B2)."]),
 ]
@@ -44,10 +44,11 @@ WIRE_STEPS = [
       ("JBUZ", "+5V", "GND của TB1", "5,0 V"), ("U4", "HV", "GND của TB1", "5,0 V"), ("D1", "A", "GND của TB1", "5,0 V")],
      [], "Cấp 5 V bằng jack USB-C (hoặc cáp USB-A cắt dây) từ củ sạc, đo bằng VOM."),
     ("Nhóm B2: VIN, 3V3, cắm ESP32", ["VIN5", "V3"],
-     ["Hàn D1.K sang VIN của ESP32 và tụ C5, rồi dây 3V3 tới tụ lọc và header các module.",
+     ["Hàn D1.K sang chân 5V (VIN) của ESP32 (đầu dưới hàng trái) và tụ C5, rồi dây 3V3 từ chân 3V3 (đầu trên hàng trái, sát anten) tới tụ lọc và header các module; dây 3V3 đi vòng bên trái vùng anten.",
+      "Chân SD0-SD3, CMD, CLK (GPIO6-11, ô đỏ trên hình) nối flash của ESP32: không hàn dây vào.",
       "Đo VIN5 và 3V3 khi CHƯA cắm ESP32, sau đó mới cắm ESP32 và đo lại."],
      [("D1", "K", "GND của TB1", "khoảng 4,5 - 4,7 V (5 V trừ polyfuse và diode)"),
-      ("U1", "R3V3", "GND của TB1", "3,3 V ± 0,1 sau khi cắm ESP32")],
+      ("U1", "L3V3", "GND của TB1", "3,3 V ± 0,1 sau khi cắm ESP32")],
      ["led"], "Cắm ESP32, nạp thử sketch led bằng cáp USB (đừng cắm USB và nguồn 5 V ngoài cùng lúc nếu D1 chưa hàn)."),
     ("Nhóm B3: còi và đèn khay", ["BUZ_CTRL", "Q1B", "BUZ_NEG", "LAMP_CTRL", "Q2B", "LAMP_NEG"],
      ["Nối GPIO25 qua R3 vào đế Q1, collector Q1 sang JBUZ và D2; GPIO26 qua R4 vào Q2, collector Q2 sang JLAMP.",
@@ -64,7 +65,7 @@ WIRE_STEPS = [
      [], ["hx711_tray", "hx711_box"], "Số raw thay đổi khi ấn tay lên khay."),
     ("Nhóm B6: I2C, BSS138, LCD", ["I2C_SDA3", "I2C_SCL3", "I2C_SDA5", "I2C_SCL5"],
      ["Cắm module BSS138 vào hai thanh 1x6; phía LV (3,3 V) nối ESP32, phía HV (5 V) nối LCD.",
-      "LCD cắm vào JLCD (GND, VCC, SDA, SCL)."],
+      "LCD cắm vào JLCD theo nhãn trên mạch I2C của LCD: GND, VCC, SCL, SDA (SCL đứng trước SDA)."],
      [("JLCD", "SDA", "GND của TB1", "khoảng 5 V khi bus rảnh"), ("U4", "A1", "GND của TB1", "khoảng 3,3 V khi bus rảnh")],
      ["i2c_scan", "lcd"], "Đo SDA/SCL phía ESP32 không vượt 3,3 V."),
     ("Nhóm B7: RC522 và DHT11", ["SPI_SCK", "SPI_MOSI", "SPI_MISO", "RC_SS", "RC_RST", "DHT_DATA"],
@@ -167,8 +168,10 @@ def page_parts(chunk, start_no, total):
         yy = 26.0 + (L.BH + 8.0) * z + 5.0
         pg.text(ox, yy, title, 2.8, bold=True)
         yy += 4.5
-        pg.text(ox, yy, "Hàn: " + ", ".join(ids), 2.0, fill="#BF360C")
-        yy += 4.0
+        for ln in textwrap.wrap("Hàn: " + ", ".join(ids), 52):
+            pg.text(ox, yy, ln, 2.0, fill="#BF360C")
+            yy += 3.2
+        yy += 0.8
         put_lines(pg, ox, yy, notes, 2.0, 38, dy=2.9)
     return pg
 

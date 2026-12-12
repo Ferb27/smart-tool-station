@@ -16,7 +16,7 @@ File này để session mới nắm trạng thái mà không cần đọc lại 
 
 ## 2. Thiết kế hiện tại (tóm tắt, chi tiết ở README mục 3)
 
-- **Một ESP32 DevKit (WROOM-32, 30 chân)** điều khiển cả quầy trả và hộp chứa đồ. **Từ 5/12/2026 mạch hàn trên tấm đồng đục lỗ (perfboard)**, không còn breadboard + đế vít (commit `11fa212`, nguyên lý KiCad của Duy ở `Duy_tra_ket_qua/`).
+- **Một ESP32 DevKit (WROOM-32, 38 chân)** điều khiển cả quầy trả và hộp chứa đồ. **Từ 5/12/2026 mạch hàn trên tấm đồng đục lỗ (perfboard)**, không còn breadboard + đế vít (commit `11fa212`, nguyên lý KiCad của Duy ở `Duy_tra_ket_qua/`).
 - Quầy: RC522, LCD1602+PCF8574 (qua BSS138), HX711 khay + load cell 1 kg, còi và đèn khay qua S8050, nút báo hỏng. Hộp: HX711 + load cell 1 kg, servo SG90, LED đỏ/xanh, DHT11. Camera = điện thoại dư (IP camera, `192.168.4.12`).
 - Chân: RC522 18/19/23/5/27, LCD 21/22, HX711 khay 34/32, HX711 hộp 35/33, còi 25, đèn khay 26, nút 4, servo 13, LED 16/17, DHT11 14.
 - Nguồn: củ sạc 65 W → jack USB-C → domino → servo riêng / thanh 5 V / VIN qua 1N5819, polyfuse 2 A. Ngân sách dòng điện: `docs/NganSachDongDien.xlsx` (ước tính 4,8 - 8,8 W cả hệ).

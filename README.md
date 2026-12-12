@@ -54,7 +54,7 @@ Khi tài liệu khác trong repo nói khác phần này thì lấy phần này, 
 
 ### 3.1 Cấu hình phần cứng
 
-- **Một ESP32 DevKit (ESP32-WROOM-32, 30 chân)** điều khiển cả quầy trả và hộp chứa đồ, đặt sát nhau (dây tới hộp chỉ gồm tín hiệu số của HX711, servo, LED, DHT11). Mạch **hàn trên tấm đồng đục lỗ (perfboard)**, không dùng breadboard: ESP32 cắm vào hai hàng header cái hàn trên tấm; RC522, LCD, 2 HX711 nối bằng header hoặc dây; servo, DHT11, LED hộp nối ra hộp bằng dây. Nguyên lý do TV2 (Duy) vẽ trên KiCad, xem `Duy_tra_ket_qua/`. Nếu hai thiết bị đặt xa nhau thì tách thành hai ESP32 (đang có sẵn board thứ hai).
+- **Một ESP32 DevKit (ESP32-WROOM-32, 38 chân)** điều khiển cả quầy trả và hộp chứa đồ, đặt sát nhau (dây tới hộp chỉ gồm tín hiệu số của HX711, servo, LED, DHT11). Mạch **hàn trên tấm đồng đục lỗ (perfboard)**, không dùng breadboard: ESP32 cắm vào hai hàng header cái hàn trên tấm; RC522, LCD, 2 HX711 nối bằng header hoặc dây; servo, DHT11, LED hộp nối ra hộp bằng dây. Nguyên lý do TV2 (Duy) vẽ trên KiCad, xem `Duy_tra_ket_qua/`. Nếu hai thiết bị đặt xa nhau thì tách thành hai ESP32 (đang có sẵn board thứ hai).
 - **Quầy trả:** RC522 (RFID 13,56 MHz, SPI), LCD 1602 + PCF8574 (I2C, qua mạch đổi mức BSS138 vì LCD cần 5 V), load cell 1 kg + HX711 dưới khay, còi active và đèn khay (6 LED trắng, mỗi LED 100 Ω, khoảng 120 mA) qua transistor S8050, nút báo hỏng. Camera là điện thoại dư (mục 3.4).
 - **Hộp chứa đồ:** load cell 1 kg + HX711 dưới tấm đỡ, 1 servo SG90 khóa nắp (một nắp bản lề, chốt servo), LED đỏ (khóa) và xanh (mở) qua 330 Ω, DHT11 (nhiệt độ, độ ẩm). Tổng khối lượng trong hộp kể cả tấm đỡ phải dưới khoảng 0,9 kg để không vượt tải 1 kg (4 dụng cụ khoảng 512 g, 6 cell khoảng 276 g, nên tấm đỡ cần nhẹ).
 - **Raspberry Pi 4 (4 GB):** gateway và Edge AI: Mosquitto, FastAPI + SQLite, dịch vụ AI, phát Wi-Fi riêng.
@@ -73,7 +73,7 @@ Khi tài liệu khác trong repo nói khác phần này thì lấy phần này, 
 | Hộp | LED đỏ, LED xanh | GPIO 16, 17 | 330 Ω |
 | Hộp | DHT11 | GPIO 14 | 1-wire, module 3 chân có sẵn điện trở kéo lên |
 
-Không dùng GPIO 6 - 11 (flash); GPIO 5 chỉ làm SS của RC522 (strapping); DOUT của HX711 dùng chân chỉ vào (34, 35). Cần board WROOM-32, không dùng WROVER (GPIO 16, 17 bị PSRAM chiếm). GPIO 14 phát xung PWM ngắn lúc khởi động, thường vô hại với DHT11. Bảng chân trùng với `Duy_tra_ket_qua/TramDungCu_T07_GPIO_Map.csv` (sơ đồ nguyên lý KiCad). Header cái phải đủ hai hàng 15 chân cho DevKit 30 chân.
+Không dùng GPIO 6 - 11 (flash); GPIO 5 chỉ làm SS của RC522 (strapping); DOUT của HX711 dùng chân chỉ vào (34, 35). Cần board WROOM-32, không dùng WROVER (GPIO 16, 17 bị PSRAM chiếm). GPIO 14 phát xung PWM ngắn lúc khởi động, thường vô hại với DHT11. Bảng chân trùng với `Duy_tra_ket_qua/TramDungCu_T07_GPIO_Map.csv` (sơ đồ nguyên lý KiCad). Với DevKit 38 chân (2 hàng × 19), GPIO6 - 11 in trên board là CLK, SD0 - SD3, CMD, không hàn dây vào; GPIO0, 2, 12, 15 (strapping) cũng không dùng. Header cái phải đủ hai hàng 19 chân.
 
 ![Sơ đồ khối phần cứng](docs/images/khoi_phancung.png)
 

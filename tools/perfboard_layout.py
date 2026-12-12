@@ -19,9 +19,10 @@ MX = (BW - (NX - 1) * P) / 2  # lề từ mép tấm tới tâm lỗ đầu tiê
 MY = (BH - (NY - 1) * P) / 2
 
 # ---------------- kích thước module (mm), số điển hình ----------------
-ESP_W, ESP_L = 27.5, 51.5     # DevKit V1: rộng, dài (đo từ ảnh pinout, chưa đo thực tế)
-ESP_ROW = 10                  # khoảng cách hai hàng chân (lỗ) = 25,4 mm
-ESP_TOP, ESP_BOT = 5.2, 10.8  # từ mép anten tới chân đầu, từ chân cuối tới mép USB (mm)
+ESP_W, ESP_L = 28.0, 54.4     # ESP32 DevKit 38 chân (kiểu DevKitC / NodeMCU-32S): rộng, dài (số điển hình, CHƯA đo board thật)
+ESP_ROW = 10                  # khoảng cách hai hàng chân (lỗ) = 25,4 mm (GIẢ ĐỊNH, đếm lại trên board thật)
+ESP_TOP, ESP_BOT = 5.0, 3.7   # từ mép anten tới chân đầu, từ chân cuối tới mép USB (mm)
+ESP_N = 19                    # số chân mỗi hàng (38 chân = 2 x 19)
 HX_W, HX_L = 21.0, 38.0       # HX711: rộng, dài (ShillehTek ghi 38 x 21 mm)
 
 # ---------------- tên lỗ ----------------
@@ -51,24 +52,28 @@ def hdr_h(pid, x, y, labels, nets, value, note=""):
     pins = [(l, x + i, y, n) for i, (l, n) in enumerate(zip(labels, nets))]
     add(pid, "header", value, pins, (x - 0.5, y - 0.5, x + len(labels) - 0.5, y + 0.5), note)
 
-# ---- ESP32 DevKit V1 (30 chân), chân hàng trái x=XL, hàng phải x=XL+10, từ y=Y0 ----
-XL, Y0 = 13, 40
-left = ["EN", "VP/36", "VN/39", "34", "35", "32", "33", "25", "26", "27", "14", "12", "13", "GND", "VIN"]
-right = ["23", "22", "TX0", "RX0", "21", "19", "18", "5", "17", "16", "4", "2", "15", "GND", "3V3"]
+# ---- ESP32 DevKit 38 chân, chân hàng trái x=XL, hàng phải x=XL+10, từ y=Y0 (USB ở dưới) ----
+# Thứ tự theo pinout DevKitC V4 / NodeMCU-32S. SD2, SD3, CMD, SD1, SD0, CLK = GPIO9, 10, 11, 8, 7, 6 nối flash: KHÔNG DÙNG.
+XL, Y0 = 13, 39
+left = ["3V3", "EN", "VP/36", "VN/39", "34", "35", "32", "33", "25", "26", "27", "14", "12", "GND", "13", "SD2", "SD3", "CMD", "5V"]
+right = ["GND", "23", "22", "TX0", "RX0", "21", "GND", "19", "18", "5", "17", "16", "4", "0", "2", "15", "SD1", "SD0", "CLK"]
+assert len(left) == len(right) == ESP_N
 lnet = {"34": "HXT_DT", "35": "HXB_DT", "32": "HXT_SCK", "33": "HXB_SCK", "25": "BUZ_CTRL", "26": "LAMP_CTRL",
-        "27": "RC_RST", "14": "DHT_DATA", "13": "SERVO_SIG", "GND": "GND", "VIN": "VIN5"}
+        "27": "RC_RST", "14": "DHT_DATA", "13": "SERVO_SIG", "GND": "GND", "5V": "VIN5", "3V3": "V3"}
 rnet = {"23": "SPI_MOSI", "22": "I2C_SCL3", "21": "I2C_SDA3", "19": "SPI_MISO", "18": "SPI_SCK", "5": "RC_SS",
-        "17": "LEDG_CTRL", "16": "LEDR_CTRL", "4": "BTN", "GND": "GND", "3V3": "V3"}
+        "17": "LEDG_CTRL", "16": "LEDR_CTRL", "4": "BTN"}
+RGND_WIRED = 6    # ESP32 có 3 chân GND (trái 1, phải 2); chỉ nối chân GND trái và GND phải thứ 7 từ trên xuống
+FLASH = {"SD2": 9, "SD3": 10, "CMD": 11, "SD1": 8, "SD0": 7, "CLK": 6}   # chân flash, ghi nhãn đỏ, không dùng
 esp_pins = []
 for i, l in enumerate(left):
     esp_pins.append(("L" + l, XL, Y0 + i, lnet.get(l)))
 for i, l in enumerate(right):
-    esp_pins.append(("R" + l, XL + ESP_ROW, Y0 + i, rnet.get(l)))
+    esp_pins.append(("R" + l, XL + ESP_ROW, Y0 + i, "GND" if (l == "GND" and i == RGND_WIRED) else rnet.get(l)))
 xc = XL + ESP_ROW / 2
-esp_body = (xc - ESP_W / 2 / P, Y0 - ESP_TOP / P, xc + ESP_W / 2 / P, Y0 + 14 + ESP_BOT / P)
-add("U1", "esp32", "ESP32 DevKit V1 30 chân", esp_pins, esp_body,
-    "Cắm vào 2 thanh header cái 1x15; đầu USB thò ra mép dưới tấm; đầu anten để trống")
-ANT = (esp_body[0] - 0.5, esp_body[1] - 1.0, esp_body[2] + 0.5, Y0 + 2.2)   # vùng cấm trên/dây quanh anten
+esp_body = (xc - ESP_W / 2 / P, Y0 - ESP_TOP / P, xc + ESP_W / 2 / P, Y0 + ESP_N - 1 + ESP_BOT / P)
+add("U1", "esp32", "ESP32 DevKit 38 chân", esp_pins, esp_body,
+    "Cắm vào 2 thanh header cái 1x19; đầu USB thò ra mép dưới tấm; đầu anten để trống")
+ANT = (esp_body[0] - 0.5, esp_body[1] - 1.0, esp_body[2] + 0.5, Y0 - 0.5)   # vùng cấm trên/dây quanh anten
 
 # ---- HX711 (đặt đứng, đầu cắm ở đáy module, đầu nối load cell ở trên) ----
 def hx(pid, y, nets, label):
@@ -137,8 +142,8 @@ add("U4", "bss138", "Module chuyển mức 4 kênh (BSS138)",
     [("HV", 24, 24, "V5"), ("B1", 25, 24, "I2C_SDA5"), ("B2", 26, 24, "I2C_SCL5"), ("B3", 27, 24, None), ("B4", 28, 24, None), ("GND", 29, 24, "GND"),
      ("LV", 24, 29, "V3"), ("A1", 25, 29, "I2C_SDA3"), ("A2", 26, 29, "I2C_SCL3"), ("A3", 27, 29, None), ("A4", 28, 29, None), ("GND", 29, 29, "GND")],
     (23.2, 22.4, 29.8, 30.6), "2 header cái 1x6; thứ tự chân theo chữ in trên module (HV B1..B4 GND / LV A1..A4 GND)", overlay=True)
-hdr_v("JLCD", 33, 24, ["GND", "5V", "SDA", "SCL"], ["GND", "V5", "I2C_SDA5", "I2C_SCL5"], "LCD 1602 + PCF8574",
-      "Thứ tự GND-VCC-SDA-SCL (kiểm tra nhãn trên mạch I2C của LCD)")
+hdr_v("JLCD", 33, 24, ["GND", "5V", "SCL", "SDA"], ["GND", "V5", "I2C_SCL5", "I2C_SDA5"], "LCD 1602 + PCF8574",
+      "Thứ tự GND-VCC-SCL-SDA theo nhãn trên mạch I2C của LCD (đã xác nhận)")
 cap_h("C13", 20, 28, "V3", "GND", "100 nF (LV)")
 cap_h("C4", 20, 23, "V5", "GND", "100 nF (HV)")
 cap_h("C10", 29, 20, "V5", "GND", "100 nF (LCD)")
@@ -151,7 +156,7 @@ hdr_v("JBTN", 32, 50, ["BTN", "GND"], ["BTN", "GND"], "Nút báo hỏng", "Kéo 
 hdr_v("JLEDR", 32, 53, ["CTRL", "GND"], ["LEDR_CTRL", "GND"], "LED đỏ (khóa) + R 330 Ω", "Điện trở 330 Ω hàn nối tiếp ở đầu LED, dây dài đi tới LED")
 hdr_v("JLEDG", 32, 56, ["CTRL", "GND"], ["LEDG_CTRL", "GND"], "LED xanh (mở) + R 330 Ω", "Điện trở 330 Ω hàn nối tiếp ở đầu LED")
 
-cap_h("C6", 24, 55, "V3", "GND", "100 nF (3V3 ESP)")
+cap_h("C6", 10, 41, "V3", "GND", "100 nF (3V3 ESP)")
 cap_h("C7", 28, 48, "V3", "GND", "100 nF (RC522)")
 cap_h("C11", 26, 34, "V3", "GND", "100 nF (DHT)")
 cap_h("C12", 25, 52, "V5", "GND", "100 nF (còi, đèn)")
@@ -215,7 +220,10 @@ def check_layout():
 NETCOL = {"GND": "#111111", "V5": "#E53935", "V5IN": "#7B0000", "VIN5": "#FF9800", "V3": "#2E7D32"}
 SIGCOL = ["#1565C0", "#2E7D32", "#6A1B9A", "#00838F", "#AD1457", "#4E342E", "#827717", "#0277BD", "#558B2F",
           "#C62828", "#283593", "#00695C", "#EF6C00", "#5D4037", "#3949AB", "#7B1FA2"]
-OVERRIDE = {}   # (net, 'hole_a', 'hole_b') -> [điểm trung gian]
+OVERRIDE = {   # (net, 'hole_a', 'hole_b') -> [điểm trung gian]
+    # 3V3 từ chân 3V3 của ESP32 (đầu trên hàng trái, sát anten) đi vòng bên trái anten rồi lên cụm BSS138
+    ("V3", hole(XL, Y0), hole(20, 28)): [(XL - 2, Y0), (XL - 2, 28)],
+}
 
 def net_pads():
     nets = {}
@@ -415,7 +423,7 @@ def draw_ant(pg, v, label=True):
     x, y, w, h = v.rect(ANT)
     pg.rect(x, y, w, h, fill="url(#hat)", stroke="#C62828", sw=0.3, dash="1.2 0.8")
     if label:
-        pg.text(x + w / 2, y + h / 2 + 0.8, "KHÔNG hàn gì / không đi dây (anten)", 2.0, "middle", fill="#C62828", bold=True)
+        pg.text(x + w / 2, y + h / 2 + 0.8, "KHÔNG hàn / đi dây", 1.7, "middle", fill="#C62828", bold=True)
 
 def label_side(pid):
     return "r" if parts[pid]["pins"][0][1] < 17 else "l"
@@ -433,13 +441,14 @@ def draw_parts_top(pg, v):
             pg.text(x + w / 2, uy + 6.6, "cổng USB (thò ra ngoài mép tấm)", 1.8, "middle", fill="#1F4E79")
             pg.text(x + w / 2, y + 4.0, "anten", 2.0, "middle", fill="#1F4E79", italic=True)
             pg.text(x + w / 2, y + 17.0, "ESP32", 3.4, "middle", fill="#1F4E79", bold=True)
-            pg.text(x + w / 2, y + 20.5, "DevKit V1", 2.4, "middle", fill="#1F4E79")
+            pg.text(x + w / 2, y + 20.5, "38 chân", 2.4, "middle", fill="#1F4E79")
+            pg.text(x + w / 2, y + 24.0, "ô đỏ = flash", 1.7, "middle", fill="#C62828")
             for (l, hx_, hy_, n) in pins:
                 cx, cy = v.xy(hx_, hy_)
                 left_side = hx_ == XL
                 inward = (1.4 if left_side else -1.4) * (-1 if v.mirror else 1)
                 anc = "start" if inward > 0 else "end"
-                pg.rect(cx - 1.1, cy - 1.1, 2.2, 2.2, fill="#FFFFFF", stroke="#111", sw=0.3)
+                pg.rect(cx - 1.1, cy - 1.1, 2.2, 2.2, fill="#FFCDD2" if l[1:] in FLASH else "#FFFFFF", stroke="#111", sw=0.3)
                 pg.text(cx + inward, cy + 0.6, l[1:], 1.7, anc, bold=bool(n))
             continue
         if k == "hx711":
@@ -611,6 +620,8 @@ def pinname(pid, l):
     if pid == "U1":
         side = "trái" if l[0] == "L" else "phải"
         base = l[1:]
+        if base in FLASH:
+            return "%s-%s" % (base, side)
         return "GPIO%s" % base if base.isdigit() else "%s-%s" % (base, side)
     return l
 
@@ -664,7 +675,7 @@ def text_pages(wires):
     for pid in order:
         pt = parts[pid]
         if pid == "U1":
-            hs = "hàng trái %s..%s, hàng phải %s..%s" % (hole(XL, Y0), hole(XL, Y0 + 14), hole(XL + ESP_ROW, Y0), hole(XL + ESP_ROW, Y0 + 14))
+            hs = "hàng trái %s..%s, hàng phải %s..%s" % (hole(XL, Y0), hole(XL, Y0 + ESP_N - 1), hole(XL + ESP_ROW, Y0), hole(XL + ESP_ROW, Y0 + ESP_N - 1))
         else:
             hs = ", ".join("%s=%s" % (l, hole(x, y_)) for (l, x, y_, n) in pt["pins"])
         pg.text(12, y, pid, 2.3, bold=True)
@@ -678,7 +689,7 @@ def text_pages(wires):
     y += 5
     notes = [
         "1. Tấm 90 x 150 mm có %d x %d lỗ, lề tới tâm lỗ đầu: %.2f mm (ngang), %.2f mm (dọc). Đếm lại lỗ thật; nếu khác thì sửa NX, NY trong tools/perfboard_layout.py." % (NX, NY, MX, MY),
-        "2. ESP32 DevKit V1: hai hàng chân cách 25,4 mm (10 lỗ), chân đầu cách đầu anten 5,2 mm, chân cuối cách đầu USB 10,8 mm, thân rộng 27,5 mm, dài 51,5 mm (đọc từ ảnh pinout, chưa đo). Thứ tự chân lấy từ pinout DOIT DevKit V1 (EN, VP, VN, 34, 35, 32, 33, 25, 26, 27, 14, 12, 13, GND, VIN bên trái; 23, 22, TX0, RX0, 21, 19, 18, 5, 17, 16, 4, 2, 15, GND, 3V3 bên phải, USB ở dưới). Đối chiếu chữ in trên board; board nhái có thể khác.",
+        "2. ESP32 DevKit 38 chân (2 hàng x 19 chân): hai hàng chân cách 25,4 mm (10 lỗ), chân đầu cách đầu anten 5,0 mm, chân cuối cách đầu USB 3,7 mm, thân rộng 28 mm, dài 54,4 mm (số điển hình của DevKitC V4 / NodeMCU-32S, chưa đo board thật; đo lại khoảng cách hai hàng và chiều dài). Thứ tự chân (anten ở trên, USB ở dưới): hàng trái 3V3, EN, VP, VN, 34, 35, 32, 33, 25, 26, 27, 14, 12, GND, 13, SD2, SD3, CMD, 5V; hàng phải GND, 23, 22, TX0, RX0, 21, GND, 19, 18, 5, 17, 16, 4, 0, 2, 15, SD1, SD0, CLK. SD0-SD3, CMD, CLK là GPIO6-11 nối flash, không dùng (ô đỏ trên hình). Đối chiếu chữ in trên board; board nhái có thể xếp chân khác.",
         "3. HX711: thân 38 x 21 mm, chân MCU GND-DT-SCK-VCC nối vào header cái 1x4. Thứ tự chân theo nhãn in trên module; nếu ngược thì đổi dây ở mặt dưới, không đổi vị trí lỗ.",
         "4. BSS138 4 kênh: giả định 2 hàng header 1x6 cách nhau 5 lỗ (12,7 mm), HV ở hàng trên (y=%d), LV ở hàng dưới (y=%d). Hàng thật có thể khác bước, phải đo trước khi hàn header." % (25, 30),
         "5. Linh kiện TO-92 (S8050): thứ tự chân E-B-C lấy giả định, dùng VOM kiểm. Tụ hóa và diode có cực, xem vạch trên hình.",

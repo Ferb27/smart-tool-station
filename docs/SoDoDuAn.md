@@ -42,7 +42,7 @@ markmap:
   - Độ ẩm > 70 %
 
 ## Phần cứng
-- Một ESP32 DevKit (WROOM-32, 30 chân), mạch hàn trên tấm đồng đục lỗ 9 × 15 cm
+- Một ESP32 DevKit (WROOM-32, 38 chân), mạch hàn trên tấm đồng đục lỗ 9 × 15 cm
 - Quầy trả
   - MFRC522 (SPI): SCK 18, MISO 19, MOSI 23, SS 5, RST 27
   - LCD 1602 + PCF8574 (I2C 21/22, qua BSS138)
