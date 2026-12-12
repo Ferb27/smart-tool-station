@@ -85,6 +85,7 @@ SEED_TOOLS = [
     ("Kim cat", "tool", 1, 112.0, 5.0),
     ("Kim tuot day", "tool", 1, 145.0, 5.0),
     ("Bo tua vit", "tool", 1, 236.0, 5.0),
+    ("Mo let", "tool", 1, 190.0, 5.0),   # TẠM: ước lượng cho mỏ lết 6 inch, cần cân thật
     ("Nhip", "tool", 1, 18.5, 5.0),
     ("Pin 18650", "battery", 6, 46.0, 2.0),
 ]
@@ -116,6 +117,13 @@ class Database:
                 " VALUES (?, ?, ?, ?, ?, ?)",
                 [(n, k, q, q, m, t) for n, k, q, m, t in SEED_TOOLS],
             )
+            self.conn.commit()
+        elif not self.conn.execute("SELECT 1 FROM tools WHERE name='Mo let'").fetchone():
+            # CSDL tạo trước khi có mỏ lết: bổ sung dụng cụ này
+            m = next(t for t in SEED_TOOLS if t[0] == "Mo let")
+            self.conn.execute(
+                "INSERT INTO tools (name, kind, qty_total, qty_available, unit_mass_g, tolerance_g)"
+                " VALUES (?, ?, ?, ?, ?, ?)", (m[0], m[1], m[2], m[2], m[3], m[4]))
             self.conn.commit()
 
     def _migrate(self):

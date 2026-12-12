@@ -63,6 +63,12 @@ tr.chon{background:#26323f}small{color:#999}
   <label>Phiên <input id="phien" type="number" min="1" max="99" value="1" style="width:70px"></label>
  </div>
  <div class="hang"><button id="chup">CHỤP (phím cách)</button><button id="xoa">Xóa ảnh vừa chụp</button></div>
+ <div class="hang">
+  <label><input type="checkbox" id="tudong"> Tự động chụp mỗi</label>
+  <input id="giay" type="number" min="2" max="30" value="3" style="width:60px"> giây, dừng sau
+  <input id="toi" type="number" min="1" max="200" value="30" style="width:60px"> ảnh
+  <span id="dd"></span>
+ </div>
  <div id="tb"></div>
  <div id="luoi"></div>
 </div>
@@ -104,7 +110,20 @@ async function xoa(){
   if(!r.ok) return tb(j.loi,'loi');
   nho.pop(); luoi(); tb('Đã xóa '+j.ten,'ok'); taiDem();
 }
-$('chup').onclick=chup; $('xoa').onclick=xoa; sel.onchange=ve;
+let tdTimer=null, tdXong=0;
+function ting(dai){try{const c=new AudioContext(),o=c.createOscillator();o.frequency.value=dai?523:880;o.connect(c.destination);o.start();o.stop(c.currentTime+(dai?0.4:0.08))}catch(e){}}
+function tatTuDong(){clearInterval(tdTimer);tdTimer=null;$('tudong').checked=false;$('dd').textContent=''}
+$('tudong').onchange=()=>{
+  if(!$('tudong').checked) return tatTuDong();
+  const chu=Math.max(2,+$('giay').value), toi=+$('toi').value; let con=chu; tdXong=0;
+  tdTimer=setInterval(async()=>{
+    con--; $('dd').textContent=`Chụp sau ${con}s (đã tự chụp ${tdXong}/${toi})`;
+    if(con>0) return;
+    con=chu; ting(false); await chup(); tdXong++;
+    if(tdXong>=toi){tatTuDong();ting(true);tb(`Xong ${toi} ảnh tự động. Đổi ánh sáng, đặt lại vật rồi tăng số phiên.`,'ok')}
+  },1000);
+};
+$('chup').onclick=chup; $('xoa').onclick=xoa; sel.onchange=()=>{ve();tatTuDong()}; $('phien').onchange=tatTuDong;
 document.addEventListener('keydown',e=>{ if(e.code==='Space'&&e.target.tagName!=='INPUT'&&e.target.tagName!=='SELECT'){e.preventDefault();chup()} });
 taiDem(); xemTruoc();
 </script></html>"""

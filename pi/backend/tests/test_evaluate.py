@@ -40,7 +40,7 @@ class Wrong(ByRed):
 
 def test_load_items_and_unknown_folder(tmp_path):
     make_dataset(tmp_path)
-    assert len(ev.load_items(tmp_path)) == 18
+    assert len(ev.load_items(tmp_path)) == 3 * len(CLASSES)
     (tmp_path / "con_meo").mkdir()
     with pytest.raises(SystemExit):
         ev.load_items(tmp_path)
@@ -50,18 +50,18 @@ def test_perfect_model(tmp_path):
     make_dataset(tmp_path)
     r = ev.evaluate(ByRed(), ev.load_items(tmp_path))
     assert r["accuracy"] == 1.0 and r["wrong_accepted"] == 0
-    assert all(ev.per_class(r["matrix"])[i] == (1.0, 1.0) for i in range(6))
+    assert all(ev.per_class(r["matrix"])[i] == (1.0, 1.0) for i in range(len(CLASSES)))
 
 
 def test_wrong_model_counts_confusions_and_overconfidence(tmp_path):
     make_dataset(tmp_path)
     r = ev.evaluate(Wrong(), ev.load_items(tmp_path))
     i = CLASSES.index("kim_cat")
-    assert r["correct"] == 3 and abs(r["accuracy"] - 3 / 18) < 1e-9
+    assert r["correct"] == 3 and abs(r["accuracy"] - 3 / (3 * len(CLASSES))) < 1e-9
     assert r["matrix"][CLASSES.index("nhip")][i] == 3          # 3 ảnh nhịp bị đoán thành kìm cắt
-    assert r["wrong_accepted"] == 15                           # 15 ảnh sai mà tin cậy 0,9 ≥ 0,8
+    assert r["wrong_accepted"] == 3 * (len(CLASSES) - 1)      # mọi ảnh sai (không tính 3 ảnh kìm cắt) đều có tin cậy 0,9 ≥ 0,8
     prec, rec = ev.per_class(r["matrix"])[i]
-    assert abs(prec - 3 / 18) < 1e-9 and rec == 1.0
+    assert abs(prec - 3 / (3 * len(CLASSES))) < 1e-9 and rec == 1.0
     assert ev.per_class(r["matrix"])[0][0] is None             # lớp không bao giờ được đoán: precision không xác định
 
 
@@ -75,5 +75,5 @@ def test_time_runs_and_render(tmp_path):
     model.write_bytes(b"x" * 1000)
     row = ev.measure("int8", model, items, runs=5, make=lambda p: ByRed())
     text = ev.render([row])
-    assert "| int8 |" in text and "100.0% (6/6)" in text and "có |" in text
+    assert "| int8 |" in text and f"100.0% ({len(CLASSES)}/{len(CLASSES)})" in text and "có |" in text
     assert "Ma trận nhầm lẫn: int8" in text

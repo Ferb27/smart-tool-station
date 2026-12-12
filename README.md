@@ -41,7 +41,7 @@ Sinh viên quẹt thẻ RFID rồi chọn vật phẩm trên web:
 
 Khi trả, vật phẩm đặt lên khay ở quầy (có load cell, đèn, camera phía trên). Hệ thống kiểm tra hai điều kiện rồi mới mở hộp:
 
-1. **Đúng loại:** camera + mô hình TFLite INT8 (6 lớp) chạy trên Raspberry Pi 4, ảnh không rời mạng nội bộ.
+1. **Đúng loại:** camera + mô hình TFLite INT8 (7 lớp) chạy trên Raspberry Pi 4, ảnh không rời mạng nội bộ.
 2. **Đủ số lượng, đủ phụ kiện:** load cell cân khối lượng. Với pin, số cell n = làm tròn(|Δm| / m_unit), m_unit ≈ 46 g, dung sai 2 g + 1,5 g × n.
 
 Khi mở hộp, hệ thống so độ đổi khối lượng của hộp với món đã chọn trên web (một dụng cụ hoặc n cell pin), vì hộp chỉ có một load cell. Dụng cụ có vấn đề thì người trả bấm nút báo hỏng: món bị khóa chờ quản lý kiểm tra và Telegram báo ngay.
@@ -126,10 +126,10 @@ Không dùng GPIO 6 - 11 (flash); GPIO 5 chỉ làm SS của RC522 (strapping); 
 
 ### 3.7 AI nhận diện (mặc định MobileNetV2 1.0 @ 224 INT8, chốt bằng số đo)
 
-- Bài toán **phân loại ảnh 6 lớp**: kìm cắt, kìm tuốt dây, bộ tua vít, nhíp, pin 18650, khay trống / vật lạ (lớp cuối để chặn việc gán nhầm điện thoại, ví thành dụng cụ). Mỗi lần trả chỉ đặt một loại vật phẩm. TFLite INT8 trên Pi 4 (`ai-edge-litert`; Pi chạy Debian 13 Trixie, Python 3.13 nên không có `tflite-runtime`; `ai.py` nạp `ai_edge_litert`, rồi `tflite_runtime`, rồi `tensorflow`). Chỉ nhận kết quả khi độ tin cậy ≥ 0,8 **và** khối lượng khớp dung sai.
+- Bài toán **phân loại ảnh 7 lớp**: kìm cắt, kìm tuốt dây, bộ tua vít, mỏ lết, nhíp, pin 18650, khay trống / vật lạ (lớp cuối để chặn việc gán nhầm điện thoại, ví thành dụng cụ). Mỗi lần trả chỉ đặt một loại vật phẩm. TFLite INT8 trên Pi 4 (`ai-edge-litert`; Pi chạy Debian 13 Trixie, Python 3.13 nên không có `tflite-runtime`; `ai.py` nạp `ai_edge_litert`, rồi `tflite_runtime`, rồi `tensorflow`). Chỉ nhận kết quả khi độ tin cậy ≥ 0,8 **và** khối lượng khớp dung sai.
 - **Model mặc định MobileNetV2 hệ số 1,0, ảnh 224 × 224, INT8; chọn cuối cùng bằng số đo (T23):** đạt ≥ 90 % và suy luận ≤ 0,5 s trên Pi thì dừng ở đây; chỉ khi không đạt mới thử EfficientNet-Lite0 hoặc ảnh 320 × 320 (hai con số này là mục tiêu, chưa đo, vì chưa có ảnh để huấn luyện). Mã đã đồng bộ ngày 7/12/2026: `ai.py` (`IMAGE_SIZE = 224`), `make_notebook.py` và `train_colab.ipynb` (`SIZE = 224`, chỉ MobileNetV2 1,0), `pi/ai/README.md`. MobileNetV2 là mạng phân loại nhẹ (tích chập tách theo chiều sâu, khối inverted residual), dùng transfer learning từ ImageNet: thay lớp cuối bằng 6 đầu ra, huấn luyện lớp cuối rồi tinh chỉnh vài lớp gần cuối, lượng tử hóa INT8.
 - **Không dùng YOLO:** YOLO là mạng phát hiện đối tượng (nhiều khung bao + nhãn), cần vẽ khung từng vật trong từng ảnh và nặng hơn trên Pi 4; chỉ đáng dùng nếu cho phép trả nhiều món một lần. Với phân loại, **gán nhãn chỉ là xếp ảnh vào thư mục theo lớp** và loại ảnh xấu, không vẽ khung.
-- Dữ liệu: ít nhất 150 ảnh mỗi lớp × 6 lớp (pin xếp nhiều kiểu 1 - 4 cell; lớp vật lạ gồm khay trống, điện thoại, ví, chìa khóa), đổi vị trí, góc và ánh sáng phòng. Chia train/val/test 70/15/15 **theo phiên chụp** để ảnh cùng cảnh không rơi vào hai tập. Tập kiểm thử riêng chụp sau (30 ảnh mỗi lớp, điều kiện khác). Ảnh để ngoài repo (`pi/ai/dataset/` đã nằm trong `.gitignore`).
+- Dữ liệu: ít nhất 150 ảnh mỗi lớp × 7 lớp (pin xếp nhiều kiểu 1 - 4 cell; lớp vật lạ gồm khay trống, điện thoại, ví, chìa khóa), đổi vị trí, góc và ánh sáng phòng. Chia train/val/test 70/15/15 **theo phiên chụp** để ảnh cùng cảnh không rơi vào hai tập. Tập kiểm thử riêng chụp sau (30 ảnh mỗi lớp, điều kiện khác). Ảnh để ngoài repo (`pi/ai/dataset/` đã nằm trong `.gitignore`).
 
 ### 3.8 Thông số mục tiêu và luật nghiệp vụ
 

@@ -1,6 +1,6 @@
 # Hướng dẫn chụp ảnh huấn luyện AI
 
-Dành cho TV4 (chụp, việc T21) và TV5 (duyệt, việc T22). Mục tiêu: bộ ảnh để TV1 huấn luyện mô hình phân loại 6 lớp. **Không cần vẽ khung hay dùng phần mềm gán nhãn**: ảnh nằm trong thư mục nào thì ảnh có nhãn đó.
+Dành cho TV4 (chụp, việc T21) và TV5 (duyệt, việc T22). Mục tiêu: bộ ảnh để TV1 huấn luyện mô hình phân loại 7 lớp. **Không cần vẽ khung hay dùng phần mềm gán nhãn**: ảnh nằm trong thư mục nào thì ảnh có nhãn đó.
 
 ## 1. Nguyên tắc
 
@@ -22,16 +22,17 @@ Mỗi lớp **ít nhất 150 ảnh**, chia thành **ít nhất 5 phiên**, mỗi
 
 Một phiên là một lần dựng lại khay: đổi ánh sáng phòng, đặt lại vật, đổi cách bày. Trong một phiên, đổi vị trí và hướng vật sau mỗi vài ảnh.
 
-## 3. Sáu lớp cần chụp
+## 3. Bảy lớp cần chụp
 
 | Thư mục | Chụp gì | Lưu ý |
 |---|---|---|
 | `kim_cat` | Kìm cắt, một cái trên khay | Xoay nhiều hướng, cả mặt trên lẫn nghiêng, kìm mở và kìm khép |
 | `kim_tuot_day` | Kìm tuốt dây | Như kìm cắt; hai loại này dễ nhầm nhau, chụp kỹ |
 | `bo_tua_vit` | Bộ tua vít (cả bộ) | Nếu bộ gồm nhiều món rời, đặt đủ bộ như lúc trả thật |
+| `mo_let` | Mỏ lết 6 inch (150 mm), một cái trên khay | Xoay nhiều hướng, cả mặt ngửa lẫn úp; chụp cả lúc hàm khép và lúc vặn hàm mở rộng; hình dáng dài dễ nhầm với kìm nên đừng chỉ chụp cán |
 | `nhip` | Nhíp | Vật nhỏ, đặt đủ gần giữa khay và cả mép khay |
 | `pin_18650` | 1, 2, 3, 4 cell | Mỗi số lượng khoảng 1/4 số ảnh; xếp song song, chồng, cách nhau, lệch hướng |
-| `khay_trong_vat_la` | Khay trống, điện thoại, ví, chìa khóa, bút, ví dụ vật cá nhân khác | Khay trống chiếm khoảng 1/3 số ảnh; vật lạ không được là dụng cụ trong 5 lớp kia |
+| `khay_trong_vat_la` | Khay trống, điện thoại, ví, chìa khóa, bút, ví dụ vật cá nhân khác | Khay trống chiếm khoảng 1/3 số ảnh; vật lạ không được là dụng cụ trong 6 lớp kia |
 
 Mỗi ảnh chỉ có **một loại** vật phẩm (trừ lớp pin có nhiều cell, và lớp vật lạ có thể có vài vật).
 
@@ -44,11 +45,12 @@ Mỗi lớp chụp 6 phiên, mỗi phiên 30 ảnh (dư khoảng 20 % so với m
 | `kim_cat` | 6 vị trí (giữa, bốn góc, sát mép) × 5 hướng (0°, 45°, 90°, 135°, 180°); nửa số ảnh kìm khép, nửa kìm mở; vài ảnh nằm nghiêng trên cạnh | Chụp cả hai mặt (úp, ngửa). Giữ phần cán và phần lưỡi cùng nằm trong khung |
 | `kim_tuot_day` | Giống kìm cắt: cùng 6 vị trí, 5 hướng, khép và mở | Hai lớp kìm dễ nhầm nhau: chụp rõ phần đầu kìm (lưỡi cắt so với rãnh tuốt dây), đừng chỉ chụp cán |
 | `bo_tua_vit` | Cả bộ trong hộp (đóng và mở); cả bộ bày rời cạnh nhau; cán nằm sấp; vài ảnh có 1 - 2 cây lệch ra ngoài | Bày đúng như lúc trả thật. Nếu lúc trả luôn để trong hộp thì phần lớn ảnh là hộp |
+| `mo_let` | 6 vị trí × 5 hướng; nửa số ảnh hàm khép, nửa hàm mở rộng (vặn núm); cả mặt ngửa (thấy chữ 6"-150mm) lẫn mặt úp; vài ảnh nằm nghiêng trên cạnh | Phần hàm và núm vặn là chỗ để phân biệt với kìm, nên giữ cả đầu mỏ lết trong khung. Màu kim loại xám sẫm dễ chìm vào nền tối: dùng nền sáng |
 | `nhip` | 6 vị trí × 5 hướng, cả vị trí sát mép; nhíp khép và nhíp hơi hé | Vật nhỏ và mảnh: giá phải đủ thấp để nhíp chiếm đủ lớn trong ảnh, nên kiểm tra ảnh mẫu trước khi chụp cả đợt |
 | `pin_18650` | 1, 2, 3, 4 cell, mỗi số khoảng 7 - 8 ảnh: song song sát nhau, cách nhau, chồng lên, chéo nhau; đầu cực lúc hướng lên, lúc úp | Một cell dễ bị nhầm với "vật lạ": chụp nhiều ảnh 1 cell ở nhiều hướng |
 | `khay_trong_vat_la` | 10 ảnh khay trống (đổi sáng, có bóng đổ nhẹ, có bụi hoặc một ít vụn giấy); 20 ảnh vật lạ: điện thoại, ví, chìa khóa, bút, kẹp giấy, chai nhỏ, thẻ nhựa (bọc kín, không để lộ thông tin) | Vật lạ **không được** là kìm, tua vít, nhíp hay pin. Một ảnh có thể có hai ba vật lạ |
 
-Thứ tự chụp gợi ý: kim_cat, kim_tuot_day, bo_tua_vit, nhip, pin_18650, rồi khay_trong_vat_la. Mỗi lần chỉ đổi một lớp, để dụng cụ các lớp khác ra khỏi khung.
+Thứ tự chụp gợi ý: kim_cat, kim_tuot_day, bo_tua_vit, mo_let, nhip, pin_18650, rồi khay_trong_vat_la. Mỗi lần chỉ đổi một lớp, để dụng cụ các lớp khác ra khỏi khung.
 
 ### Chụp bằng script thay vì chụp tay
 
@@ -71,6 +73,7 @@ dataset_raw/
   kim_cat/        kimcat_s01_001.jpg  kimcat_s01_002.jpg ... kimcat_s05_030.jpg
   kim_tuot_day/   kimtuot_s01_001.jpg ...
   bo_tua_vit/     tuavit_s01_001.jpg ...
+  mo_let/         molet_s01_001.jpg ...
   nhip/           nhip_s01_001.jpg ...
   pin_18650/      pin_s01_001.jpg ...
   khay_trong_vat_la/  lachay_s01_001.jpg ...
@@ -105,7 +108,7 @@ dataset/
   test/<lớp>/...
 ```
 
-TV5 chép ảnh vào ba thư mục này rồi giao cho TV1. Tập test chỉ được dùng một lần ở cuối để báo kết quả, không dùng để chọn model.
+Có thể chia tự động: `python tools/chia_tap.py --raw D:/dataset_raw --out D:/dataset_ai`. Phiên có số lớn nhất vào `test`, lớn thứ hai vào `val`, còn lại vào `train`; script in bảng số ảnh theo tập và tạo `D:/dataset_ai/dataset.zip` để tải lên Colab. Chỉ sao chép, không xóa ảnh gốc. TV5 chép ảnh vào ba thư mục này rồi giao cho TV1. Tập test chỉ được dùng một lần ở cuối để báo kết quả, không dùng để chọn model.
 
 Sau khi hệ thống lắp xong, chụp thêm một tập kiểm thử riêng (khoảng 30 ảnh mỗi lớp, điều kiện hơi khác: người khác đặt đồ, ánh sáng khác một chút) để đo độ chính xác thực tế (việc kiểm thử AI ở tuần 5).
 

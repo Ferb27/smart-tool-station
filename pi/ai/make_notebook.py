@@ -14,13 +14,13 @@ def code(text):
 
 
 md("""
-# T23: huấn luyện và chọn model (6 lớp, ảnh 224 x 224)
+# T23: huấn luyện và chọn model (7 lớp, ảnh 224 x 224)
 
 Chạy trên Google Colab (Runtime > Change runtime type > GPU). **Chưa chạy thử lần nào** (chưa có ảnh): nếu một ô lỗi, sửa tại chỗ và báo lại để cập nhật `make_notebook.py`.
 
-Hợp đồng với `pi/backend/app/ai.py` (xem `pi/ai/README.md`): đầu vào `[1, 224, 224, 3]` nhận pixel 0 - 255 (chuẩn hóa nằm TRONG model), đầu ra 6 xác suất theo thứ tự tên thư mục A-Z, ảnh ép vuông (resize thẳng).
+Hợp đồng với `pi/backend/app/ai.py` (xem `pi/ai/README.md`): đầu vào `[1, 224, 224, 3]` nhận pixel 0 - 255 (chuẩn hóa nằm TRONG model), đầu ra 7 xác suất theo thứ tự tên thư mục A-Z, ảnh ép vuông (resize thẳng).
 
-Cần: `dataset.zip` gồm `train/`, `val/`, `test/`, mỗi thư mục có 6 thư mục lớp (xem `docs/HuongDanChupAnh.md`). Tập `test` chỉ dùng ở ô cuối.
+Cần: `dataset.zip` gồm `train/`, `val/`, `test/`, mỗi thư mục có 7 thư mục lớp (xem `docs/HuongDanChupAnh.md`). Tập `test` chỉ dùng ở ô cuối.
 """)
 
 code("""
@@ -37,10 +37,10 @@ train = tf.keras.utils.image_dataset_from_directory(DATA / "train", image_size=(
 val = tf.keras.utils.image_dataset_from_directory(DATA / "val", image_size=(SIZE, SIZE), batch_size=BATCH, label_mode="int", shuffle=False)
 CLASSES = train.class_names
 print(CLASSES)
-assert CLASSES == ["bo_tua_vit", "khay_trong_vat_la", "kim_cat", "kim_tuot_day", "nhip", "pin_18650"], "thu tu lop sai, xem pi/backend/app/ai.py"
+assert CLASSES == ["bo_tua_vit", "khay_trong_vat_la", "kim_cat", "kim_tuot_day", "mo_let", "nhip", "pin_18650"], "thu tu lop sai, xem pi/backend/app/ai.py"
 """)
 
-md("## Các model so sánh\nMobileNetV2 hệ số 0,5 và 1,0; EfficientNet-Lite0 (từ Kaggle Models). Mỗi model gồm: lớp chuẩn hóa trong model, mạng nền đóng băng, lớp cuối 6 đầu ra.")
+md("## Các model so sánh\nMobileNetV2 hệ số 0,5 và 1,0; EfficientNet-Lite0 (từ Kaggle Models). Mỗi model gồm: lớp chuẩn hóa trong model, mạng nền đóng băng, lớp cuối 7 đầu ra.")
 
 code("""
 AUG = tf.keras.Sequential([tf.keras.layers.RandomFlip("horizontal"), tf.keras.layers.RandomRotation(0.05),

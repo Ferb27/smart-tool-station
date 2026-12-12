@@ -9,7 +9,7 @@ import urllib.request
 from pathlib import Path
 
 TIEN_TO = {"kim_cat": "kimcat", "kim_tuot_day": "kimtuot", "bo_tua_vit": "tuavit",
-           "nhip": "nhip", "pin_18650": "pin", "khay_trong_vat_la": "lachay"}
+           "mo_let": "molet", "nhip": "nhip", "pin_18650": "pin", "khay_trong_vat_la": "lachay"}
 ANH_NHO = 30_000   # ảnh JPEG 1280x720 dưới ngần này thường là ảnh đen hoặc bị che ống kính
 
 

@@ -25,12 +25,12 @@ def test_schema_wal_and_seed(tmp_path):
     assert db.query("PRAGMA synchronous")[0]["synchronous"] == 2   # FULL
     pin = db.query("SELECT * FROM tools WHERE kind='battery'")[0]
     assert (pin["qty_total"], pin["unit_mass_g"]) == (6, 46.0)
-    assert len(db.query("SELECT * FROM tools")) == 5
+    assert len(db.query("SELECT * FROM tools")) == 6
 
 
 def test_seed_not_duplicated_on_reopen(tmp_path):
     make_db(tmp_path).close()
-    assert len(make_db(tmp_path).query("SELECT * FROM tools")) == 5
+    assert len(make_db(tmp_path).query("SELECT * FROM tools")) == 6
 
 
 def test_card_saved_and_state_updated(tmp_path):
@@ -97,3 +97,17 @@ def test_ack_updates_state_without_eid(tmp_path):
     db, state = make_db(tmp_path), {}
     assert msg(db, state, "lab/cabB/ack", {"cid": "C-89", "ok": True}) == "ok"
     assert state["ack_box"]["cid"] == "C-89"
+
+
+def test_old_db_gets_mo_let_once(tmp_path):
+    """CSDL tạo trước khi có mỏ lết được bổ sung đúng một dòng, mở lại không nhân đôi."""
+    path = str(tmp_path / "old.db")
+    db = Database(path)
+    db.conn.execute("DELETE FROM tools WHERE name='Mo let'")
+    db.conn.commit()
+    db.conn.close()
+    for _ in range(2):
+        db = Database(path)
+        rows = db.conn.execute("SELECT qty_total, unit_mass_g FROM tools WHERE name='Mo let'").fetchall()
+        assert len(rows) == 1 and rows[0]["qty_total"] == 1
+        db.conn.close()

@@ -21,7 +21,7 @@ File này để session mới nắm trạng thái mà không cần đọc lại 
 - Chân: RC522 18/19/23/5/27, LCD 21/22, HX711 khay 34/32, HX711 hộp 35/33, còi 25, đèn khay 26, nút 4, servo 13, LED 16/17, DHT11 14.
 - Nguồn: củ sạc 65 W → jack USB-C → domino → servo riêng / thanh 5 V / VIN qua 1N5819, polyfuse 2 A. Ngân sách dòng điện: `docs/NganSachDongDien.xlsx` (ước tính 4,8 - 8,8 W cả hệ).
 - Pi 4: AP `TramDungCu` (192.168.4.1), Mosquitto :1883, FastAPI :8000, SQLite WAL. MQTT 3.1.1 QoS 1, `eid`/`cid` dedupe, Last Will `lab/ctrl/status`, hai nhóm topic `lab/kioskA/*`, `lab/cabB/*`.
-- AI: phân loại 6 lớp, **mặc định MobileNetV2 1.0 @ 224, INT8**, chốt bằng số đo (đạt ≥ 90 % và ≤ 0,5 s thì dừng, không đạt mới thử EfficientNet-Lite0 hoặc 320). Nhãn = tên thư mục, không vẽ khung. Hướng dẫn chụp: `docs/HuongDanChupAnh.md`.
+- AI: phân loại 7 lớp, **mặc định MobileNetV2 1.0 @ 224, INT8**, chốt bằng số đo (đạt ≥ 90 % và ≤ 0,5 s thì dừng, không đạt mới thử EfficientNet-Lite0 hoặc 320). Nhãn = tên thư mục, không vẽ khung. Hướng dẫn chụp: `docs/HuongDanChupAnh.md`.
 
 ## 3. Trạng thái repo (git, kiểm tra lúc viết)
 

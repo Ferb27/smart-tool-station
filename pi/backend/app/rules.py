@@ -25,7 +25,7 @@ TRAY_MIN_G = 5.0          # khay nặng hơn mức này mới coi là có vật 
 
 # nhãn của model AI (app/ai.py CLASSES) -> tên trong bảng tools. Đổi tên dụng cụ trong CSDL thì sửa ở đây.
 LABEL_TO_TOOL = {"kim_cat": "Kim cat", "kim_tuot_day": "Kim tuot day", "bo_tua_vit": "Bo tua vit",
-                 "nhip": "Nhip", "pin_18650": "Pin 18650"}
+                 "mo_let": "Mo let", "nhip": "Nhip", "pin_18650": "Pin 18650"}
 
 
 def ascii16(text):

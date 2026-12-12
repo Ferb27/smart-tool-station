@@ -99,7 +99,7 @@ def test_purge_removes_only_old_images(tmp_path):
 
 
 class FakeInterpreter:
-    """Giả TFLite INT8: đầu vào int8 224x224x3, đầu ra 6 số int8 có scale 1/255, zero -128."""
+    """Giả TFLite INT8: đầu vào int8 224x224x3, đầu ra 7 số int8 có scale 1/255, zero -128."""
     def __init__(self, winner=2, dtype=np.int8):
         self.winner, self.dtype, self.seen = winner, dtype, None
 
@@ -116,7 +116,7 @@ class FakeInterpreter:
         pass
 
     def get_tensor(self, i):
-        y = np.full((1, 6), -128, dtype=np.int8)       # xác suất 0
+        y = np.full((1, len(ai.CLASSES)), -128, dtype=np.int8)       # xác suất 0
         y[0, self.winner] = 127                        # xác suất 255/255 = 1.0
         return y
 
@@ -203,7 +203,7 @@ def test_api_errors(tmp_path):
     with TestClient(app) as client:
         login_manager(client)
         st = client.get("/api/ai/status").json()
-        assert st["model_ready"] is False and len(st["classes"]) == 6
+        assert st["model_ready"] is False and len(st["classes"]) == len(ai.CLASSES)
         a = app.state.ai
         a.lamp_settle = 0
         a.camera = FakeCamera()

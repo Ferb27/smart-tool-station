@@ -10,7 +10,7 @@ def test_rest_and_websocket(tmp_path):
     with TestClient(app) as client:
         login_manager(client)
         assert client.get("/api/health").json() == {"ok": True, "mqtt": False}
-        assert len(client.get("/api/tools").json()) == 5
+        assert len(client.get("/api/tools").json()) == 6
         assert client.get("/api/state").json() == {}
 
         # giả lập một bản tin từ ESP32 đi qua handler

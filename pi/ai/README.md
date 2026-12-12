@@ -4,7 +4,7 @@ Trạng thái: **chưa có dữ liệu, chưa có model.** Phần chạy suy lu�
 
 Phụ trách: TV1 huấn luyện và viết dịch vụ suy luận (T23, T30); TV4 cài camera điện thoại và thu ảnh (T13, T21); TV5 gán nhãn (T22).
 
-- Bài toán phân loại ảnh 6 lớp: kìm cắt, kìm tuốt dây, bộ tua vít, nhíp, pin 18650, khay trống / vật lạ.
+- Bài toán phân loại ảnh 7 lớp: kìm cắt, kìm tuốt dây, bộ tua vít, mỏ lết, nhíp, pin 18650, khay trống / vật lạ.
 - Ảnh lấy từ **điện thoại dư làm camera IP** (HTTP, `192.168.4.12:8080`), không dùng Picamera2. Ảnh huấn luyện phải chụp bằng đúng điện thoại, độ cao và góc dùng khi demo.
 - Suy luận bằng `ai-edge-litert` (Pi Trixie, Python 3.13, không có `tflite-runtime`) hoặc `tflite-runtime` (Python cũ hơn), XNNPACK, TFLite INT8, ảnh 224 × 224. Mặc định MobileNetV2 hệ số 1,0; đạt ≥ 90 % và ≤ 0,5 s (mục tiêu, chưa đo) thì dừng, không đạt mới thử hệ số 0,5, EfficientNet-Lite0 hoặc ảnh 320 × 320.
 - Dữ liệu: ≥ 150 ảnh mỗi lớp, chia 70/15/15 theo phiên chụp, gán nhãn bằng cách xếp ảnh vào thư mục theo lớp. Ảnh để ngoài repo (`dataset/` đã nằm trong `.gitignore`).

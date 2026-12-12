@@ -118,8 +118,8 @@ markmap:
 - Mới biên dịch và thử logic trên máy tính
 
 ## AI nhận diện
-- Phân loại 6 lớp
-  - kìm cắt, kìm tuốt dây, bộ tua vít, nhíp, pin 18650
+- Phân loại 7 lớp
+  - kìm cắt, kìm tuốt dây, bộ tua vít, mỏ lết, nhíp, pin 18650
   - khay trống / vật lạ
 - MobileNetV2 1.0, ảnh 224 × 224, TFLite INT8
 - Mục tiêu ≥ 90 % và ≤ 0,5 s trên Pi
