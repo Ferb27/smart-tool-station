@@ -1,10 +1,11 @@
-// LCD 1602 + PCF8574 qua I2C. Tự tìm địa chỉ 0x27 hoặc 0x3F.
+// OLED 1.3 inch 128x64 (SH1106) qua I2C, hiện 2 dòng x 16 ký tự. Tự tìm địa chỉ 0x3C hoặc 0x3D.
 #include <Wire.h>
-#include <LiquidCrystal_I2C.h>
+#include <Adafruit_SH110X.h>
 #include "modules.h"
 #include "pins.h"
 
-static LiquidCrystal_I2C *lcd = nullptr;
+static Adafruit_SH1106G oled(128, 64, &Wire, -1);
+static bool ready = false;
 static unsigned long revertAt = 0;   // 0 = không có màn hình tạm
 
 static bool hasDevice(byte addr) {
@@ -12,35 +13,36 @@ static bool hasDevice(byte addr) {
   return Wire.endTransmission() == 0;
 }
 
-// LCD chỉ hiện ASCII, mỗi dòng đúng 16 ký tự (thêm khoảng trắng để xóa chữ cũ)
+// Giữ chỉ ASCII, tối đa 16 ký tự như giao thức "lcd" của backend
 static String fit(const String &s) {
   String out = "";
   for (unsigned int i = 0; i < s.length() && out.length() < 16; i++) {
     char c = s[i];
     out += (c >= 32 && c < 127) ? c : '?';
   }
-  while (out.length() < 16) out += ' ';
   return out;
 }
 
 static void show(const String &l1, const String &l2) {
-  if (!lcd) return;
-  lcd->setCursor(0, 0);
-  lcd->print(fit(l1));
-  lcd->setCursor(0, 1);
-  lcd->print(fit(l2));
+  if (!ready) return;
+  oled.clearDisplay();
+  oled.setCursor(16, 8);      // 16 ký tự x 6 px = 96 px, canh giữa 128 px
+  oled.print(fit(l1));
+  oled.setCursor(16, 40);
+  oled.print(fit(l2));
+  oled.display();
 }
 
 bool displayInit() {
-  byte addr = hasDevice(0x27) ? 0x27 : (hasDevice(0x3F) ? 0x3F : 0);
-  if (addr == 0) {
-    Serial.println("CANH BAO: khong thay LCD (0x27, 0x3F). Van chay tiep khong co LCD.");
+  byte addr = hasDevice(0x3C) ? 0x3C : (hasDevice(0x3D) ? 0x3D : 0);
+  if (addr == 0 || !oled.begin(addr, true)) {
+    Serial.println("CANH BAO: khong thay OLED (0x3C, 0x3D). Van chay tiep khong co man hinh.");
     return false;
   }
-  lcd = new LiquidCrystal_I2C(addr, 16, 2);
-  lcd->init();
-  lcd->backlight();
-  Serial.printf("LCD o dia chi 0x%02X\n", addr);
+  ready = true;
+  oled.setTextSize(1, 2);     // chữ 6x16 px: đủ 16 ký tự mà vẫn dễ đọc
+  oled.setTextColor(SH110X_WHITE);
+  Serial.printf("OLED o dia chi 0x%02X\n", addr);
   show("San sang", "Quet the...");
   return true;
 }

@@ -1,4 +1,4 @@
-// Dò địa chỉ I2C. Dùng để biết LCD là 0x27 hay 0x3F.
+// Dò địa chỉ I2C. Dùng để biết OLED là 0x3C hay 0x3D.
 #include <Arduino.h>
 #include <Wire.h>
 #include "pins.h"
@@ -18,7 +18,7 @@ void loop() {
       found++;
     }
   }
-  if (found == 0) Serial.println("Khong thay gi. Kiem tra day SDA/SCL, nguon 5V cho LCD, mach BSS138.");
+  if (found == 0) Serial.println("Khong thay gi. Kiem tra day SDA/SCL, nguon 3V3 cho OLED.");
   Serial.println("---");
   delay(3000);
 }

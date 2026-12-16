@@ -12,7 +12,7 @@ void lampSet(bool on);
 bool lampIsOn();
 void beep(int times);          // số tiếng bíp ngắn, không chặn chương trình
 
-// display.cpp: LCD 1602 qua I2C
+// display.cpp: OLED SH1106 qua I2C
 bool displayInit();
 void displayShow(const String &line1, const String &line2, unsigned long holdMs = 0);  // holdMs > 0: sau đó về màn hình chờ
 void displayLoop();

@@ -38,8 +38,8 @@ Làm theo thứ tự này (khớp mục B của checklist). Chưa đạt thì ch
 | Env | Thử gì | Chân | Đạt khi | Mục B |
 |---|---|---|---|---|
 | `led` | LED đỏ, LED xanh | 16, 17 | Hai LED sáng luân phiên mỗi 1 s | B2 |
-| `i2c_scan` | Dò địa chỉ I2C | SDA 21, SCL 22 | In ra địa chỉ LCD (0x27 hoặc 0x3F), ghi lại để dùng cho firmware | B5 |
-| `lcd` | LCD 1602 | 21, 22 | Dòng 1 "Tram dung cu", dòng 2 đếm giây; đo SDA/SCL phía ESP32 không vượt 3,3 V | B5 |
+| `i2c_scan` | Dò địa chỉ I2C | SDA 21, SCL 22 | In ra địa chỉ OLED (0x3C hoặc 0x3D), ghi lại để dùng cho firmware | B5 |
+| `lcd` | OLED 1.3 inch SH1106 (cấp 3,3 V, nối thẳng, không BSS138) | 21, 22 | Dòng 1 "Tram dung cu", dòng 2 đếm giây | B5 |
 | `rc522` | RFID | 18, 19, 23, 5, 27 | In `RC522 version = 0x91` hoặc `0x92`; quẹt thẻ in UID và loại thẻ, quẹt lại trong 2 s không in lặp | B4 |
 | `hx711_tray` | HX711 khay | DOUT 34, SCK 32 | In `raw`, `lech`, `nhieu`; đặt vật nặng thì `lech` đổi rõ; tốc độ khoảng 10 mẫu/s | B3 |
 | `hx711_box` | HX711 hộp | DOUT 35, SCK 33 | Như trên | B3 |
