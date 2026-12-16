@@ -80,7 +80,7 @@ def hx(pid, x, y, nets, label):
     hdr_h(pid, x, y, ["GND", "DT", "SCK", "VCC"], nets, "HX711 " + label,
           "Header cái 1x4; dây Dupont: đầu đực cắm vào header, đầu cái cắm vào chân GND-DT-SCK-VCC của module HX711")
 
-hx("U3", 2, 14, ["GND", "HXT_DT", "HXT_SCK", "V3"], "khay")
+hx("U3", 2, 10, ["GND", "HXT_DT", "HXT_SCK", "V3"], "khay")
 hx("U5", 2, 21, ["GND", "HXB_DT", "HXB_SCK", "V3"], "hộp")
 
 def cap_h(pid, x, y, n1, n2, value, kind="cap"):     # 2 chân cách 2 lỗ (5,08 mm), nằm ngang
@@ -89,8 +89,8 @@ def cap_h(pid, x, y, n1, n2, value, kind="cap"):     # 2 chân cách 2 lỗ (5,0
 def cap_e(pid, x, y, nminus, nplus, value):          # tụ hóa nhỏ, 2 chân kề nhau (chân dài là +)
     add(pid, "elec", value, [("-", x, y, nminus), ("+", x + 1, y, nplus)], (x - 0.6, y - 1.0, x + 1.6, y + 1.0))
 
-cap_h("C8", 2, 16, "GND", "V3", "100 nF")
-cap_e("C14", 6, 16, "GND", "V3", "10 µF")
+cap_h("C8", 2, 12, "GND", "V3", "100 nF")
+cap_e("C14", 6, 12, "GND", "V3", "10 µF")
 cap_h("C9", 2, 23, "GND", "V3", "100 nF")
 cap_e("C15", 6, 23, "GND", "V3", "10 µF")
 
@@ -128,7 +128,7 @@ res_h("R4", 5, 35, "Q2B", "LAMP_CTRL", "470 Ω")
 hdr_v("JBUZ", 1, 29, ["+5V", "-"], ["V5", "BUZ_NEG"], "Còi 5 V active", "Chân + còi vào +5V")
 hdr_v("JLAMP", 1, 33, ["+5V", "-"], ["V5", "LAMP_NEG"], "Thanh đèn khay (6 LED + 6 điện trở 100 Ω)", "R5-R10 hàn cùng LED trên thanh đèn")
 hdr_v("JSERVO", 1, 37, ["GND", "5V", "SIG"], ["GND", "V5", "SERVO_SIG"], "Servo SG90", "Dây nâu GND, đỏ 5V, cam tín hiệu")
-hdr_v("JDHT", 1, 5, ["DATA", "VCC", "GND"], ["DHT_DATA", "V3", "GND"], "DHT11 module 3 chân",
+hdr_v("JDHT", 1, 3, ["DATA", "VCC", "GND"], ["DHT_DATA", "V3", "GND"], "DHT11 module 3 chân",
       "Thứ tự S, +, - theo nhãn trên module (đã xác nhận)")
 
 # ---- cụm phía trên ----
@@ -142,7 +142,7 @@ hdr_v("JLCD", 24, 8, ["GND", "5V", "SCL", "SDA"], ["GND", "V5", "I2C_SCL5", "I2C
 cap_h("C13", 10, 13, "V3", "GND", "100 nF (LV)")
 cap_h("C4", 10, 8, "V5", "GND", "100 nF (HV)")
 cap_h("C10", 26, 8, "V5", "GND", "100 nF (LCD)")
-cap_h("C11", 3, 7, "V3", "GND", "100 nF (DHT)")
+cap_h("C11", 5, 5, "V3", "GND", "100 nF (DHT)")
 
 # RC522 và các đầu nối phía phải dưới
 hdr_v("JRC522", 28, 30, ["SDA", "SCK", "MOSI", "MISO", "IRQ", "GND", "RST", "3V3"],
@@ -235,7 +235,7 @@ def mst_edges(pads):
         out.append((a, b))
     return out
 
-BEND, OVL_OTHER, OVL_SAME, X_PEN, PAD_PEN, PAD_UNUSED = 2.5, 14.0, 5.0, 4.0, 150.0, 6.0
+BEND, OVL_OTHER, OVL_SAME, X_PEN, PAD_PEN, PAD_UNUSED = 2.5, 14.0, 5.0, 2.25, 150.0, 6.0
 DIRS = ((1, 0), (-1, 0), (0, 1), (0, -1))
 
 def in_ant(x, y):
@@ -613,7 +613,7 @@ def draw_parts_top(pg, v):
                 pg.text(tx, ty - 4.8, pid, 2.3, "start", bold=True)
                 for (l, hx_, hy_, n) in pins:
                     cx, cy = v.xy(hx_, hy_)
-                    pg.text(cx, cy - 1.9, l, 1.4, "middle")
+                    pg.text(cx, cy - 1.9, l, 1.1, "middle")
             continue
         # linh kiện rời
         fillc = {"cap": "#F6C9A8", "cap_v": "#F6C9A8", "elec": "#BBD7F0", "elec_big": "#BBD7F0", "res": "#E8D2A9",

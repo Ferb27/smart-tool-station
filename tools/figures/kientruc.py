@@ -22,7 +22,7 @@ f.rect(100, 232, 1060, 192, fill="#FFFFFF", sw=2.4, rx=3)
 f.text(630, 264, "Raspberry Pi 4 (4 GB) — gateway và Edge AI", 23, "middle", bold=True)
 f.line(100, 276, 1160, 276, sw=1.2)
 mods = [("Mosquitto", "Broker MQTT 3.1.1"), ("FastAPI + SQLite", "REST · WebSocket"),
-        ("Luật nghiệp vụ", "mượn/trả · hạn mức"), ("Dịch vụ AI", "TFLite INT8 · 6 lớp")]
+        ("Luật nghiệp vụ", "mượn/trả · hạn mức"), ("Dịch vụ AI", "TFLite INT8 · 7 lớp")]
 MX = [120, 382, 644, 906]
 for x, (t, s) in zip(MX, mods):
     f.rect(x, 302, 232, 96)

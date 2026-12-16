@@ -22,11 +22,11 @@ for i, t in enumerate(["TỔNG QUAN", "CẢM BIẾN", "GIAO DỊCH", "KHO", "THI
 
 box(0, 124, 200, 110, "DỤNG CỤ", "CÒN · ĐANG MƯỢN")
 box(0, 254, 200, 110, "QUÁ HẠN", "CHỜ KIỂM TRA")
-box(220, 124, 300, 240, "ĐỒ THỊ KHỐI LƯỢNG", "KHAY · NGĂN 1 · NGĂN 2")
-box(540, 124, 300, 240, "ĐỒ THỊ NHIỆT ĐỘ", "VÀ ĐỘ ẨM (DHT22)")
+box(220, 124, 300, 240, "ĐỒ THỊ KHỐI LƯỢNG", "KHAY · HỘP")
+box(540, 124, 300, 240, "ĐỒ THỊ NHIỆT ĐỘ", "VÀ ĐỘ ẨM (DHT11)")
 
 box(0, 384, 200, 100, "PIN 18650", "CÒN / SỨC CHỨA")
-box(220, 384, 300, 100, "TRẠNG THÁI THIẾT BỊ", "NODE A · NODE B")
+box(220, 384, 300, 100, "TRẠNG THÁI THIẾT BỊ", "PI 4 · ESP32")
 box(540, 384, 300, 100, "CẢNH BÁO", "CẦN XỬ LÝ")
 
 box(0, 504, 200, 100, "TỒN KHO", "DỤNG CỤ · PIN")

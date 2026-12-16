@@ -32,7 +32,7 @@
 <text x="760" y="365" font-family="'Times New Roman', Times, serif" font-size="19" font-weight="normal" font-style="normal" text-anchor="middle" fill="#111111">mượn/trả · hạn mức</text>
 <rect x="906" y="302" width="232" height="96" rx="2" fill="#FFFFFF" stroke="#111111" stroke-width="1.6"/>
 <text x="1022" y="337" font-family="'Times New Roman', Times, serif" font-size="21" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111111">Dịch vụ AI</text>
-<text x="1022" y="365" font-family="'Times New Roman', Times, serif" font-size="19" font-weight="normal" font-style="normal" text-anchor="middle" fill="#111111">TFLite INT8 · 6 lớp</text>
+<text x="1022" y="365" font-family="'Times New Roman', Times, serif" font-size="19" font-weight="normal" font-style="normal" text-anchor="middle" fill="#111111">TFLite INT8 · 7 lớp</text>
 <line x1="364.00" y1="350.00" x2="370.00" y2="350.00" stroke="#111111" stroke-width="1.8"/>
 <polygon points="382.00,350.00 369.00,355.50 369.00,344.50" fill="#111111"/>
 <polygon points="352.00,350.00 365.00,344.50 365.00,355.50" fill="#111111"/>

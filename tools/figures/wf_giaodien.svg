@@ -20,16 +20,16 @@
 <text x="100.0" y="333.0" font-family="'Times New Roman', Times, serif" font-size="18" font-weight="normal" font-style="normal" text-anchor="middle" fill="#111111">CHỜ KIỂM TRA</text>
 <rect x="220" y="124" width="300" height="240" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.4"/>
 <text x="370.0" y="242.0" font-family="'Times New Roman', Times, serif" font-size="21" font-weight="normal" font-style="normal" text-anchor="middle" fill="#111111">ĐỒ THỊ KHỐI LƯỢNG</text>
-<text x="370.0" y="268.0" font-family="'Times New Roman', Times, serif" font-size="18" font-weight="normal" font-style="normal" text-anchor="middle" fill="#111111">KHAY · NGĂN 1 · NGĂN 2</text>
+<text x="370.0" y="268.0" font-family="'Times New Roman', Times, serif" font-size="18" font-weight="normal" font-style="normal" text-anchor="middle" fill="#111111">KHAY · HỘP</text>
 <rect x="540" y="124" width="300" height="240" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.4"/>
 <text x="690.0" y="242.0" font-family="'Times New Roman', Times, serif" font-size="21" font-weight="normal" font-style="normal" text-anchor="middle" fill="#111111">ĐỒ THỊ NHIỆT ĐỘ</text>
-<text x="690.0" y="268.0" font-family="'Times New Roman', Times, serif" font-size="18" font-weight="normal" font-style="normal" text-anchor="middle" fill="#111111">VÀ ĐỘ ẨM (DHT22)</text>
+<text x="690.0" y="268.0" font-family="'Times New Roman', Times, serif" font-size="18" font-weight="normal" font-style="normal" text-anchor="middle" fill="#111111">VÀ ĐỘ ẨM (DHT11)</text>
 <rect x="0" y="384" width="200" height="100" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.4"/>
 <text x="100.0" y="432.0" font-family="'Times New Roman', Times, serif" font-size="21" font-weight="normal" font-style="normal" text-anchor="middle" fill="#111111">PIN 18650</text>
 <text x="100.0" y="458.0" font-family="'Times New Roman', Times, serif" font-size="18" font-weight="normal" font-style="normal" text-anchor="middle" fill="#111111">CÒN / SỨC CHỨA</text>
 <rect x="220" y="384" width="300" height="100" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.4"/>
 <text x="370.0" y="432.0" font-family="'Times New Roman', Times, serif" font-size="21" font-weight="normal" font-style="normal" text-anchor="middle" fill="#111111">TRẠNG THÁI THIẾT BỊ</text>
-<text x="370.0" y="458.0" font-family="'Times New Roman', Times, serif" font-size="18" font-weight="normal" font-style="normal" text-anchor="middle" fill="#111111">NODE A · NODE B</text>
+<text x="370.0" y="458.0" font-family="'Times New Roman', Times, serif" font-size="18" font-weight="normal" font-style="normal" text-anchor="middle" fill="#111111">PI 4 · ESP32</text>
 <rect x="540" y="384" width="300" height="100" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.4"/>
 <text x="690.0" y="432.0" font-family="'Times New Roman', Times, serif" font-size="21" font-weight="normal" font-style="normal" text-anchor="middle" fill="#111111">CẢNH BÁO</text>
 <text x="690.0" y="458.0" font-family="'Times New Roman', Times, serif" font-size="18" font-weight="normal" font-style="normal" text-anchor="middle" fill="#111111">CẦN XỬ LÝ</text>
