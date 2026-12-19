@@ -4,7 +4,7 @@
 #include <Adafruit_SH110X.h>
 #include "pins.h"
 
-Adafruit_SH1106G oled(128, 64, &Wire, -1);
+Adafruit_SH1106G oled(128, 64, &Wire, -1, 100000, 100000);   // 100 kHz cho dây dài
 
 // Trả về true nếu có thiết bị ở địa chỉ addr
 bool coThietBi(byte addr) {

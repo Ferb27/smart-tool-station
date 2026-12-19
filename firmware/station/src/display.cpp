@@ -4,7 +4,8 @@
 #include "modules.h"
 #include "pins.h"
 
-static Adafruit_SH1106G oled(128, 64, &Wire, -1);
+// 100 kHz thay vì 400 kHz mặc định: dây Dupont 20-30 cm và điện trở kéo lên yếu của module dễ lỗi ở tốc độ cao
+static Adafruit_SH1106G oled(128, 64, &Wire, -1, 100000, 100000);
 static bool ready = false;
 static unsigned long revertAt = 0;   // 0 = không có màn hình tạm
 
