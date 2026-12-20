@@ -73,7 +73,7 @@ tr.chon{background:#26323f}small{color:#999}
  <div class="hang"><button id="chup">CHỤP (phím cách)</button><button id="xoa">Xóa ảnh vừa chụp</button></div>
  <div class="hang">
   <label><input type="checkbox" id="tudong"> Tự động chụp mỗi</label>
-  <input id="giay" type="number" min="2" max="30" value="3" style="width:60px"> giây, dừng sau
+  <input id="giay" type="number" min="1" max="30" value="3" style="width:60px"> giây, dừng sau
   <input id="toi" type="number" min="1" max="200" value="30" style="width:60px"> ảnh
   <span id="dd"></span>
  </div>
@@ -123,7 +123,7 @@ function ting(dai){try{const c=new AudioContext(),o=c.createOscillator();o.frequ
 function tatTuDong(){clearInterval(tdTimer);tdTimer=null;$('tudong').checked=false;$('dd').textContent=''}
 $('tudong').onchange=()=>{
   if(!$('tudong').checked) return tatTuDong();
-  const chu=Math.max(2,+$('giay').value), toi=+$('toi').value; let con=chu; tdXong=0;
+  const chu=Math.max(1,+$('giay').value), toi=+$('toi').value; let con=chu; tdXong=0;
   tdTimer=setInterval(async()=>{
     con--; $('dd').textContent=`Chụp sau ${con}s (đã tự chụp ${tdXong}/${toi})`;
     if(con>0) return;
@@ -242,14 +242,15 @@ def main():
     p.add_argument("--url", help="địa chỉ IP Webcam, ví dụ http://192.168.1.131:8080")
     p.add_argument("--out", default="dataset_raw", help="thư mục gốc, để NGOÀI repo (Drive của nhóm)")
     p.add_argument("--port", type=int, default=8765)
+    p.add_argument("--mang", action="store_true", help="cho thiết bị cùng Wi-Fi (điện thoại) mở trang; trang không có đăng nhập, chỉ dùng ở mạng nhà")
     p.add_argument("--selftest", action="store_true")
     a = p.parse_args()
     if a.selftest:
         return tu_kiem_tra()
     if not a.url:
         p.error("cần --url")
-    # chỉ nghe trên máy này: trang không có đăng nhập
-    may_chu = ThreadingHTTPServer(("127.0.0.1", a.port), tao_may_chu(a.url, a.out))
+    # mặc định chỉ nghe trên máy này: trang không có đăng nhập
+    may_chu = ThreadingHTTPServer(("0.0.0.0" if a.mang else "127.0.0.1", a.port), tao_may_chu(a.url, a.out))
     print(f"Mở http://localhost:{a.port} để chụp. Ảnh lưu vào {Path(a.out).resolve()}. Ctrl+C để dừng.")
     try:
         may_chu.serve_forever()
