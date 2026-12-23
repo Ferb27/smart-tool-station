@@ -252,7 +252,8 @@ function layMau() {
 }
 
 // Biểu đồ đường vẽ tay bằng canvas (không dùng Chart.js vì mạng Wi-Fi của trạm không có Internet).
-// series: [{v: mảng, mau, nhan}]; chung = true thì dùng chung một thang đo.
+// series: [{v: mảng, mau, khung}]; chung = true thì dùng chung một thang đo.
+// khung: thang đo tối thiểu [thấp, cao], để nhiễu nhỏ không bị phóng to; số vượt khung thì thang tự nới.
 function veDuong(canvas, series, chung) {
   if (!canvas.offsetParent) { return; }                  // tab đang ẩn
   // canvas nằm tuyệt đối trong .chart-box và có kích thước tường minh, nếu không điểm ảnh làm phình bố cục
@@ -268,17 +269,14 @@ function veDuong(canvas, series, chung) {
   var i, j;
   for (i = 0; i < series.length; i++) {
     var nguon = chung ? series : [series[i]];
-    var lo = Infinity, hi = -Infinity;
+    var lo = series[i].khung[0], hi = series[i].khung[1];
     for (var k = 0; k < nguon.length; k++) {
       for (j = 0; j < nguon[k].v.length; j++) {
         var x = nguon[k].v[j];
         if (x !== null) { lo = Math.min(lo, x); hi = Math.max(hi, x); }
       }
     }
-    if (lo === Infinity) { lo = 0; hi = 1; }
-    if (hi - lo < 1) { hi = lo + 1; }
-    var le = (hi - lo) * 0.1;
-    thang.push([lo - le, hi + le]);
+    thang.push([lo, hi]);
   }
   c.font = "11px monospace";
   c.strokeStyle = "#d8dde0";
@@ -293,8 +291,9 @@ function veDuong(canvas, series, chung) {
     c.textAlign = (chung || i === 0) ? "right" : "left";
     var xNhan = (chung || i === 0) ? trai - 4 : w - phai + 4;
     if (!chung || i === 0) {
-      c.fillText(t[1].toFixed(1), xNhan, tren + 8);
-      c.fillText(t[0].toFixed(1), xNhan, h - duoi);
+      for (j = 0; j <= 4; j++) {                           // số ở từng đường lưới
+        c.fillText(String(+(t[1] - (t[1] - t[0]) * j / 4).toFixed(1)), xNhan, tren + (h - tren - duoi) * j / 4 + 4);
+      }
     }
     c.strokeStyle = s.mau;
     c.lineWidth = 1.5;
@@ -312,9 +311,9 @@ function veDuong(canvas, series, chung) {
 
 function veBieuDo() {
   veDuong(document.getElementById("weight-chart"),
-    [{ v: lichSu.khay, mau: "#2C6E7F" }, { v: lichSu.hop, mau: "#242C32" }], true);
+    [{ v: lichSu.khay, mau: "#2C6E7F", khung: [0, 100] }, { v: lichSu.hop, mau: "#242C32", khung: [0, 100] }], true);
   veDuong(document.getElementById("env-chart"),
-    [{ v: lichSu.am, mau: "#2C6E7F" }, { v: lichSu.nhiet, mau: "#C56A3D" }], false);
+    [{ v: lichSu.am, mau: "#2C6E7F", khung: [0, 100] }, { v: lichSu.nhiet, mau: "#C56A3D", khung: [0, 50] }], false);
 }
 
 // ---------- tải dữ liệu, WebSocket ----------
