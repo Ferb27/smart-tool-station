@@ -122,7 +122,7 @@ class FakeInterpreter:
 
 
 def test_tflite_classifier_preprocess_and_decode(tmp_path):
-    fake = FakeInterpreter(winner=2)
+    fake = FakeInterpreter(winner=ai.CLASSES.index("kim_cat"))
     clf = ai.TfliteClassifier(tmp_path / "none.tflite", interpreter=fake)
     label, conf = clf.classify(make_jpeg((255, 255, 255)))
     assert label == "kim_cat" and conf == pytest.approx(1.0)

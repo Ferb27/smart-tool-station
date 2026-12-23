@@ -111,3 +111,17 @@ def test_old_db_gets_mo_let_once(tmp_path):
         rows = db.conn.execute("SELECT qty_total, unit_mass_g FROM tools WHERE name='Mo let'").fetchall()
         assert len(rows) == 1 and rows[0]["qty_total"] == 1
         db.conn.close()
+
+
+def test_old_db_renames_wire_stripper(tmp_path):
+    """CSDL cũ còn "Kim tuot day" được đổi tên thành "Kim bam cos", giữ nguyên id."""
+    path = str(tmp_path / "old.db")
+    db = Database(path)
+    db.conn.execute("UPDATE tools SET name='Kim tuot day' WHERE name='Kim bam cos'")
+    db.conn.commit()
+    old = db.conn.execute("SELECT id FROM tools WHERE name='Kim tuot day'").fetchone()["id"]
+    db.conn.close()
+    db = Database(path)
+    rows = db.conn.execute("SELECT id, name FROM tools WHERE name LIKE 'Kim %' AND name<>'Kim cat'").fetchall()
+    assert [(r["id"], r["name"]) for r in rows] == [(old, "Kim bam cos")]
+    db.conn.close()

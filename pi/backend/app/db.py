@@ -83,7 +83,7 @@ CREATE TABLE IF NOT EXISTS ai_results (
 # Dữ liệu mẫu (khối lượng từ README gốc mục 2). TẠM: dung sai 5 g và số lượng chờ TV4 cân thật (T11).
 SEED_TOOLS = [
     ("Kim cat", "tool", 1, 112.0, 5.0),
-    ("Kim tuot day", "tool", 1, 145.0, 5.0),
+    ("Kim bam cos", "tool", 1, 145.0, 5.0),   # TẠM: số cũ của kìm tuốt dây, cần cân thật
     ("Bo tua vit", "tool", 1, 236.0, 5.0),
     ("Mo let", "tool", 1, 190.0, 5.0),   # TẠM: ước lượng cho mỏ lết 6 inch, cần cân thật
     ("Nhip", "tool", 1, 18.5, 5.0),
@@ -135,6 +135,8 @@ class Database:
             self.conn.execute("UPDATE alerts SET sent=1")
         if not has("transactions", "reminded_at"):
             self.conn.execute("ALTER TABLE transactions ADD COLUMN reminded_at TEXT")
+        # nhóm đổi kìm tuốt dây thành kìm bấm cos: đổi tên dòng cũ, giữ nguyên id cho giao dịch đã ghi
+        self.conn.execute("UPDATE tools SET name='Kim bam cos' WHERE name='Kim tuot day'")
         self.conn.commit()
 
     def save_event(self, eid, topic, payload):

@@ -46,7 +46,7 @@ def test_mixing_batteries_and_tool_is_rejected(env):
 
 def test_wrong_tool_returned_is_rejected(env):
     borrow_done(env, "Kim cat", 1, 112.0)
-    assert try_return(env, "kim_tuot_day", 145.0) == "Ban khong muon"      # món không có trong danh sách đang mượn
+    assert try_return(env, "kim_bam_cos", 145.0) == "Ban khong muon"      # món không có trong danh sách đang mượn
     assert env.rules.job is None and len(unlocks(env)) == 1
 
 
@@ -72,7 +72,7 @@ def test_power_cut_box_open_nothing_taken_is_cancelled(env):
 
 def test_power_cut_after_odd_weight_is_anomaly_not_borrow(env):
     assert env.start("Kim cat")[0]
-    env.box(500 - 145.0)                                                   # lấy nhầm kìm tuốt dây rồi mất điện
+    env.box(500 - 145.0)                                                   # lấy nhầm kìm bấm cos rồi mất điện
     env.state["status"]["value"] = "offline"
     env.t += UNLOCK_SECONDS
     env.rules.tick()

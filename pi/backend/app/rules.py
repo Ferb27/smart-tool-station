@@ -24,7 +24,7 @@ NOISE_G = 2.0             # khối lượng đổi dưới mức này coi như k
 TRAY_MIN_G = 5.0          # khay nặng hơn mức này mới coi là có vật cần trả
 
 # nhãn của model AI (app/ai.py CLASSES) -> tên trong bảng tools. Đổi tên dụng cụ trong CSDL thì sửa ở đây.
-LABEL_TO_TOOL = {"kim_cat": "Kim cat", "kim_tuot_day": "Kim tuot day", "bo_tua_vit": "Bo tua vit",
+LABEL_TO_TOOL = {"kim_cat": "Kim cat", "kim_bam_cos": "Kim bam cos", "bo_tua_vit": "Bo tua vit",
                  "mo_let": "Mo let", "nhip": "Nhip", "pin_18650": "Pin 18650"}
 
 

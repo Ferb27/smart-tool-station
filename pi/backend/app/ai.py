@@ -17,7 +17,7 @@ from .db import iso
 log = logging.getLogger("tram")
 
 # Thứ tự phải TRÙNG thứ tự đầu ra của model (T23: xếp lớp theo tên thư mục, sắp xếp A-Z).
-CLASSES = ["bo_tua_vit", "khay_trong_vat_la", "kim_cat", "kim_tuot_day", "mo_let", "nhip", "pin_18650"]
+CLASSES = ["bo_tua_vit", "khay_trong_vat_la", "kim_bam_cos", "kim_cat", "mo_let", "nhip", "pin_18650"]
 MIN_CONFIDENCE = 0.8                 # dưới mức này thì không nhận (README mục 3.7)
 IMAGE_SIZE = 224
 SAFE_EID = re.compile(r"^[A-Za-z0-9_-]{1,40}$")   # eid dùng làm tên file nên phải sạch

@@ -13,7 +13,7 @@ markmap:
 - Môn Kiến trúc và giao thức IoT, ĐH SPKT TP.HCM, GVHD PGS-TS Phan Văn Ca
 - Nhóm 5 người (TV1 nhóm trưởng, viết toàn bộ code)
 - Cho mượn
-  - 4 dụng cụ không dùng điện: kìm cắt 112 g, kìm tuốt dây 145 g, bộ tua vít 236 g, nhíp 18,5 g
+  - 4 dụng cụ không dùng điện: kìm cắt 112 g, kìm bấm cos (chưa cân), bộ tua vít 236 g, nhíp 18,5 g
   - Pin 18650 (khoảng 46 g/cell), tối đa 4 cell mỗi người, kho 6 cell
 
 ## Luồng sử dụng
@@ -119,7 +119,7 @@ markmap:
 
 ## AI nhận diện
 - Phân loại 7 lớp
-  - kìm cắt, kìm tuốt dây, bộ tua vít, mỏ lết, nhíp, pin 18650
+  - kìm cắt, kìm bấm cos, bộ tua vít, mỏ lết, nhíp, pin 18650
   - khay trống / vật lạ
 - MobileNetV2 1.0, ảnh 224 × 224, TFLite INT8
 - Mục tiêu ≥ 90 % và ≤ 0,5 s trên Pi

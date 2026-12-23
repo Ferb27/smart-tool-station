@@ -118,7 +118,7 @@ def test_borrow_tool_success(env):
 
 def test_wrong_item_then_corrected_within_30s(env):
     env.start("Kim cat")
-    env.box(500 - 145.0)         # lấy nhầm kìm tuốt dây (145 g)
+    env.box(500 - 145.0)         # lấy nhầm kìm bấm cos (145 g)
     assert env.rules.job is not None
     env.box(500.0)               # đặt lại
     env.box(500 - 112.0)         # lấy đúng

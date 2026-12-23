@@ -29,7 +29,7 @@ Một phiên là một lần dựng lại khay: đổi ánh sáng phòng, đặt
 | Thư mục | Chụp gì | Lưu ý |
 |---|---|---|
 | `kim_cat` | Kìm cắt, một cái trên khay | Xoay nhiều hướng, cả mặt trên lẫn nghiêng, kìm mở và kìm khép |
-| `kim_tuot_day` | Kìm tuốt dây | Như kìm cắt; hai loại này dễ nhầm nhau, chụp kỹ |
+| `kim_bam_cos` | Kìm bấm cos | Như kìm cắt; hai loại này dễ nhầm nhau, chụp kỹ |
 | `bo_tua_vit` | Bộ tua vít (cả bộ) | Nếu bộ gồm nhiều món rời, đặt đủ bộ như lúc trả thật |
 | `mo_let` | Mỏ lết 6 inch (150 mm), một cái trên khay | Xoay nhiều hướng, cả mặt ngửa lẫn úp; chụp cả lúc hàm khép và lúc vặn hàm mở rộng; hình dáng dài dễ nhầm với kìm nên đừng chỉ chụp cán |
 | `nhip` | Nhíp | Vật nhỏ, đặt đủ gần giữa khay và cả mép khay |
@@ -45,14 +45,14 @@ Mỗi lớp chụp 6 phiên, mỗi phiên 30 ảnh (dư khoảng 20 % so với m
 | Lớp | Cách bày trong 30 ảnh của một phiên | Lưu ý riêng |
 |---|---|---|
 | `kim_cat` | 6 vị trí (giữa, bốn góc, sát mép) × 5 hướng (0°, 45°, 90°, 135°, 180°); nửa số ảnh kìm khép, nửa kìm mở; vài ảnh nằm nghiêng trên cạnh | Chụp cả hai mặt (úp, ngửa). Giữ phần cán và phần lưỡi cùng nằm trong khung |
-| `kim_tuot_day` | Giống kìm cắt: cùng 6 vị trí, 5 hướng, khép và mở | Hai lớp kìm dễ nhầm nhau: chụp rõ phần đầu kìm (lưỡi cắt so với rãnh tuốt dây), đừng chỉ chụp cán |
+| `kim_bam_cos` | Giống kìm cắt: cùng 6 vị trí, 5 hướng, khép và mở | Hai lớp kìm dễ nhầm nhau: chụp rõ phần đầu kìm (lưỡi cắt so với hàm có khuôn ép cos), đừng chỉ chụp cán |
 | `bo_tua_vit` | Cả bộ trong hộp (đóng và mở); cả bộ bày rời cạnh nhau; cán nằm sấp; vài ảnh có 1 - 2 cây lệch ra ngoài | Bày đúng như lúc trả thật. Nếu lúc trả luôn để trong hộp thì phần lớn ảnh là hộp |
 | `mo_let` | 6 vị trí × 5 hướng; nửa số ảnh hàm khép, nửa hàm mở rộng (vặn núm); cả mặt ngửa (thấy chữ 6"-150mm) lẫn mặt úp; vài ảnh nằm nghiêng trên cạnh | Phần hàm và núm vặn là chỗ để phân biệt với kìm, nên giữ cả đầu mỏ lết trong khung. Màu kim loại xám sẫm dễ chìm vào nền tối: dùng nền sáng |
 | `nhip` | 6 vị trí × 5 hướng, cả vị trí sát mép; nhíp khép và nhíp hơi hé | Vật nhỏ và mảnh: giá phải đủ thấp để nhíp chiếm đủ lớn trong ảnh, nên kiểm tra ảnh mẫu trước khi chụp cả đợt |
 | `pin_18650` | 1, 2, 3, 4 cell, mỗi số khoảng 7 - 8 ảnh: song song sát nhau, cách nhau, chồng lên, chéo nhau; đầu cực lúc hướng lên, lúc úp | Một cell dễ bị nhầm với "vật lạ": chụp nhiều ảnh 1 cell ở nhiều hướng |
 | `khay_trong_vat_la` | 10 ảnh khay trống (đổi sáng, có bóng đổ nhẹ, có bụi hoặc một ít vụn giấy); 20 ảnh vật lạ: điện thoại, ví, chìa khóa, bút, kẹp giấy, chai nhỏ, thẻ nhựa (bọc kín, không để lộ thông tin) | Vật lạ **không được** là kìm, tua vít, nhíp hay pin. Một ảnh có thể có hai ba vật lạ |
 
-Thứ tự chụp gợi ý: kim_cat, kim_tuot_day, bo_tua_vit, mo_let, nhip, pin_18650, rồi khay_trong_vat_la. Mỗi lần chỉ đổi một lớp, để dụng cụ các lớp khác ra khỏi khung.
+Thứ tự chụp gợi ý: kim_cat, kim_bam_cos, bo_tua_vit, mo_let, nhip, pin_18650, rồi khay_trong_vat_la. Mỗi lần chỉ đổi một lớp, để dụng cụ các lớp khác ra khỏi khung.
 
 ### Chụp bằng script thay vì chụp tay
 
@@ -77,7 +77,7 @@ Chụp lớp nào thì lưu thẳng vào thư mục lớp đó, ngay từ đầu
 ```
 dataset_raw/
   kim_cat/        kimcat_s01_001.jpg  kimcat_s01_002.jpg ... kimcat_s05_030.jpg
-  kim_tuot_day/   kimtuot_s01_001.jpg ...
+  kim_bam_cos/    kimbam_s01_001.jpg ...
   bo_tua_vit/     tuavit_s01_001.jpg ...
   mo_let/         molet_s01_001.jpg ...
   nhip/           nhip_s01_001.jpg ...
@@ -97,7 +97,7 @@ Mở từng thư mục bằng File Explorer, chế độ xem ảnh lớn. Xóa:
 - ảnh vật bị cắt mất một phần ở mép khung;
 - ảnh trùng gần giống nhau (chụp liền hai ba tấm cùng một vị trí, giữ một);
 - ảnh có dụng cụ của lớp khác lẫn vào (trừ lớp vật lạ);
-- ảnh nằm sai thư mục (kìm cắt nằm trong thư mục kìm tuốt dây): chuyển về đúng thư mục.
+- ảnh nằm sai thư mục (kìm cắt nằm trong thư mục kìm bấm cos): chuyển về đúng thư mục.
 
 Nhờ TV2 và TV3 kiểm chéo, mỗi người hai lớp, vì người chụp dễ bỏ sót lỗi của chính mình. Sau khi duyệt vẫn phải còn **≥ 150 ảnh mỗi lớp**; thiếu thì quay lại chụp thêm một phiên.
 

@@ -109,7 +109,7 @@ def test_rejections(env):
             ("kim_cat", 0.5, 112.0, "Khong chac chan"),
             ("khay_trong_vat_la", 0.99, 112.0, "Vat la tren khay"),
             ("nhip", 0.99, 18.5, "Ban khong muon"),             # AI đúng nhưng người này không mượn nhíp
-            ("kim_cat", 0.99, 145.0, "Khoi luong lech")]:       # AI nói kìm cắt nhưng nặng như kìm tuốt dây
+            ("kim_cat", 0.99, 145.0, "Khoi luong lech")]:       # AI nói kìm cắt nhưng nặng như kìm bấm cos
         with_ai(env, label, conf)
         env.swipe()
         tray(env, 0.0)
