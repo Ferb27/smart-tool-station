@@ -104,6 +104,31 @@ def test_borrow_full_flow(broker, tmp_path, monkeypatch):
         esp.stop()
 
 
+def test_close_box_api(broker, tmp_path, monkeypatch):
+    monkeypatch.setenv("MQTT_PORT", str(PORT))
+    app = create_app(db_path=str(tmp_path / "t.db"))
+    esp = FakeEsp32(take_grams=0.0)            # mở hộp nhưng không lấy gì
+    try:
+        with TestClient(app) as client:
+            uid = create_user(app.state.db, "20221234", "Khoa", "123456")
+            app.state.db.execute("UPDATE users SET card_uid='04A1B2C3' WHERE id=?", (uid,))
+            client.post("/api/login/student", json={"mssv": "20221234", "pin": "123456"})
+            assert wait_for(lambda: client.get("/api/health").json()["mqtt"])
+            esp.send("lab/ctrl/status", "online", retain=True)
+            esp.box_state(500.0)
+            assert wait_for(lambda: client.get("/api/state").json().get("box", {}).get("g") == 500.0)
+            esp.send("lab/kioskA/card", {"eid": esp.eid(), "uid": "04A1B2C3"})
+            assert wait_for(lambda: "session" in client.get("/api/state").json())
+            tool_id = [t for t in client.get("/api/tools").json() if t["name"] == "Kim cat"][0]["id"]
+            assert client.post("/api/borrow", json={"tool_id": tool_id, "qty": 1}).status_code == 200
+            r = client.post("/api/box/close")
+            assert r.status_code == 200 and r.json()["status"] == "cancelled", r.text
+            assert wait_for(lambda: [c for t, c in esp.cmds if c.get("action") == "lock"])
+            assert client.post("/api/box/close").json()["detail"]["error"] == "no_job"
+    finally:
+        esp.stop()
+
+
 def test_borrow_then_return_full_flow(broker, tmp_path, monkeypatch):
     monkeypatch.setenv("MQTT_PORT", str(PORT))
     app = create_app(db_path=str(tmp_path / "t.db"))

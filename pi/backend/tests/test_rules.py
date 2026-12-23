@@ -116,6 +116,15 @@ def test_borrow_tool_success(env):
     assert env.last_lcd()[0] == "Da muon xong"
 
 
+def test_close_button_ends_job_early(env):
+    env.start("Kim cat")
+    assert env.state["borrow"]["user_id"] == env.user
+    assert env.rules.close_box(env.user + 1) == (False, "not_your_session")
+    assert env.rules.close_box(env.user) == (True, "cancelled")      # chưa lấy gì
+    assert env.cmds("lab/cabB/cmd")[-1]["action"] == "lock"
+    assert env.rules.close_box(env.user) == (False, "no_job")
+
+
 def test_wrong_item_then_corrected_within_30s(env):
     env.start("Kim cat")
     env.box(500 - 145.0)         # lấy nhầm kìm bấm cos (145 g)

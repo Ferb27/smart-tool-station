@@ -44,6 +44,7 @@ BORROW_ERRORS = {
     "out_of_stock": (409, "Khong du ton kho"),
     "not_your_session": (403, "Phien quet the nay khong phai cua ban"),
     "blocked": (403, "Dang qua han hoac no pin, hay tra do truoc"),
+    "no_job": (409, "Hop dang khong mo"),
 }
 
 COOKIE = "tram_session"
@@ -341,6 +342,14 @@ def create_app(db_path=None, mqtt_enabled=True, manager_hash=None):
             status, message = BORROW_ERRORS[info]
             raise HTTPException(status, detail={"error": info, "message": message})
         return {"ok": True, "tx_id": info}
+
+    @app.post("/api/box/close")
+    def close_box(who=Depends(student)):
+        ok, info = app.state.rules.close_box(who["user_id"])
+        if not ok:
+            status, message = BORROW_ERRORS[info]
+            raise HTTPException(status, detail={"error": info, "message": message})
+        return {"ok": True, "status": info}
 
     @app.post("/api/tools/{tool_id}/fault")
     def report_fault(tool_id: int, who=Depends(anyone)):

@@ -374,7 +374,8 @@ class Rules:
         self.ret = None
         self.session = None
         self.state.pop("session", None)
-        self.state["return"] = {"tool": tool["name"], "qty": n, "deadline": iso(started + UNLOCK_SECONDS)}
+        self.state["return"] = {"user_id": self.job["user_id"], "tool": tool["name"], "qty": n,
+                                "deadline": iso(started + UNLOCK_SECONDS)}
         self._kiosk(["Mo hop, cat do", "trong 30s"])
         self.on_update()
         return "opened"
@@ -485,11 +486,20 @@ class Rules:
                         "cid": self._box("unlock")}
             self.session = None
             self.state.pop("session", None)
-            self.state["borrow"] = {"tool": tool["name"], "qty": qty,
+            self.state["borrow"] = {"user_id": self.job["user_id"], "tool": tool["name"], "qty": qty,
                                     "deadline": iso(started + UNLOCK_SECONDS)}
             self._kiosk(["Lay do trong 30s", tool["name"]])
             self.on_update()
             return True, tx_id
+
+    def close_box(self, user_id):
+        """Nút "Đóng tủ" trên web: kết thúc ngay, xét theo số cân ổn định cuối cùng như khi hết 30 s."""
+        with self.lock:
+            if not self.job:
+                return False, "no_job"
+            if user_id != self.job["user_id"]:
+                return False, "not_your_session"
+            return True, self._timeout()
 
     # ---------- kết thúc ----------
     def _finish(self, job, status, qty=0, note=None):

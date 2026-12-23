@@ -37,6 +37,10 @@ def handle_message(db, state, topic, payload, rules=None):
         state["status"] = {"value": text.strip().strip('"'), "time": now()}
         return "ok"
 
+    if key == "box" and not text:        # ESP32 xóa bản retained cũ: cân hộp chưa hiệu chuẩn
+        state.pop("box", None)
+        return "ok"
+
     try:
         data = json.loads(text)
         if not isinstance(data, dict):

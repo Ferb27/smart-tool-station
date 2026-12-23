@@ -22,7 +22,7 @@ Mật khẩu của hai user đặt trong `/etc/tram/env` và file passwd của M
 - Khối lượng tính bằng gam, kiểu số thực, làm tròn 0,1 g.
 - Dung sai khối lượng của từng dụng cụ = min(10 g, ½ khối lượng phụ kiện nhẹ nhất), lưu trong CSDL, không dùng phần trăm.
 - Pin 18650: `n = round(|Δm| / m_unit)` (`m_unit` ≈ 46,0 g); chỉ chấp nhận khi `|Δm − n·m_unit| ≤ 2 g + 1,5 g × n`.
-- **Khi khởi động**: ESP32 đưa servo về vị trí khóa và bật LED đỏ **trước khi vào Wi-Fi**; sau mỗi lần kết nối MQTT (kể cả kết nối lại) publish lại `lab/cabB/slot/1/state` với trạng thái thật để ghi đè bản tin retained cũ.
+- **Khi khởi động**: ESP32 đưa servo về vị trí khóa và bật LED đỏ **trước khi vào Wi-Fi**; sau mỗi lần kết nối MQTT (kể cả kết nối lại) publish lại `lab/cabB/slot/1/state` với trạng thái thật để ghi đè bản tin retained cũ. Cân hộp chưa hiệu chuẩn thì publish payload rỗng (retained) lên topic này để xóa bản cũ; backend bỏ trạng thái hộp và không cho mượn.
 - Lệnh `unlock` không hoàn tất trong **30 s** (hộp không được mở, hoặc mở rồi không đóng) thì ESP32 tự khóa lại và gửi `ack` với `"ok":false`.
 
 ## Danh sách topic

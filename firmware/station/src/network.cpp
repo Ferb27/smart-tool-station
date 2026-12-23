@@ -14,6 +14,7 @@
 #define TOPIC_BOX_CMD   "lab/cabB/cmd"
 #define TOPIC_OTA       "lab/ctrl/ota"
 #define LCD_HOLD_MS 10000     // chữ backend gửi giữ 10 s rồi về màn hình chờ
+#define WIFI_RETRY_MS 10000   // mất Wi-Fi quá lâu thì gọi kết nối lại
 
 static esp_mqtt_client_handle_t client = nullptr;
 static EidGenerator *eid = nullptr;
@@ -44,6 +45,8 @@ static void mqttEvent(void *args, esp_event_base_t base, int32_t id, void *data)
     esp_mqtt_client_subscribe(client, TOPIC_OTA, 1);
     mqttUp = true;
     justConnected = true;
+  } else if (id == MQTT_EVENT_ERROR && e->error_handle->error_type == MQTT_ERROR_TYPE_CONNECTION_REFUSED) {
+    Serial.printf("MQTT bi broker tu choi, ma %d (4, 5 = sai user hoac mat khau)\n", e->error_handle->connect_return_code);
   } else if (id == MQTT_EVENT_DISCONNECTED) {
     mqttUp = false;
   } else if (id == MQTT_EVENT_DATA) {
@@ -142,6 +145,16 @@ static void handleIncoming(const Incoming &in) {
 }
 
 void netLoop() {
+  // arduino-esp32 không tự thử lại sau một số lỗi kết nối (đã gặp trên board thật), nên tự gọi lại
+  static unsigned long wifiOkAt = 0;
+  if (WiFi.status() == WL_CONNECTED) wifiOkAt = millis();
+  else if (millis() - wifiOkAt >= WIFI_RETRY_MS) {
+    wifiOkAt = millis();
+    Serial.println("Wi-Fi: thu ket noi lai");
+    WiFi.disconnect();
+    WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
+  }
+
   if (!mqttStarted && WiFi.status() == WL_CONNECTED) {
     Serial.printf("Wi-Fi da noi, IP %s\n", WiFi.localIP().toString().c_str());
     startMqtt();
@@ -152,6 +165,8 @@ void netLoop() {
     netPublishOta("boot", "");                   // phiên bản đang chạy, để backend biết cập nhật xong hay đã rollback
     otaMarkGood();                               // nối được MQTT = bản vừa cập nhật dùng được
     scalesBoxResend();                           // gửi lại số cân hộp để ghi đè bản retained cũ
+    // chưa hiệu chuẩn thì không có số để ghi đè: xóa bản cũ, không để backend tin số cân đã lỗi thời
+    if (!scalesBoxCalibrated()) publish("lab/cabB/slot/1/state", "", true);
     Serial.println("MQTT da ket noi");
   }
   Incoming in;

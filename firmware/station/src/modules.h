@@ -37,6 +37,7 @@ bool envNew();                 // true một lần sau mỗi lần đọc DHT11 
 void scalesInit();
 void scalesLoop();                     // đọc mẫu, lọc, gọi onTrayEvent/onBoxEvent khi có gì cần báo
 String scalesCommand(const String &args);   // lệnh "cal ...", "watch ...", "weights"
+bool scalesBoxCalibrated();                 // cân hộp đã hiệu chuẩn chưa
 void scalesBoxResend();                // báo lại số cân hộp ở lần ổn định kế tiếp (sau khi khóa/mở)
 
 // do main.cpp định nghĩa: in ra Serial và publish MQTT

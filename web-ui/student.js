@@ -97,6 +97,8 @@ function veThongBao() {
   el.textContent = text;
   el.className = canhBao ? "mono is-warn" : "mono";
   box.hidden = false;
+  var viec = live.borrow || live.return;       // nút chỉ hiện cho đúng người đang mở hộp
+  document.getElementById("close-box-btn").hidden = !(nhanKetNoi && viec && viec.user_id === me.user_id);
 }
 
 function veTomTat() {
@@ -286,6 +288,17 @@ function muonDungCu(toolId, qty, nhanPhanHoi) {
 }
 
 document.getElementById("logout-btn").addEventListener("click", dangXuat);
+
+document.getElementById("close-box-btn").addEventListener("click", function () {
+  var nhan = document.getElementById("sv-pin-feedback");
+  goiApi("POST", "/api/box/close").then(function (kq) {
+    nhan.className = "report-feedback mono";
+    nhan.textContent = "Đã đóng tủ: " + tenKetQua(kq.status).toLowerCase() + ".";
+  }).catch(function (loi) {
+    nhan.className = "report-feedback mono is-warn";
+    nhan.textContent = "▲ " + loi.message;
+  });
+});
 
 document.getElementById("student-tools").addEventListener("click", function (e) {
   var id = e.target.getAttribute("data-borrow");

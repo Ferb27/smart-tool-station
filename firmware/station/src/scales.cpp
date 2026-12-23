@@ -63,6 +63,8 @@ void scalesInit() {
                 box.calibrated() ? "da hieu chuan" : "CHUA hieu chuan");
 }
 
+bool scalesBoxCalibrated() { return box.calibrated(); }
+
 void scalesBoxResend() { boxRep.sendAgain(); }
 
 void scalesLoop() {

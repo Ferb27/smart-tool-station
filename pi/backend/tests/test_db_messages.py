@@ -61,6 +61,13 @@ def test_retained_box_state_restores_after_restart(tmp_path):
     assert new_state["box"]["lock"] == "locked"
 
 
+def test_empty_box_payload_drops_stale_state(tmp_path):
+    db, state = make_db(tmp_path), {}
+    msg(db, state, "lab/cabB/slot/1/state", {"eid": "E1-9", "g": 352.1, "stable": True, "lock": "locked"})
+    assert msg(db, state, "lab/cabB/slot/1/state", b"") == "ok"
+    assert "box" not in state
+
+
 def test_status_plain_string_and_json_string(tmp_path):
     db, state = make_db(tmp_path), {}
     assert msg(db, state, "lab/ctrl/status", b"online") == "ok"
