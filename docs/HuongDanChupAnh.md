@@ -6,6 +6,8 @@ Dành cho TV4 (chụp, việc T21) và TV5 (duyệt, việc T22). Mục tiêu: b
 
 Mô hình nhìn cả khung ảnh, kể cả nền và ánh sáng, nên ảnh huấn luyện phải giống ảnh lúc demo. Giữ cố định điều kiện demo, chỉ thay đổi nhẹ vị trí vật và ánh sáng phòng.
 
+Nếu không dựng được nền và giá như trạm thật (chụp ở nhà), làm theo mục 5b thay cho bảng dưới.
+
 | Giữ cố định (không đổi trong cả đợt chụp) | Thay đổi giữa các phiên |
 |---|---|
 | Đúng điện thoại sẽ dùng khi demo | Vị trí vật trên khay (giữa, lệch trái, phải, trước, sau) |
@@ -102,6 +104,18 @@ Nhờ TV2 và TV3 kiểm chéo, mỗi người hai lớp, vì người chụp d�
 ### Lọc tự động ảnh hỏng trước khi chia tập
 
 `python tools/loc_anh.py --raw D:/dataset_raw --chi-bao` in danh sách ảnh nên loại; bỏ `--chi-bao` thì ảnh được **chuyển** (không xóa) sang `D:/dataset_raw/_loai/<lý do>/`, muốn giữ lại thì chép về thư mục lớp. Các lý do: `mo` (nhòe, so với các ảnh cùng lớp), `qua_toi`, `chay_sang`, `trung` (gần giống một ảnh trước trong cùng phiên), `khong_thay_vat` và `cham_mep` (vật hoặc tay chạm sát mép khung). Hai lý do cuối chỉ chạy khi cùng phiên có ít nhất một ảnh `khay_trong_vat_la` làm nền, nên mỗi phiên hãy chụp vài ảnh khay trống. Script chạy trong vùng cắt đã lưu (`roi.json`). Phần kiểm tra bằng mắt ở mục 5 vẫn cần: script không nhận ra ảnh nằm nhầm thư mục lớp, hay ảnh có tay nếu tay không chạm mép.
+
+## 5b. Chụp ở nhà, không dựng được nền của trạm: ghép nền
+
+`tools/ghep_nen.py` tách dụng cụ khỏi ảnh rồi dán lên nhiều nền, góc và cỡ khác nhau, để mô hình không dựa vào nền mà đoán. Cách này giảm rủi ro chứ không bảo đảm: điểm test trên ảnh chụp ở nhà sẽ cao hơn thực tế.
+
+Cài một lần: `pip install onnxruntime`, tải `isnet-general-use.onnx` (khoảng 170 MB) từ https://github.com/danielgatis/rembg/releases/tag/v0.0.0 vào `D:/model_tach_nen/`.
+
+1. Chụp dụng cụ trên nền nào cũng được, càng trơn và khác màu dụng cụ càng tách sạch. Chép vào `D:/anh_tho/<lớp>`, rồi `python tools/nhap_anh.py --src D:/anh_tho/kim_cat --lop kim_cat --chia 3 --out D:/dataset_raw` cho từng lớp dụng cụ.
+2. Chạy `python tools/loc_anh.py --raw D:/dataset_raw` **trước khi** nhập lớp khay trống (nền mỗi nơi một khác nên không dùng làm nền so sánh được). Sau đó mở thư mục từng lớp, bỏ ảnh chụp lỡ (không có dụng cụ): script không nhận ra hết.
+3. Chụp ảnh nền trống (bàn, sàn, giấy, vải, cả cái chăn hay mặt đã dùng ở bước 1): khoảng 30 ảnh trở lên vào `D:/anh_tho/nen`, và khoảng 30 ảnh ở chỗ khác vào `D:/anh_tho/khay_trong_vat_la` rồi nhập bằng `nhap_anh.py ... --lop khay_trong_vat_la --chia 3`.
+4. `python tools/ghep_nen.py --raw D:/dataset_raw --nen D:/anh_tho/nen --out D:/dataset_ghep`. Chỉ phiên train được ghép thêm (mặc định 3 ảnh ghép cho mỗi ảnh thật); phiên val và test giữ ảnh thật. Muốn chạy lại thì xóa `D:/dataset_ghep` trước.
+5. `python tools/chia_tap.py --raw D:/dataset_ghep --out D:/dataset_ai`, rồi tải `dataset.zip` lên Colab.
 
 ## 6. Chia tập
 
