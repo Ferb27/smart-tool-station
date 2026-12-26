@@ -1,7 +1,7 @@
 # Quy tắc làm việc (người và AI)
 
-- **Điều phối:** `Ferb27` (TV1). GitHub Issues theo dõi việc code và tích hợp của TV1; việc của cả nhóm (TV1 - TV5) theo dõi trên Google Sheet phân công.
-- **Nguồn sự thật:** [README.md](README.md) (thiết kế, quyết định, tiến độ), [docs/mqtt_spec.md](docs/mqtt_spec.md), issue trên GitHub, [docs/HANDOFF.md](docs/HANDOFF.md). Không dựa vào trí nhớ của session cũ.
+- **Điều phối:** `Ferb27` (TV1). Không dùng GitHub Issues: việc code, AI và tích hợp của TV1 ghi ở [docs/HANDOFF.md](docs/HANDOFF.md); việc của cả nhóm (TV1 - TV5) theo dõi trên Google Sheet phân công.
+- **Nguồn sự thật:** [README.md](README.md) (thiết kế, quyết định, tiến độ), [docs/mqtt_spec.md](docs/mqtt_spec.md), [docs/HANDOFF.md](docs/HANDOFF.md). Không dựa vào trí nhớ của session cũ.
 
 ## Chỗ để file
 

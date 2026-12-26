@@ -26,7 +26,7 @@ Mục lục: [1. Làm đến đâu](#1-làm-đến-đâu-và-việc-kế-tiếp)
 - [ ] Đèn khay (mỗi LED cần điện trở riêng), khối lượng kìm bấm cos và mỏ lết còn tạm
 - [ ] Ghép đầu - cuối luồng mượn - trả (T35), kiểm thử và đo đạc, báo cáo cuối, slide, video demo
 
-Trạng thái từng việc của cả nhóm ghi trên Google Sheet phân công (mục 5); việc code và tích hợp theo dõi ở GitHub Issues; ghi chú bàn giao ở [docs/HANDOFF.md](docs/HANDOFF.md).
+Trạng thái từng việc của cả nhóm ghi trên Google Sheet phân công (mục 5); việc code, AI và tích hợp ghi ở [docs/HANDOFF.md](docs/HANDOFF.md).
 
 ## 2. Hệ thống làm gì
 
