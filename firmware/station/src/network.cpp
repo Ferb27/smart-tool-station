@@ -127,6 +127,16 @@ static void handleIncoming(const Incoming &in) {
   if (strcmp(in.topic, TOPIC_OTA) == 0) { otaHandle(in.payload); return; }
   bool isBox = strcmp(in.topic, TOPIC_BOX_CMD) == 0;
   const char *ackTopic = isBox ? "lab/cabB/ack" : "lab/kioskA/ack";
+  // lệnh cân dạng chữ như trên Serial, để hiệu chuẩn khi không cắm USB; chỉ user backend publish được topic này
+  String line = in.payload;
+  if (!isBox && (line == "weights" || line.startsWith("cal "))) {
+    String reply = scalesCommand(line);
+    Serial.println(reply);
+    char b[200];
+    snprintf(b, sizeof b, "{\"cid\":\"can\",\"ok\":true,\"msg\":\"%s\"}", reply.c_str());
+    publish(ackTopic, b);
+    return;
+  }
   Command c;
   if (!parseCommand(in.payload, strlen(in.payload), c)) {
     Serial.printf("Bo qua lenh hong o %s\n", in.topic);

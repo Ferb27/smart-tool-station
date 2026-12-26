@@ -32,7 +32,7 @@ Mật khẩu của hai user đặt trong `/etc/tram/env` và file passwd của M
 | `lab/kioskA/card` | ESP32 → Pi | không | `{"eid":"E12-1","uid":"04A1B2C3"}` |
 | `lab/kioskA/tray` | ESP32 → Pi | không | `{"eid":"E12-2","m":352.4,"stable":true}` |
 | `lab/kioskA/button` | ESP32 → Pi | không | `{"eid":"E12-3","btn":"fault"}` (nút báo hỏng) |
-| `lab/kioskA/cmd` | Pi → ESP32 | không | `{"cid":"C-88","lcd":["Dat dung cu","len khay"],"lamp":1,"beep":1}`<br>Chế độ đăng ký thẻ: `{"cid":"C-90","mode":"enroll","lcd":["Quet the moi","tai quay"]}` |
+| `lab/kioskA/cmd` | Pi → ESP32 | không | `{"cid":"C-88","lcd":["Dat dung cu","len khay"],"lamp":1,"beep":1}`<br>Chế độ đăng ký thẻ: `{"cid":"C-90","mode":"enroll","lcd":["Quet the moi","tai quay"]}`<br>Hiệu chuẩn cân từ xa: gửi chữ thường `weights` hoặc `cal ...` (như trên Serial); ESP32 trả lời ở `lab/kioskA/ack` với `"cid":"can"` và trường `msg`. |
 | `lab/kioskA/ack` | ESP32 → Pi | không | `{"cid":"C-88","ok":true}` |
 | `lab/cabB/cmd` | Pi → ESP32 | không | `{"cid":"C-89","action":"unlock"}` (`action` ∈ `unlock`, `lock`) |
 | `lab/cabB/ack` | ESP32 → Pi | không | `{"cid":"C-89","ok":true}` |

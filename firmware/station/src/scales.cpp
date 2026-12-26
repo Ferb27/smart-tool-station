@@ -91,7 +91,9 @@ String scalesCommand(const String &args) {
   int n = sscanf(args.c_str(), "%7s %7s %7s %f", w1, w2, w3, &grams);
   String cmd = w1, sub = w2;
 
-  if (cmd == "weights") return String("khay=") + tray.grams() + " g, hop=" + box.grams() + " g";
+  if (cmd == "weights")
+    return String("khay=") + tray.grams() + " g raw " + tray.filteredRaw() + (tray.stable() ? " on dinh" : " dang doi") +
+           " | hop=" + box.grams() + " g raw " + box.filteredRaw() + (box.stable() ? " on dinh" : " dang doi");
   if (cmd == "watch") {
     watching = sub == "on";
     return watching ? "OK watch bat" : "OK watch tat";
