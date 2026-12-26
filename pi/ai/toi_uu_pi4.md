@@ -46,7 +46,7 @@ Không nên: giảm `LAMP_SETTLE` khi chưa thử (ảnh có thể tối hoặc 
 
 ## Biến thể đã train thử
 
-Cùng dữ liệu `D:\dataset_ai_nen2`, 5 lớp, 3 seed mỗi bản, model INT8. Phép thử khó: 243 ảnh mỏ lết trên nền chăn, không dùng để train. "Tin sai" = đoán sai mà độ tin ≥ 0,8. Số là trung bình 3 seed (trong ngoặc: từng seed).
+Cùng dữ liệu `D:\Project\smart-tool-data\dataset_ai_nen2`, 5 lớp, 3 seed mỗi bản, model INT8. Phép thử khó: 243 ảnh mỏ lết trên nền chăn, không dùng để train. "Tin sai" = đoán sai mà độ tin ≥ 0,8. Số là trung bình 3 seed (trong ngoặc: từng seed).
 
 | Hệ số @ cỡ ảnh | Triệu phép nhân-cộng | MB | Đúng / 243 | Tin sai | FP32 đúng | Suy luận trên Pi, ms |
 |---|---|---|---|---|---|---|
@@ -80,14 +80,14 @@ Cùng dữ liệu `D:\dataset_ai_nen2`, 5 lớp, 3 seed mỗi bản, model INT8.
 
 ## Cách đo trên Pi
 
-Script `pi/ai/do_pi.py` chỉ đọc model, in ra màn hình, không đụng dịch vụ đang chạy. Bốn model (1.0 và 0.75, INT8 và FP32) đã gom ở `D:\model_ai\toi_uu\cho_pi\`. Thay `TEN` và địa chỉ IP cho đúng; chạy trong thư mục gốc repo:
+Script `pi/ai/do_pi.py` chỉ đọc model, in ra màn hình, không đụng dịch vụ đang chạy. Bốn model (1.0 và 0.75, INT8 và FP32) đã gom ở `D:\Project\smart-tool-data\model_ai\toi_uu\cho_pi\`. Thay `TEN` và địa chỉ IP cho đúng; chạy trong thư mục gốc repo:
 
 ```powershell
 ssh TEN@192.168.1.2 "mkdir -p /tmp/do_ai"
 ```
 
 ```powershell
-scp -r pi/ai/do_pi.py D:/model_ai/toi_uu/cho_pi TEN@192.168.1.2:/tmp/do_ai/
+scp -r pi/ai/do_pi.py D:/Project/smart-tool-data/model_ai/toi_uu/cho_pi TEN@192.168.1.2:/tmp/do_ai/
 ```
 
 ```powershell
@@ -116,4 +116,4 @@ ssh TEN@192.168.1.2 "cd /tmp/do_ai && ~/tram-venv/bin/python do_pi.py cho_pi/a10
 
 ---
 
-Đã thảo luận với agy: đồng ý không cần thu nhỏ model vì tốc độ; agy nhấn mạnh phải đo trên Pi mới chốt được tốc độ (đã đo), phép thử một lớp không đủ xếp hạng biến thể, và ảnh thật phải có cho mọi lớp. Script train và kết quả từng lượt (`kq.json`): `D:\model_ai\toi_uu\`.
+Đã thảo luận với agy: đồng ý không cần thu nhỏ model vì tốc độ; agy nhấn mạnh phải đo trên Pi mới chốt được tốc độ (đã đo), phép thử một lớp không đủ xếp hạng biến thể, và ảnh thật phải có cho mọi lớp. Script train và kết quả từng lượt (`kq.json`): `D:\Project\smart-tool-data\model_ai\toi_uu\`.

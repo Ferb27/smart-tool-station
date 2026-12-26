@@ -5,8 +5,6 @@ Hai project PlatformIO, dùng chung bảng chân `common/pins.h`:
 - `test_modules/`: **sketch kiểm tra từng module** (việc T12). TV2, TV3 nạp để thử trước khi hàn, theo mục B của [docs/hardware_checklist.md](../docs/hardware_checklist.md).
 - `station/`: **firmware chính** của một ESP32 (quầy trả + hộp), hiện là **bản 3 (T29)** = bản 1 (T20) + hai cân HX711 (T24) + Wi-Fi/MQTT; vẫn thử được bằng lệnh Serial. Xem các mục "Firmware bản 1", "Cân HX711 (bản 2)", "Wi-Fi + MQTT (bản 3)" bên dưới.
 
-`node_a/` và `node_b/` chỉ còn README ghi yêu cầu của từng phần; mã nằm trong `station/`.
-
 ## Chuẩn bị
 
 1. Cài **VS Code** và extension **PlatformIO IDE** (hoặc `pip install platformio`).

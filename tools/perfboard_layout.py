@@ -889,8 +889,8 @@ def export_all():
     return dst
 
 # ---------------- đối chiếu với sơ đồ KiCad của Duy ----------------
-NETFILE = os.path.join(HERE, "..", "Duy_tra_ket_qua", "kicad_t07_output", "TramDungCu_T07.net")
-CSVFILE = os.path.join(HERE, "..", "Duy_tra_ket_qua", "kicad_t07_output", "TramDungCu_T07_GPIO_Map.csv")
+NETFILE = os.path.join(HERE, "..", "hardware", "kicad", "TramDungCu_T07.net")
+CSVFILE = os.path.join(HERE, "..", "hardware", "kicad", "TramDungCu_T07_GPIO_Map.csv")
 GPIO_NET = {"4": "BTN", "5": "RC_SS", "13": "SERVO_SIG", "14": "DHT_DATA", "16": "LEDR_CTRL", "17": "LEDG_CTRL",
             "18": "SPI_SCK", "19": "SPI_MISO", "21": "I2C_SDA3", "22": "I2C_SCL3", "23": "SPI_MOSI", "25": "BUZ_CTRL",
             "26": "LAMP_CTRL", "27": "RC_RST", "32": "HXT_SCK", "33": "HXB_SCK", "34": "HXT_DT", "35": "HXB_DT"}

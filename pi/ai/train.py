@@ -1,6 +1,6 @@
 # Huấn luyện MobileNetV2 trên máy có GPU (WSL), cùng cấu hình với train_colab.ipynb.
 # Cài: python3 -m venv ~/venv-ai && ~/venv-ai/bin/pip install "tensorflow[and-cuda]" pillow
-# Chạy: ~/venv-ai/bin/python pi/ai/train.py --data /mnt/d/dataset_ai/dataset --out /mnt/d/model_ai
+# Chạy: ~/venv-ai/bin/python pi/ai/train.py --data /mnt/d/Project/smart-tool-data/dataset_ai/dataset --out /mnt/d/Project/smart-tool-data/model_ai
 # Lớp = các thư mục có trong val/ (đủ 7 lớp thì dùng được cho backend; ít hơn chỉ là bản chạy thử).
 # Ra: model.keras (train tiếp được), model_int8.tflite, model_fp32.tflite, lop.txt. Chỉ đọc train/ và val/, chưa đụng test/.
 import argparse
@@ -38,8 +38,8 @@ def ma_tran(blob, x, y, n):
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("--data", default="/mnt/d/dataset_ai/dataset")
-    p.add_argument("--out", default="/mnt/d/model_ai")
+    p.add_argument("--data", default="/mnt/d/Project/smart-tool-data/dataset_ai/dataset")
+    p.add_argument("--out", default="/mnt/d/Project/smart-tool-data/model_ai")
     p.add_argument("--seed", type=int, default=0, help="đổi hạt giống để xem kết quả dao động bao nhiêu")
     a = p.parse_args()
     data, out = Path(a.data), Path(a.out)

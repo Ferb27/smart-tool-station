@@ -23,3 +23,6 @@ file_cua_ban.pdf
 firmware/station/src/secrets.h
 
 .history/
+
+# thiết lập cục bộ của KiCad
+*.kicad_prl

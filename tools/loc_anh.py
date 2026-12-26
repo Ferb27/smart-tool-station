@@ -1,6 +1,6 @@
 # Lọc ảnh huấn luyện hỏng trước khi chia tập. Chạy trên PC, không cần tải model; chỉ cần Pillow và numpy.
-# Chạy: python tools/loc_anh.py --raw D:/dataset_raw            (chuyển ảnh hỏng vào D:/dataset_raw/_loai/<lý do>/)
-#       python tools/loc_anh.py --raw D:/dataset_raw --chi-bao  (chỉ in danh sách, không di chuyển)
+# Chạy: python tools/loc_anh.py --raw D:/Project/smart-tool-data/dataset_raw            (chuyển ảnh hỏng vào D:/Project/smart-tool-data/dataset_raw/_loai/<lý do>/)
+#       python tools/loc_anh.py --raw D:/Project/smart-tool-data/dataset_raw --chi-bao  (chỉ in danh sách, không di chuyển)
 # Ảnh bị loại chỉ được CHUYỂN sang _loai (không xóa); muốn giữ lại thì chép về thư mục lớp. chia_tap.py bỏ qua _loai.
 # Phân tích trong vùng cắt đã lưu (roi.json) nếu có, để mép bàn và nền ngoài khay không làm lệch số đo.
 # Lý do loại: mo (nhòe/rung), qua_toi, chay_sang, trung (gần giống ảnh trước trong cùng phiên),

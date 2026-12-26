@@ -59,12 +59,12 @@ Thứ tự chụp gợi ý: kim_cat, kim_bam_cos, bo_tua_vit, mo_let, nhip, pin_
 `tools/chup_anh.py` kéo ảnh từ IP Webcam qua đúng đường mà backend dùng lúc demo (`/shot.jpg`), tự đặt tên theo quy ước và nối tiếp số thứ tự nếu chạy lại. Chạy trên máy tính cùng Wi-Fi với điện thoại:
 
 ```
-python tools/chup_anh.py --url http://192.168.1.131:8080 --lop kim_cat --phien 1 --out D:/dataset_raw
+python tools/chup_anh.py --url http://192.168.1.131:8080 --lop kim_cat --phien 1 --out D:/Project/smart-tool-data/dataset_raw
 ```
 
 Enter chụp một ảnh, `x` xóa ảnh vừa chụp, `q` thoát. Ảnh nhỏ bất thường (dưới 30 KB) bị cảnh báo vì thường là ảnh đen. Thư mục `--out` phải nằm ngoài repo.
 
-Muốn bấm nút trên trang web thay vì gõ lệnh: `python tools/chup_anh_web.py --url http://192.168.1.131:8080 --out D:/dataset_raw`, rồi mở `http://localhost:8765`. Trang có xem trước camera, chọn lớp và phiên, nút CHỤP (hoặc phím cách), nút xóa ảnh vừa chụp và bảng đếm ảnh theo lớp.
+Muốn bấm nút trên trang web thay vì gõ lệnh: `python tools/chup_anh_web.py --url http://192.168.1.131:8080 --out D:/Project/smart-tool-data/dataset_raw`, rồi mở `http://localhost:8765`. Trang có xem trước camera, chọn lớp và phiên, nút CHỤP (hoặc phím cách), nút xóa ảnh vừa chụp và bảng đếm ảnh theo lớp.
 
 ### Khi nền không che kín được khung: chọn vùng khay
 
@@ -103,7 +103,7 @@ Nhờ TV2 và TV3 kiểm chéo, mỗi người hai lớp, vì người chụp d�
 
 ### Lọc tự động ảnh hỏng trước khi chia tập
 
-`python tools/loc_anh.py --raw D:/dataset_raw --chi-bao` in danh sách ảnh nên loại; bỏ `--chi-bao` thì ảnh được **chuyển** (không xóa) sang `D:/dataset_raw/_loai/<lý do>/`, muốn giữ lại thì chép về thư mục lớp. Các lý do: `mo` (nhòe, so với các ảnh cùng lớp), `qua_toi`, `chay_sang`, `trung` (gần giống một ảnh trước trong cùng phiên), `khong_thay_vat` và `cham_mep` (vật hoặc tay chạm sát mép khung). Hai lý do cuối chỉ chạy khi cùng phiên có ít nhất một ảnh `khay_trong_vat_la` làm nền, nên mỗi phiên hãy chụp vài ảnh khay trống. Script chạy trong vùng cắt đã lưu (`roi.json`). Phần kiểm tra bằng mắt ở mục 5 vẫn cần: script không nhận ra ảnh nằm nhầm thư mục lớp, hay ảnh có tay nếu tay không chạm mép.
+`python tools/loc_anh.py --raw D:/Project/smart-tool-data/dataset_raw --chi-bao` in danh sách ảnh nên loại; bỏ `--chi-bao` thì ảnh được **chuyển** (không xóa) sang `D:/Project/smart-tool-data/dataset_raw/_loai/<lý do>/`, muốn giữ lại thì chép về thư mục lớp. Các lý do: `mo` (nhòe, so với các ảnh cùng lớp), `qua_toi`, `chay_sang`, `trung` (gần giống một ảnh trước trong cùng phiên), `khong_thay_vat` và `cham_mep` (vật hoặc tay chạm sát mép khung). Hai lý do cuối chỉ chạy khi cùng phiên có ít nhất một ảnh `khay_trong_vat_la` làm nền, nên mỗi phiên hãy chụp vài ảnh khay trống. Script chạy trong vùng cắt đã lưu (`roi.json`). Phần kiểm tra bằng mắt ở mục 5 vẫn cần: script không nhận ra ảnh nằm nhầm thư mục lớp, hay ảnh có tay nếu tay không chạm mép.
 
 ## 5b. Chụp ở nhà, không dựng được nền của trạm: ghép nền
 
@@ -112,17 +112,17 @@ Nhờ TV2 và TV3 kiểm chéo, mỗi người hai lớp, vì người chụp d�
 Cài một lần (môi trường riêng để không đụng gói khác):
 
 ```
-python -m venv D:/model_tach_nen/venv
-D:/model_tach_nen/venv/Scripts/python -m pip install onnxruntime-directml numpy pillow
+python -m venv D:/Project/smart-tool-data/model_tach_nen/venv
+D:/Project/smart-tool-data/model_tach_nen/venv/Scripts/python -m pip install onnxruntime-directml numpy pillow
 ```
 
-Tải `BiRefNet-general-epoch_244.onnx` (khoảng 930 MB) từ https://github.com/danielgatis/rembg/releases/tag/v0.0.0 vào `D:/model_tach_nen/birefnet/`. Đã thử trên RTX 3060: khoảng 1 giây một ảnh.
+Tải `BiRefNet-general-epoch_244.onnx` (khoảng 930 MB) từ https://github.com/danielgatis/rembg/releases/tag/v0.0.0 vào `D:/Project/smart-tool-data/model_tach_nen/birefnet/`. Đã thử trên RTX 3060: khoảng 1 giây một ảnh.
 
-1. Chụp dụng cụ trên nền nào cũng được, càng trơn và khác màu dụng cụ càng tách sạch. Chép vào `D:/anh_dt/<lớp>`, rồi `python tools/nhap_anh.py --src D:/anh_dt/kim_cat --lop kim_cat --chia 3 --out D:/dataset_raw` cho từng lớp dụng cụ.
-2. Chạy `python tools/loc_anh.py --raw D:/dataset_raw` **trước khi** nhập lớp khay trống (nền mỗi nơi một khác nên không dùng làm nền so sánh được). Sau đó mở thư mục từng lớp, bỏ ảnh chụp lỡ (không có dụng cụ): script không nhận ra hết.
-3. Nền của trạm là tấm formex trắng (đặt trên module cân). Tạo nền giả formex gần sạch kèm nền đủ kiểu: `python tools/tao_nen_formex.py` (ra `D:/anh_dt/nen`; cần bản quét bụi, xước CC0 của ambientCG.com trong `D:/anh_dt/_nguon_nen`). Có ảnh khay trống chụp từ camera trạm thì chép thêm vào `nen`. Chụp khoảng 30 ảnh vật lạ vào `D:/anh_dt/khay_trong_vat_la` rồi nhập bằng `nhap_anh.py ... --lop khay_trong_vat_la --chia 3`.
-4. `D:/model_tach_nen/venv/Scripts/python tools/ghep_nen.py --raw D:/dataset_raw --nen D:/anh_dt/nen --out D:/dataset_ghep`. Chỉ phiên train được ghép thêm (mặc định 2 ảnh ghép cho mỗi ảnh thật); phiên val và test giữ ảnh thật. Muốn chạy lại thì xóa `D:/dataset_ghep` trước.
-5. `python tools/chia_tap.py --raw D:/dataset_ghep --out D:/dataset_ai`, rồi tải `dataset.zip` lên Colab.
+1. Chụp dụng cụ trên nền nào cũng được, càng trơn và khác màu dụng cụ càng tách sạch. Chép vào `D:/Project/smart-tool-data/anh_dt/<lớp>`, rồi `python tools/nhap_anh.py --src D:/Project/smart-tool-data/anh_dt/kim_cat --lop kim_cat --chia 3 --out D:/Project/smart-tool-data/dataset_raw` cho từng lớp dụng cụ.
+2. Chạy `python tools/loc_anh.py --raw D:/Project/smart-tool-data/dataset_raw` **trước khi** nhập lớp khay trống (nền mỗi nơi một khác nên không dùng làm nền so sánh được). Sau đó mở thư mục từng lớp, bỏ ảnh chụp lỡ (không có dụng cụ): script không nhận ra hết.
+3. Nền của trạm là tấm formex trắng (đặt trên module cân). Tạo nền giả formex gần sạch kèm nền đủ kiểu: `python tools/tao_nen_formex.py` (ra `D:/Project/smart-tool-data/anh_dt/nen`; cần bản quét bụi, xước CC0 của ambientCG.com trong `D:/Project/smart-tool-data/anh_dt/_nguon_nen`). Có ảnh khay trống chụp từ camera trạm thì chép thêm vào `nen`. Chụp khoảng 30 ảnh vật lạ vào `D:/Project/smart-tool-data/anh_dt/khay_trong_vat_la` rồi nhập bằng `nhap_anh.py ... --lop khay_trong_vat_la --chia 3`.
+4. `D:/Project/smart-tool-data/model_tach_nen/venv/Scripts/python tools/ghep_nen.py --raw D:/Project/smart-tool-data/dataset_raw --nen D:/Project/smart-tool-data/anh_dt/nen --out D:/Project/smart-tool-data/dataset_ghep`. Chỉ phiên train được ghép thêm (mặc định 2 ảnh ghép cho mỗi ảnh thật); phiên val và test giữ ảnh thật. Muốn chạy lại thì xóa `D:/Project/smart-tool-data/dataset_ghep` trước.
+5. `python tools/chia_tap.py --raw D:/Project/smart-tool-data/dataset_ghep --out D:/Project/smart-tool-data/dataset_ai`, rồi tải `dataset.zip` lên Colab.
 
 ## 6. Chia tập
 
@@ -137,7 +137,7 @@ dataset/
   test/<lớp>/...
 ```
 
-Có thể chia tự động: `python tools/chia_tap.py --raw D:/dataset_raw --out D:/dataset_ai`. Phiên có số lớn nhất vào `test`, lớn thứ hai vào `val`, còn lại vào `train`; script in bảng số ảnh theo tập và tạo `D:/dataset_ai/dataset.zip` để tải lên Colab. Chỉ sao chép, không xóa ảnh gốc. TV5 chép ảnh vào ba thư mục này rồi giao cho TV1. Tập test chỉ được dùng một lần ở cuối để báo kết quả, không dùng để chọn model.
+Có thể chia tự động: `python tools/chia_tap.py --raw D:/Project/smart-tool-data/dataset_raw --out D:/Project/smart-tool-data/dataset_ai`. Phiên có số lớn nhất vào `test`, lớn thứ hai vào `val`, còn lại vào `train`; script in bảng số ảnh theo tập và tạo `D:/Project/smart-tool-data/dataset_ai/dataset.zip` để tải lên Colab. Chỉ sao chép, không xóa ảnh gốc. TV5 chép ảnh vào ba thư mục này rồi giao cho TV1. Tập test chỉ được dùng một lần ở cuối để báo kết quả, không dùng để chọn model.
 
 Sau khi hệ thống lắp xong, chụp thêm một tập kiểm thử riêng (khoảng 30 ảnh mỗi lớp, điều kiện hơi khác: người khác đặt đồ, ánh sáng khác một chút) để đo độ chính xác thực tế (việc kiểm thử AI ở tuần 5).
 

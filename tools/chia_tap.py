@@ -1,5 +1,5 @@
 # Chia ảnh đã chụp thành train / val / test THEO PHIÊN rồi nén thành dataset.zip cho notebook Colab (pi/ai/train_colab.ipynb).
-# Chạy: python tools/chia_tap.py --raw D:/dataset_raw --out D:/dataset_ai
+# Chạy: python tools/chia_tap.py --raw D:/Project/smart-tool-data/dataset_raw --out D:/Project/smart-tool-data/dataset_ai
 # Phiên có số lớn nhất vào test, lớn thứ hai vào val, còn lại vào train (cùng số phiên cho mọi lớp). Chỉ sao chép, không xóa ảnh gốc.
 import argparse
 import json

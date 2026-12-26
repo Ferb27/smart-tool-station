@@ -1,5 +1,5 @@
 # Nhập ảnh chụp tay bằng app máy ảnh vào đúng tên, đúng thư mục lớp (cùng quy ước với chup_anh.py).
-# Chạy: python tools/nhap_anh.py --src D:/tu_dt/kim_cat --lop kim_cat --phien 1 --out D:/dataset_raw
+# Chạy: python tools/nhap_anh.py --src D:/Project/smart-tool-data/tu_dt/kim_cat --lop kim_cat --phien 1 --out D:/Project/smart-tool-data/dataset_raw
 # Thu nhỏ cạnh dài về 1024 px, xoay đúng theo EXIF. Không xóa ảnh gốc.
 # --chia 3: chia ảnh (theo thứ tự tên = thứ tự chụp) thành 3 đoạn liền nhau, ghi vào phiên p, p+1, p+2.
 import argparse

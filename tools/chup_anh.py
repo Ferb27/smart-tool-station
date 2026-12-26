@@ -1,5 +1,5 @@
 # Chụp ảnh huấn luyện AI từ điện thoại (IP Webcam) và lưu đúng tên, đúng thư mục lớp.
-# Chạy: python tools/chup_anh.py --url http://192.168.1.131:8080 --lop kim_cat --phien 1 --out D:/dataset_raw
+# Chạy: python tools/chup_anh.py --url http://192.168.1.131:8080 --lop kim_cat --phien 1 --out D:/Project/smart-tool-data/dataset_raw
 # Enter = chụp một ảnh; x = xóa ảnh vừa chụp; q = thoát. Chỉ dùng thư viện chuẩn.
 import argparse
 import re

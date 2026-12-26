@@ -1,7 +1,7 @@
 # Ghép nền: tách dụng cụ khỏi ảnh chụp ở nhà rồi dán lên nhiều nền, góc, cỡ khác nhau để model khỏi học theo nền.
-# Chạy: python tools/ghep_nen.py --raw D:/dataset_raw --nen D:/anh_dt/nen --out D:/dataset_ghep
+# Chạy: python tools/ghep_nen.py --raw D:/Project/smart-tool-data/dataset_raw --nen D:/Project/smart-tool-data/anh_dt/nen --out D:/Project/smart-tool-data/dataset_ghep
 #       (dùng python của môi trường đã cài onnxruntime-directml)
-#       python tools/chia_tap.py --raw D:/dataset_ghep --out D:/dataset_ai
+#       python tools/chia_tap.py --raw D:/Project/smart-tool-data/dataset_ghep --out D:/Project/smart-tool-data/dataset_ai
 # Cần: pip install onnxruntime-directml numpy pillow (card đồ họa; không có thì onnxruntime, chậm hơn nhiều),
 # và BiRefNet-general-epoch_244.onnx (~930 MB, github.com/danielgatis/rembg/releases/tag/v0.0.0).
 # Chỉ các phiên TRAIN được ghép thêm. Phiên val/test (hai số lớn nhất, như chia_tap.py) giữ nguyên ảnh thật.
@@ -205,11 +205,11 @@ def tu_kiem_tra():
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     p = argparse.ArgumentParser()
-    p.add_argument("--raw", default="D:/dataset_raw", help="ảnh thật đã nhập (tools/nhap_anh.py)")
-    p.add_argument("--nen", default="D:/anh_dt/nen", help="ảnh các loại nền trống")
-    p.add_argument("--out", default="D:/dataset_ghep")
+    p.add_argument("--raw", default="D:/Project/smart-tool-data/dataset_raw", help="ảnh thật đã nhập (tools/nhap_anh.py)")
+    p.add_argument("--nen", default="D:/Project/smart-tool-data/anh_dt/nen", help="ảnh các loại nền trống")
+    p.add_argument("--out", default="D:/Project/smart-tool-data/dataset_ghep")
     p.add_argument("--he-so", type=int, default=2, help="số ảnh ghép từ mỗi ảnh thật của phiên train")
-    p.add_argument("--model", default="D:/model_tach_nen/birefnet/BiRefNet-general-epoch_244.onnx")
+    p.add_argument("--model", default="D:/Project/smart-tool-data/model_tach_nen/birefnet/BiRefNet-general-epoch_244.onnx")
     p.add_argument("--card", type=int, help="số card DirectML; BiRefNet cần gần 12 GB nên bị treo (887A0006) thì chọn card không nối màn hình")
     p.add_argument("--selftest", action="store_true")
     a = p.parse_args()
@@ -220,7 +220,7 @@ def main():
         print(f"{lop:20s} ghép thêm {dem.get(lop, 0)}")
     if hong:
         print(f"Tách nền hỏng {len(hong)} ảnh (vẫn giữ ảnh gốc), ví dụ: " + ", ".join(f.name for f in hong[:5]))
-    print(f"Xong. Chạy tiếp: python tools/chia_tap.py --raw {a.out} --out D:/dataset_ai")
+    print(f"Xong. Chạy tiếp: python tools/chia_tap.py --raw {a.out} --out D:/Project/smart-tool-data/dataset_ai")
 
 
 if __name__ == "__main__":

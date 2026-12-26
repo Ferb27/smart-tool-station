@@ -1,6 +1,6 @@
 # Trang web chụp ảnh huấn luyện: xem trước camera điện thoại, chọn lớp và phiên, bấm nút (hoặc phím cách) để chụp.
 # Chạy trên máy tính cùng Wi-Fi với điện thoại:
-#   python tools/chup_anh_web.py --url http://192.168.1.131:8080 --out D:/dataset_raw
+#   python tools/chup_anh_web.py --url http://192.168.1.131:8080 --out D:/Project/smart-tool-data/dataset_raw
 # rồi mở http://localhost:8765. Cùng quy ước tên và thư mục với tools/chup_anh.py. Chỉ dùng thư viện chuẩn.
 import argparse
 import json

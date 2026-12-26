@@ -1,0 +1,55 @@
+MACH PHAY CNC 2 MAT DONG, KHONG MA LO - 100 x 120 mm - TRAM DUNG CU T07 (ban 6)
+===========================================================================
+Cho nguoi lam mach thu cong (phay CNC, hai mat dong, khong ma lo).
+
+GOI GOM
+- gerber/m-B_Cu.gbl         mat dong DUOI (mat hang linh kien cam tu mat tren, han o mat duoi)
+- gerber/m-F_Cu.gtl         mat dong TREN (it day, chi de noi tat cac cho giao nhau)
+- gerber/m-Edge_Cuts.gm1    vien bo 100 x 120 mm
+- gerber/m.drl              file khoan (tat ca cac lo, ke ca 4 lo vit M3 3,2 mm o 4 goc va 8 lo via)
+- gerber/m-F_Silkscreen.gto in lua mat tren (chi de tham khao khi hang linh kien)
+- pdf/mat_duoi_B_Cu_nhin_tu_duoi.pdf  mat duoi, DA LAT GUONG (hinh nhu nhin vat that tu duoi len), in 1:1
+- pdf/mat_tren_F_Cu_nhin_tu_tren.pdf  mat tren, khong lat guong, in 1:1
+- pdf/tong_hop_mau.pdf, xem_truoc_mau.png  anh mau: xanh = mat duoi, do = mat tren
+- du_an_kicad/              du an KiCad (mo duoc, chay DRC)
+
+LUAT DA DUNG LAM BO TRI (KiCad DRC 0 loi, 0 sai khac so voi so do)
+- duong tin hieu 0,6 mm, khe 0,4 mm; 3V3 rong 1,0 mm; 5V va GND rong 1,2 mm
+- dien tich thua mat duoi do dong GND (khong do dong mat tren)
+- via 1,6 mm, lo 0,8 mm
+- mep dong cach vien it nhat 1,0 mm
+
+QUY TAC HAN (RAT QUAN TRONG: khong ma lo nen mat tren khong tu noi voi mat duoi)
+1. MAT DUOI: han TAT CA chan linh kien.
+2. MAT TREN: chi han them o cac chan cua dien tro (R), tu gom 100 nF (C2,C4..C13), diode (D1,D2),
+   transistor S8050 (Q1,Q2) va cau chi PTC (F1). Cac chan nay co day mat tren (neu co).
+   BAT BUOC han mat tren (cac chan nay CHI co day o mat tren, mat duoi khong co gi):
+     Q1 chan 1 (E, GND)            Q2 chan 1 (E, GND), Q2 chan 3 (C, den khay)
+     R14 chan 1 va 2               R15 chan 1 va 2
+     C5 chan 1 (VIN_5V)            C11 chan 2 (GND)      C12 chan 1 (+5V)      C13 chan 2 (GND)
+   Neu khong han mat tren o cac chan nay thi mach HO. Phay mat tren phai THANG HANG voi lo khoan:
+   neu muon chac hon, hoi nguoi lam ve do lech khi lat phoi; khong chac thi bao lai de doi thanh day nhay.
+3. KHONG han mat tren o: de cam ESP32, header, domino nguon, tu hoa (C1,C3,C14,C15), coi BZ1.
+   Mat tren quanh cac chan nay duoc tu choi day (da cam day mat tren cach chan >= 1,2 mm).
+4. VIA: tat ca 8 via ben duoi la lo 0,8 mm khoan san. Xo mot doan day dong cung 0,5-0,6 mm, han ca
+   hai mat. Via nam o cac vi tri (x, y) tinh tu goc TREN-TRAI cua mach, don vi mm:
+   (41,3 ; 63,7) 3V3        (49,7 ; 29,1) GND       (54,7 ; 63,6) GND
+   (62,9 ; 32,6) RC522_SS   (66,7 ; 16,7) RC522_SS
+   (72,3 ; 56,7) LAMP_CATHODE
+   (77,7 ; 84,5) RC522_RST  (82,7 ; 78,8) RC522_RST
+   (Tren file KiCad via la cac vong tron tren day mau do + xanh.)
+
+LAP RAP
+- Linh kien cam o mat TREN, nhin mat tren ra ben ngoai. Mat DUOI (co day) quay vao thanh hop.
+- Gan vao hop bang 4 tru do M3 cao 5-8 mm qua 4 lo o goc, khong dan truc tiep.
+- Chan S8050 trong file duoc gia dinh la E-B-C: DO BANG DONG HO truoc khi han.
+
+TRUOC KHI PHAY (5 phut, khong ton tien)
+1. In pdf/tong_hop_mau.pdf ra giay A4, ty le 100% (khong "fit to page"), dat ESP32 + RC522 + OLED + HX711 that len xem co khop lo khong.
+   Dac biet do bang thuoc kep khoang cach hai hang chan cua ESP32 that: file dang dung 25,4 mm (tam hang nay toi tam hang kia).
+2. Do chan S8050 bang dong ho (thang diode): file gia dinh E-B-C nhin tu mat phang (mat phang huong ve ban).
+3. Hoi nguoi lam: co chay do phang (autoleveling) khong; do lech khi lat phoi hai mat.
+
+CHUA KIEM
+- chua mo Gerber bang phan mem cua nguoi lam, chua kiem chieu cao linh kien, chua thu lap module that
+- nhieu nhan in lua chong len chan hoac len nhau (chi la nhan in, khong anh huong dong)

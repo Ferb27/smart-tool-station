@@ -64,7 +64,7 @@ markmap:
   - Pi 4 nguồn riêng 5,1 V - 3 A
   - Ước tính: chờ 168 mA, làm việc 616 mA, đỉnh 1184 mA
 - Thiết kế và hàn
-  - KiCad (Duy), `Duy_tra_ket_qua/`, ERC báo không lỗi
+  - KiCad (Duy), `hardware/kicad/`, ERC báo không lỗi
   - Hình bố trí 1:1 `docs/BoTriTamDong.pdf`
   - Hướng dẫn hàn `docs/HuongDanHanTamDong.pdf`
   - Tính linh kiện nhỏ `docs/TinhToanLinhKienNho.xlsx`

@@ -10,7 +10,7 @@ from openpyxl.formatting.rule import FormulaRule
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "..", "docs", "TinhToanLinhKienNho.xlsx")
-NET = os.path.join(HERE, "..", "Duy_tra_ket_qua", "kicad_t07_output", "TramDungCu_T07.net")
+NET = os.path.join(HERE, "..", "hardware", "kicad", "TramDungCu_T07.net")
 
 # ---------- 1. Tham số: (khóa, tên, giá trị, đơn vị, loại, nguồn/ghi chú) ----------
 PARAMS = [
@@ -322,7 +322,7 @@ for i, (grp, val, label, line, buy, note) in enumerate(BOM, 2):
     for c, v in enumerate(vals, 1):
         x = wb2.cell(i, c, v); x.font = BLUE if c in (3, 4) else N; x.border = box; x.alignment = wrap
 n_end = len(BOM) + 1
-wb2.cell(n_end + 2, 1, "SL mua tính theo số con thực sự có trong danh sách linh kiện (gói điện trở: 10 con mỗi giá trị). Nguồn số vị trí: netlist Duy_tra_ket_qua/kicad_t07_output/TramDungCu_T07.net, đọc khi chạy script.").font = N
+wb2.cell(n_end + 2, 1, "SL mua tính theo số con thực sự có trong danh sách linh kiện (gói điện trở: 10 con mỗi giá trị). Nguồn số vị trí: netlist hardware/kicad/TramDungCu_T07.net, đọc khi chạy script.").font = N
 for col, w in zip("ABCDEFGH", (34, 18, 14, 16, 9, 12, 16, 60)):
     wb2.column_dimensions[col].width = w
 

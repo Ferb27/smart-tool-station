@@ -1,7 +1,7 @@
 # Tạo ảnh nền cho tools/ghep_nen.py: tấm formex trắng gần sạch (khay đặt trên module cân) và,
 # cùng số lượng, nền đủ kiểu (trơn, sọc, ô, loang, hình khối, giấy có chữ) để model bớt dựa vào nền.
 # Đo 26/12: nền chăn lạ (243 ảnh mỏ lết) chỉ formex đúng 67-72 %, thêm nền đủ kiểu đúng 91-93 %.
-# Chạy: python tools/tao_nen_formex.py --map D:/anh_dt/_nguon_nen --out D:/anh_dt/nen
+# Chạy: python tools/tao_nen_formex.py --map D:/Project/smart-tool-data/anh_dt/_nguon_nen --out D:/Project/smart-tool-data/anh_dt/nen
 # --map: bản quét bụi, xước CC0 của ambientCG.com (SurfaceImperfections014-016, Scratches003), ảnh Color 1K.
 # shortcut: màu và độ bẩn chọn theo mắt; khi có ảnh khay trống chụp từ camera trạm thì dùng ảnh đó thay.
 import argparse
@@ -105,8 +105,8 @@ def da_dang(so):
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     p = argparse.ArgumentParser()
-    p.add_argument("--map", default="D:/anh_dt/_nguon_nen")
-    p.add_argument("--out", default="D:/anh_dt/nen")
+    p.add_argument("--map", default="D:/Project/smart-tool-data/anh_dt/_nguon_nen")
+    p.add_argument("--out", default="D:/Project/smart-tool-data/anh_dt/nen")
     p.add_argument("--so", type=int, default=60, help="số ảnh mỗi loại (formex, đủ kiểu)")
     a = p.parse_args()
     bui = sorted(Path(a.map).glob("SurfaceImperfections*.jpg"))
