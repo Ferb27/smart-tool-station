@@ -20,6 +20,7 @@ Cách chụp, đặt tên, duyệt và chia tập ảnh: `docs/HuongDanChupAnh.m
 ## Công cụ trong thư mục này
 
 - `train_colab.ipynb` (T23): notebook Colab so MobileNetV2 hệ số 0,5 và 1,0, xuất TFLite FP32 và INT8, in kích thước và độ chính xác trên tập `val`. **Chưa chạy lần nào** (chưa có ảnh). EfficientNet-Lite0 chưa có sẵn trong Keras nên chưa cài vào notebook, xem ghi chú trong đó. File được sinh từ `make_notebook.py` (sửa ô ở đó rồi chạy lại).
+- `train.py`: huấn luyện MobileNetV2 1,0 trên máy có GPU (WSL), cùng cấu hình với notebook, lưu thêm `model.keras`; lệnh cài và chạy ở đầu file. Đã chạy thử 5 lớp ngày 24/12.
 - `evaluate.py` (T39, T40): đo độ chính xác, ma trận nhầm lẫn, "tin nhầm" (đoán sai mà độ tin cậy ≥ 0,8), thời gian 100 lần và RAM thêm; so được nhiều model một lần, xuất bảng markdown:
 
 ```powershell

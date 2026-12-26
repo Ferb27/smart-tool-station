@@ -109,12 +109,19 @@ Nhờ TV2 và TV3 kiểm chéo, mỗi người hai lớp, vì người chụp d�
 
 `tools/ghep_nen.py` tách dụng cụ khỏi ảnh rồi dán lên nhiều nền, góc và cỡ khác nhau, để mô hình không dựa vào nền mà đoán. Cách này giảm rủi ro chứ không bảo đảm: điểm test trên ảnh chụp ở nhà sẽ cao hơn thực tế.
 
-Cài một lần: `pip install onnxruntime`, tải `isnet-general-use.onnx` (khoảng 170 MB) từ https://github.com/danielgatis/rembg/releases/tag/v0.0.0 vào `D:/model_tach_nen/`.
+Cài một lần (môi trường riêng để không đụng gói khác):
 
-1. Chụp dụng cụ trên nền nào cũng được, càng trơn và khác màu dụng cụ càng tách sạch. Chép vào `D:/anh_tho/<lớp>`, rồi `python tools/nhap_anh.py --src D:/anh_tho/kim_cat --lop kim_cat --chia 3 --out D:/dataset_raw` cho từng lớp dụng cụ.
+```
+python -m venv D:/model_tach_nen/venv
+D:/model_tach_nen/venv/Scripts/python -m pip install onnxruntime-directml numpy pillow
+```
+
+Tải `BiRefNet-general-epoch_244.onnx` (khoảng 930 MB) từ https://github.com/danielgatis/rembg/releases/tag/v0.0.0 vào `D:/model_tach_nen/birefnet/`. Đã thử trên RTX 3060: khoảng 1 giây một ảnh.
+
+1. Chụp dụng cụ trên nền nào cũng được, càng trơn và khác màu dụng cụ càng tách sạch. Chép vào `D:/anh_dt/<lớp>`, rồi `python tools/nhap_anh.py --src D:/anh_dt/kim_cat --lop kim_cat --chia 3 --out D:/dataset_raw` cho từng lớp dụng cụ.
 2. Chạy `python tools/loc_anh.py --raw D:/dataset_raw` **trước khi** nhập lớp khay trống (nền mỗi nơi một khác nên không dùng làm nền so sánh được). Sau đó mở thư mục từng lớp, bỏ ảnh chụp lỡ (không có dụng cụ): script không nhận ra hết.
-3. Chụp ảnh nền trống (bàn, sàn, giấy, vải, cả cái chăn hay mặt đã dùng ở bước 1): khoảng 30 ảnh trở lên vào `D:/anh_tho/nen`, và khoảng 30 ảnh ở chỗ khác vào `D:/anh_tho/khay_trong_vat_la` rồi nhập bằng `nhap_anh.py ... --lop khay_trong_vat_la --chia 3`.
-4. `python tools/ghep_nen.py --raw D:/dataset_raw --nen D:/anh_tho/nen --out D:/dataset_ghep`. Chỉ phiên train được ghép thêm (mặc định 3 ảnh ghép cho mỗi ảnh thật); phiên val và test giữ ảnh thật. Muốn chạy lại thì xóa `D:/dataset_ghep` trước.
+3. Nền của trạm là tấm formex trắng (đặt trên module cân). Tạo nền giả formex gần sạch kèm nền đủ kiểu: `python tools/tao_nen_formex.py` (ra `D:/anh_dt/nen`; cần bản quét bụi, xước CC0 của ambientCG.com trong `D:/anh_dt/_nguon_nen`). Có ảnh khay trống chụp từ camera trạm thì chép thêm vào `nen`. Chụp khoảng 30 ảnh vật lạ vào `D:/anh_dt/khay_trong_vat_la` rồi nhập bằng `nhap_anh.py ... --lop khay_trong_vat_la --chia 3`.
+4. `D:/model_tach_nen/venv/Scripts/python tools/ghep_nen.py --raw D:/dataset_raw --nen D:/anh_dt/nen --out D:/dataset_ghep`. Chỉ phiên train được ghép thêm (mặc định 2 ảnh ghép cho mỗi ảnh thật); phiên val và test giữ ảnh thật. Muốn chạy lại thì xóa `D:/dataset_ghep` trước.
 5. `python tools/chia_tap.py --raw D:/dataset_ghep --out D:/dataset_ai`, rồi tải `dataset.zip` lên Colab.
 
 ## 6. Chia tập

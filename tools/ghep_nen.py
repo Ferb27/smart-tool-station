@@ -1,7 +1,9 @@
 # Ghép nền: tách dụng cụ khỏi ảnh chụp ở nhà rồi dán lên nhiều nền, góc, cỡ khác nhau để model khỏi học theo nền.
-# Chạy: python tools/ghep_nen.py --raw D:/dataset_raw --nen D:/anh_tho/nen --out D:/dataset_ghep
+# Chạy: python tools/ghep_nen.py --raw D:/dataset_raw --nen D:/anh_dt/nen --out D:/dataset_ghep
+#       (dùng python của môi trường đã cài onnxruntime-directml)
 #       python tools/chia_tap.py --raw D:/dataset_ghep --out D:/dataset_ai
-# Cần: pip install onnxruntime, và isnet-general-use.onnx (github.com/danielgatis/rembg/releases/tag/v0.0.0).
+# Cần: pip install onnxruntime-directml numpy pillow (card đồ họa; không có thì onnxruntime, chậm hơn nhiều),
+# và BiRefNet-general-epoch_244.onnx (~930 MB, github.com/danielgatis/rembg/releases/tag/v0.0.0).
 # Chỉ các phiên TRAIN được ghép thêm. Phiên val/test (hai số lớn nhất, như chia_tap.py) giữ nguyên ảnh thật.
 import argparse
 import shutil
@@ -19,16 +21,27 @@ NGANG, CAO = 1024, 576   # 16:9 như khung camera của trạm
 KHAY = "khay_trong_vat_la"
 
 
-def tai_model(duong_dan):
-    """Trả hàm tach(ảnh RGB) -> mặt nạ L cùng cỡ. Tiền xử lý theo rembg (isnet-general-use)."""
+def tai_model(duong_dan, card=None):
+    """Trả hàm tach(ảnh RGB) -> mặt nạ L cùng cỡ. Tiền xử lý theo rembg (BiRefNet)."""
     import onnxruntime
-    phien = onnxruntime.InferenceSession(str(duong_dan), providers=["CPUExecutionProvider"])
+    o = onnxruntime.SessionOptions()
+    o.enable_mem_pattern = False   # DirectML yêu cầu
+    o.execution_mode = onnxruntime.ExecutionMode.ORT_SEQUENTIAL
+    # gộp đồ thị làm BiRefNet lỗi 887A0001 trên DirectML
+    o.add_session_config_entry("ep.dml.disable_graph_fusion", "1")
+    o.graph_optimization_level = onnxruntime.GraphOptimizationLevel.ORT_ENABLE_BASIC
+    co = onnxruntime.get_available_providers()
+    phien = onnxruntime.InferenceSession(str(duong_dan), o, providers=[
+        (p, {"device_id": card}) if card is not None and p.startswith("Dml") else p
+        for p in ("DmlExecutionProvider", "CPUExecutionProvider") if p in co])
+    print("Tách nền chạy bằng", phien.get_providers()[0], flush=True)
     ten_vao = phien.get_inputs()[0].name
 
     def tach(im):
         a = np.asarray(im.resize((1024, 1024), Image.Resampling.LANCZOS)).astype(np.float32)
-        a = a / max(a.max(), 1e-6) - 0.5
-        ra = phien.run(None, {ten_vao: a.transpose(2, 0, 1)[None]})[0][0, 0]
+        a = (a / max(a.max(), 1e-6) - (0.485, 0.456, 0.406)) / (0.229, 0.224, 0.225)
+        ra = phien.run(None, {ten_vao: a.transpose(2, 0, 1)[None].astype(np.float32)})[0][0, 0]
+        ra = 1 / (1 + np.exp(-ra))
         ra = (ra - ra.min()) / max(ra.max() - ra.min(), 1e-6)
         return Image.fromarray((ra * 255).astype(np.uint8)).resize(im.size, Image.Resampling.LANCZOS)
     return tach
@@ -39,7 +52,7 @@ def cat_vat(f, tach):
     im = ImageOps.exif_transpose(Image.open(f)).convert("RGB")
     mat_na = tach(im)
     dac = mat_na.point(lambda p: 255 if p > 128 else 0)
-    if not 0.005 < np.asarray(dac).mean() / 255 < 0.6:
+    if not 0.002 < np.asarray(dac).mean() / 255 < 0.6:
         return None
     vat = im.convert("RGBA")
     vat.putalpha(mat_na)
@@ -54,8 +67,8 @@ def nen_tu_tao(rng):
 
 
 def lay_nen(kho, rng):
-    """Cắt ngẫu nhiên một khung 16:9 từ ảnh nền; 30 % (hoặc khi chưa có ảnh nền) dùng nền máy tự tạo."""
-    if not kho or rng.random() < 0.3:
+    """Cắt ngẫu nhiên một khung 16:9 từ ảnh nền; 10 % (hoặc khi chưa có ảnh nền) dùng nền máy tự tạo."""
+    if not kho or rng.random() < 0.1:
         return nen_tu_tao(rng)
     im = ImageOps.exif_transpose(Image.open(kho[rng.integers(len(kho))])).convert("RGB")
     w, h = im.size
@@ -121,12 +134,13 @@ def ghep(raw, thu_muc_nen, out, he_so, tach, seed=0):
         for s, files in theo_phien.items():
             if s in train and int(files[-1].stem[-3:]) + len(files) * he_so > 999:
                 raise SystemExit(f"{lop} phiên {s}: vượt 999 ảnh, giảm --he-so")
+    for lop, theo_phien in goc.items():
+        for s, files in theo_phien.items():
             for f in files:
                 (out / lop).mkdir(parents=True, exist_ok=True)
                 shutil.copy2(f, out / lop / f.name)
 
     kho = sorted(f for f in thu_muc_nen.glob("*") if f.suffix.lower() in (".jpg", ".jpeg", ".png"))
-    kho += [f for s in train for f in goc[KHAY].get(s, [])]   # không lấy nền từ phiên val/test
     rng = np.random.default_rng(seed)
     dem, hong, so = {}, [], {}
 
@@ -192,15 +206,16 @@ def main():
     sys.stdout.reconfigure(encoding="utf-8")
     p = argparse.ArgumentParser()
     p.add_argument("--raw", default="D:/dataset_raw", help="ảnh thật đã nhập (tools/nhap_anh.py)")
-    p.add_argument("--nen", default="D:/anh_tho/nen", help="ảnh các loại nền trống")
+    p.add_argument("--nen", default="D:/anh_dt/nen", help="ảnh các loại nền trống")
     p.add_argument("--out", default="D:/dataset_ghep")
-    p.add_argument("--he-so", type=int, default=3, help="số ảnh ghép từ mỗi ảnh thật của phiên train")
-    p.add_argument("--model", default="D:/model_tach_nen/isnet-general-use.onnx")
+    p.add_argument("--he-so", type=int, default=2, help="số ảnh ghép từ mỗi ảnh thật của phiên train")
+    p.add_argument("--model", default="D:/model_tach_nen/birefnet/BiRefNet-general-epoch_244.onnx")
+    p.add_argument("--card", type=int, help="số card DirectML; BiRefNet cần gần 12 GB nên bị treo (887A0006) thì chọn card không nối màn hình")
     p.add_argument("--selftest", action="store_true")
     a = p.parse_args()
     if a.selftest:
         return tu_kiem_tra()
-    dem, hong = ghep(Path(a.raw), Path(a.nen), Path(a.out), a.he_so, tai_model(a.model))
+    dem, hong = ghep(Path(a.raw), Path(a.nen), Path(a.out), a.he_so, tai_model(a.model, a.card))
     for lop in TIEN_TO:
         print(f"{lop:20s} ghép thêm {dem.get(lop, 0)}")
     if hong:
