@@ -2,6 +2,8 @@
 
 Ngày 26/12/2026. **Đã đo trên Pi 4 của nhóm** (Rev 1.5, 1,8 GHz, Debian 13, Python 3.13.5, `ai-edge-litert` 2.4.1, backend và Mosquitto đang chạy rảnh).
 
+> Các phép đo dưới đây làm trên model 5 lớp còn có kìm bấm cos. Ngày 26/12 nhóm bỏ món này, trạm còn 6 lớp; số tốc độ vẫn dùng được, model thì phải train lại.
+
 ## Kết luận
 
 - **Không cần tối ưu model vì tốc độ.** Model đang dùng (1.0 @224 INT8, 4 luồng) suy luận **14,2 ms** (p95 14,4), mục tiêu ≤ 500 ms. XNNPACK có được dùng.
@@ -62,8 +64,22 @@ Cùng dữ liệu `D:\Project\smart-tool-data\dataset_ai_nen2`, 5 lớp, 3 seed 
 Đọc bảng này cẩn thận:
 - Tập test sạch đúng 840/840 ở mọi biến thể (riêng 1.0 @160 FP32 là 839), nên không phân biệt được gì.
 - Phép thử khó chỉ đo "nhận ra mỏ lết trên một nền lạ". Thứ tự 0.35 > 1.0 > 0.5 cho thấy còn nhiều may rủi. Đã dùng nó để so biến thể thì nó không còn là tập kiểm thử sạch.
-- **Không đưa các model 5 lớp này vào backend:** backend ánh xạ đầu ra theo 7 lớp nên sẽ đọc sai tên lớp. Vì vậy cũng chưa chạy `evaluate.py` với chúng.
+- **Không đưa các model 5 lớp này vào backend:** backend ánh xạ đầu ra theo danh sách lớp của trạm (nay 6 lớp) nên sẽ đọc sai tên lớp. Vì vậy cũng chưa chạy `evaluate.py` với chúng.
 - Nếu sau này đổi sang 0.75 hay cỡ 192/160 thì backend không phải sửa (đọc cỡ ảnh từ model).
+
+## Đã thử tăng phóng/thu và dịch ảnh: không dùng
+
+Ngày 26/12, cùng dữ liệu 5 lớp, 3 seed mỗi bản, model INT8, số là trung bình 3 seed. `RandomZoom(0.1)` là bản đang dùng; "vừa" = zoom (-0,1; 0,5) + dịch 0,1; "mạnh" = zoom (-0,1; 1,0) + dịch 0,15 (số dương là thu nhỏ, viền lấp bằng phản chiếu).
+
+| Phép thử | Đang dùng | Vừa | Mạnh |
+|---|---|---|---|
+| Mỏ lết nền chăn lạ, đúng / 243 | **221** | 189 | 167 |
+| Vật cỡ 12 - 25 % khung trên nền formex mới, đúng / 200 | 163 | 167 | 176 |
+| Ảnh test thu còn 1/2, đúng / 200 | 189 | 193 | 195 |
+| Ảnh test thu còn 1/3, đúng / 200 | 134 | 127 | 120 |
+| Test sạch, đúng / 840 | 840 | 840 | 840 |
+
+Được thêm nhiều nhất 13/200 ở vật nhỏ, mất 54/243 ở nền lạ, nên giữ `RandomZoom(0.1)`. Chưa tách riêng ảnh hưởng của zoom, dịch và kiểu lấp viền. Nếu ảnh trạm cho thấy vật quá nhỏ: hạ giá điện thoại, hoặc nới cỡ vật lúc ghép (`ghep_mot` trong `tools/ghep_nen.py`, đang 25 - 75 %), chưa thử. Script và model: `D:\Project\smart-tool-data\model_ai\phong_thu\`.
 
 ## Đối chiếu số người khác (MobileNetV2 1.0 @224)
 
@@ -110,9 +126,9 @@ ssh TEN@192.168.1.2 "cd /tmp/do_ai && ~/tram-venv/bin/python do_pi.py cho_pi/a10
 
 - Cho các model 5 lớp xem 885 ảnh **nền trống** (nền ghép, chưa từng train): khoảng 98 % bị đoán là `nhip`, và khoảng 90 % số ảnh có độ tin ≥ 0,8 (bản 1.0 @224).
 - Lý do: `val/` không có `khay_trong_vat_la` nên `train.py` bỏ qua 885 ảnh của lớp này.
-- Cần: ảnh thật từ camera trạm cho **cả 7 lớp** (không chỉ lớp vật lạ, kẻo model phân biệt "ảnh thật / ảnh ghép" thay vì vật), và thêm nhiều vật lạ thật vào lớp đó ([Outlier Exposure](https://arxiv.org/abs/1812.04606)).
+- Cần: ảnh thật từ camera trạm cho **cả 6 lớp** (không chỉ lớp vật lạ, kẻo model phân biệt "ảnh thật / ảnh ghép" thay vì vật), và thêm nhiều vật lạ thật vào lớp đó ([Outlier Exposure](https://arxiv.org/abs/1812.04606)).
 - Độ tin softmax một mình không đủ để từ chối ([Hendrycks và Gimpel](https://arxiv.org/abs/1610.02136)). Backend còn đối chiếu khối lượng với món đang mượn, nên đoán sai thường dẫn tới từ chối hơn là nhận nhầm. Cách chấm [energy score](https://arxiv.org/abs/2010.03759) là việc để sau.
-- Sau khi có model 7 lớp: chạy `evaluate.py` ngay trên Pi, vì INT8 trên x86 có thể ra hơi khác trên ARM ([Cruz Romero 2026](https://arxiv.org/abs/2607.23227)).
+- Sau khi có model 6 lớp: chạy `evaluate.py` ngay trên Pi, vì INT8 trên x86 có thể ra hơi khác trên ARM ([Cruz Romero 2026](https://arxiv.org/abs/2607.23227)).
 
 ---
 

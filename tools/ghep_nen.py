@@ -1,9 +1,11 @@
-# Ghép nền: tách dụng cụ khỏi ảnh chụp ở nhà rồi dán lên nhiều nền, góc, cỡ khác nhau để model khỏi học theo nền.
+# Ghép nền: tách dụng cụ (và vật lạ) khỏi ảnh chụp ở nhà rồi dán lên nhiều nền, góc, cỡ khác nhau để model khỏi học theo nền.
+# Lớp khay trống / vật lạ: khoảng 2/3 là vật lạ ghép, còn lại là nền trống; nền chỉ lấy từ --nen (và nền máy tự tạo).
 # Chạy: python tools/ghep_nen.py --raw D:/Project/smart-tool-data/dataset_raw --nen D:/Project/smart-tool-data/anh_dt/nen --out D:/Project/smart-tool-data/dataset_ghep
 #       (dùng python của môi trường đã cài onnxruntime-directml)
 #       python tools/chia_tap.py --raw D:/Project/smart-tool-data/dataset_ghep --out D:/Project/smart-tool-data/dataset_ai
 # Cần: pip install onnxruntime-directml numpy pillow (card đồ họa; không có thì onnxruntime, chậm hơn nhiều),
 # và BiRefNet-general-epoch_244.onnx (~930 MB, github.com/danielgatis/rembg/releases/tag/v0.0.0).
+# Ảnh nền tên khay*: tự tìm vùng khay (lưu ở <nen>/khung/) và chỉ đặt vật trong lòng khay.
 # Chỉ các phiên TRAIN được ghép thêm. Phiên val/test (hai số lớn nhất, như chia_tap.py) giữ nguyên ảnh thật.
 import argparse
 import shutil
@@ -54,6 +56,11 @@ def cat_vat(f, tach):
     dac = mat_na.point(lambda p: 255 if p > 128 else 0)
     if not 0.002 < np.asarray(dac).mean() / 255 < 0.6:
         return None
+    # ảnh chụp trong khay: máy tách hay lấy cả khay (mảng sáng, không màu) -> bỏ, chỉ giữ ảnh gốc
+    # shortcut: vật trắng (phấn, tẩy) cũng bị bỏ, khi có vật lạ trắng thì cần kiểm khác
+    hsv = np.asarray(im.convert("HSV"))[np.asarray(dac) > 0]
+    if ((hsv[:, 2] > 130) & (hsv[:, 1] < 40)).mean() > 0.5:
+        return None
     vat = im.convert("RGBA")
     vat.putalpha(mat_na)
     return vat.crop(dac.getbbox())
@@ -66,19 +73,52 @@ def nen_tu_tao(rng):
     return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
 
 
-def lay_nen(kho, rng):
-    """Cắt ngẫu nhiên một khung 16:9 từ ảnh nền; 10 % (hoặc khi chưa có ảnh nền) dùng nền máy tự tạo."""
-    if not kho or rng.random() < 0.1:
-        return nen_tu_tao(rng)
-    im = ImageOps.exif_transpose(Image.open(kho[rng.integers(len(kho))])).convert("RGB")
-    w, h = im.size
-    rong = min(w, h * 16 / 9) * rng.uniform(0.5, 1.0)
+def khung_cua(f):
+    """Mặt nạ vùng khay của một ảnh nền (chỉ ảnh tên khay* mới có)."""
+    return f.parent / "khung" / (f.stem + ".png")
+
+
+def cat_khay(im, khung, rng):
+    """Cắt khung 16:9 chứa trọn khay, khay chiếm phần lớn ảnh như lúc demo. Trả (ảnh, mặt nạ)."""
+    hop = lambda m: m.point(lambda p: 255 if p > 128 else 0).getbbox()
+    trai, tren, phai, duoi = hop(khung)
+    if duoi - tren > phai - trai:   # khay dọc: xoay cho nằm ngang
+        im, khung = im.rotate(90, expand=True), khung.rotate(90, expand=True)
+        trai, tren, phai, duoi = hop(khung)
+    rong = max(phai - trai, (duoi - tren) * 16 / 9) * rng.uniform(1.0, 1.3)
     cao = rong * 9 / 16
-    x, y = rng.uniform(0, w - rong), rng.uniform(0, h - cao)
-    im = im.resize((NGANG, CAO), box=(x, y, x + rong, y + cao))
-    if rng.random() < 0.5:
-        im = ImageOps.mirror(im)
-    return ImageOps.flip(im) if rng.random() < 0.5 else im
+    x = (trai + phai - rong) / 2 + rng.uniform(-0.5, 0.5) * (rong - (phai - trai))
+    y = (tren + duoi - cao) / 2 + rng.uniform(-0.5, 0.5) * (cao - (duoi - tren))
+    le = int(max(0, -x, -y, x + rong - im.width, y + cao - im.height)) + 1   # thiếu thì kéo dài mép giấy
+    im = Image.fromarray(np.pad(np.asarray(im), ((le, le), (le, le), (0, 0)), mode="edge"))
+    khung = Image.fromarray(np.pad(np.asarray(khung), le))
+    o = (x + le, y + le, x + le + rong, y + le + cao)
+    return im.resize((NGANG, CAO), box=o), khung.resize((NGANG, CAO), box=o)
+
+
+def lay_nen(kho, rng):
+    """(ảnh nền 16:9, mặt nạ khay hoặc None). 10 % (hoặc khi chưa có ảnh nền) là nền máy tự tạo;
+    còn lại 75 % lấy ảnh khay nếu có."""
+    if not kho or rng.random() < 0.1:
+        return nen_tu_tao(rng), None
+    khay = [f for f in kho if khung_cua(f).is_file()]
+    khac = [f for f in kho if f not in khay]
+    nhom = khay if khay and (not khac or rng.random() < 0.75) else khac
+    f = nhom[rng.integers(len(nhom))]
+    im = ImageOps.exif_transpose(Image.open(f)).convert("RGB")
+    khung = None
+    if f in khay:
+        im, khung = cat_khay(im, Image.open(khung_cua(f)).convert("L"), rng)
+    else:
+        w, h = im.size
+        rong = min(w, h * 16 / 9) * rng.uniform(0.5, 1.0)
+        cao = rong * 9 / 16
+        x, y = rng.uniform(0, w - rong), rng.uniform(0, h - cao)
+        im = im.resize((NGANG, CAO), box=(x, y, x + rong, y + cao))
+    for lat in (ImageOps.mirror, ImageOps.flip):
+        if rng.random() < 0.5:
+            im, khung = lat(im), khung and lat(khung)
+    return im, khung
 
 
 def meo(vat, rng, muc=0.12):
@@ -101,15 +141,30 @@ def doi_mau(im, rng):
     return ImageEnhance.Color(im).enhance(rng.uniform(0.8, 1.2))
 
 
-def ghep_mot(vat, nen, rng):
+def ghep_mot(vat, nen, rng, khung=None):
     v = meo(vat, rng)
     if rng.random() < 0.5:
         v = ImageOps.mirror(v)
     v = v.rotate(rng.uniform(0, 360), Image.Resampling.BICUBIC, expand=True)
     v = v.crop(v.getbbox())
-    k = min(rng.uniform(0.25, 0.75) * NGANG / max(v.size), 0.95 * NGANG / v.width, 0.95 * CAO / v.height)
-    v = v.resize((max(1, int(v.width * k)), max(1, int(v.height * k))), Image.Resampling.LANCZOS)
-    x, y = int(rng.integers(0, NGANG - v.width + 1)), int(rng.integers(0, CAO - v.height + 1))
+    trong = None if khung is None else np.asarray(khung) > 128
+    if trong is None:
+        ys, xs, co = (0, CAO), (0, NGANG), rng.uniform(0.25, 0.75) * NGANG
+    else:   # cỡ và chỗ đặt tính theo khay
+        ys, xs = [(int(i.min()), int(i.max()) + 1) for i in np.nonzero(trong)]
+        co = rng.uniform(0.3, 0.8) * max(xs[1] - xs[0], ys[1] - ys[0])
+    for _ in range(30):
+        k = min(co / max(v.size), 0.95 * NGANG / v.width, 0.95 * CAO / v.height)
+        rong, cao = max(1, int(v.width * k)), max(1, int(v.height * k))
+        x = min(int(rng.integers(xs[0], max(xs[0], xs[1] - rong) + 1)), NGANG - rong)
+        y = min(int(rng.integers(ys[0], max(ys[0], ys[1] - cao) + 1)), CAO - cao)
+        if trong is None:
+            break
+        dac = np.asarray(v.getchannel("A").resize((rong, cao))) > 128
+        if (trong[y:y + cao, x:x + rong] & dac).sum() >= 0.9 * dac.sum():
+            break
+        co *= 0.95   # chưa lọt lòng khay: thu nhỏ, thử chỗ khác
+    v = v.resize((rong, cao), Image.Resampling.LANCZOS)
     a = v.getchannel("A").filter(ImageFilter.GaussianBlur(1))
     bong = Image.new("L", nen.size)
     bong.paste(a.point(lambda p: int(p * 0.4)), (x + int(rng.integers(-12, 13)), y + int(rng.integers(4, 17))))
@@ -130,9 +185,14 @@ def ghep(raw, thu_muc_nen, out, he_so, tach, seed=0):
     if len(phien) < 3:
         raise SystemExit(f"Cần ít nhất 3 phiên (chia train/val/test), mới có {phien}")
     train = phien[:-2]
+    dung_cu = [l for l in TIEN_TO if l != KHAY]
+    # số ảnh lớp khay trống / vật lạ của mỗi phiên = lớp dụng cụ đông nhất
+    muc_tieu = {s: max(len(goc[l].get(s, [])) * (1 + he_so) for l in dung_cu) for s in train}
     for lop, theo_phien in goc.items():
-        for s, files in theo_phien.items():
-            if s in train and int(files[-1].stem[-3:]) + len(files) * he_so > 999:
+        for s in train:
+            files = theo_phien.get(s, [])
+            them = muc_tieu[s] - len(files) if lop == KHAY else len(files) * he_so
+            if (int(files[-1].stem[-3:]) if files else 0) + them > 999:
                 raise SystemExit(f"{lop} phiên {s}: vượt 999 ảnh, giảm --he-so")
     for lop, theo_phien in goc.items():
         for s, files in theo_phien.items():
@@ -141,8 +201,18 @@ def ghep(raw, thu_muc_nen, out, he_so, tach, seed=0):
                 shutil.copy2(f, out / lop / f.name)
 
     kho = sorted(f for f in thu_muc_nen.glob("*") if f.suffix.lower() in (".jpg", ".jpeg", ".png"))
+    for f in kho:
+        if f.name.startswith("khay") and not khung_cua(f).is_file():
+            m = tach(ImageOps.exif_transpose(Image.open(f)).convert("RGB"))
+            if (np.asarray(m) > 128).mean() > 0.05:   # không thấy khay thì coi như nền thường
+                khung_cua(f).parent.mkdir(exist_ok=True)
+                m.save(khung_cua(f))
     rng = np.random.default_rng(seed)
     dem, hong, so = {}, [], {}
+
+    def ghep_len_nen(vat):
+        nen, khung = lay_nen(kho, rng)
+        return ghep_mot(vat, nen, rng, khung)
 
     def luu(im, lop, s):
         (out / lop).mkdir(parents=True, exist_ok=True)
@@ -152,23 +222,32 @@ def ghep(raw, thu_muc_nen, out, he_so, tach, seed=0):
         so[lop, s] += 1
         dem[lop] = dem.get(lop, 0) + 1
 
-    dung_cu = [l for l in TIEN_TO if l != KHAY]
+    def cac_vat(lop, s):
+        files = goc[lop].get(s, [])
+        for i, f in enumerate(files, 1):
+            vat = cat_vat(f, tach)
+            if vat is None:
+                hong.append(f)
+            else:
+                yield vat
+            if i % 20 == 0:
+                print(f"  {lop} phiên {s}: {i}/{len(files)}", flush=True)
+
     for lop in dung_cu:
         for s in train:
-            for i, f in enumerate(goc[lop].get(s, []), 1):
-                vat = cat_vat(f, tach)
-                if vat is None:
-                    hong.append(f)
-                    continue
+            for vat in cac_vat(lop, s):
                 for _ in range(he_so):
-                    luu(ghep_mot(vat, lay_nen(kho, rng), rng), lop, s)
-                if i % 20 == 0:
-                    print(f"  {lop} phiên {s}: {i}/{len(goc[lop][s])}", flush=True)
-    # lớp khay trống cũng phải thấy đủ loại nền, nếu không model coi "nền lạ" là có dụng cụ
+                    luu(ghep_len_nen(vat), lop, s)
+    # Lớp khay trống / vật lạ: vật lạ ghép như dụng cụ cho đủ 2/3, phần còn lại là nền trống
+    # (lớp này cũng phải thấy đủ loại nền, nếu không model coi "nền lạ" là có dụng cụ).
     for s in train:
-        muc_tieu = max(len(goc[l].get(s, [])) * (1 + he_so) for l in dung_cu)
-        for _ in range(muc_tieu - len(goc[KHAY].get(s, []))):
-            luu(doi_mau(lay_nen(kho, rng), rng), KHAY, s)
+        that = len(goc[KHAY].get(s, []))
+        vat_la = list(cac_vat(KHAY, s))
+        ghep_la = max(0, muc_tieu[s] * 2 // 3 - that) if vat_la else 0
+        for i in range(ghep_la):
+            luu(ghep_len_nen(vat_la[i % len(vat_la)]), KHAY, s)
+        for _ in range(muc_tieu[s] - that - ghep_la):
+            luu(doi_mau(lay_nen(kho, rng)[0], rng), KHAY, s)
     return dem, hong
 
 
@@ -185,11 +264,17 @@ def tu_kiem_tra():
             anh.save(raw / "kim_cat" / f"kimcat_s{s:02d}_001.jpg")
         Image.new("RGB", (640, 360)).save(raw / "kim_cat" / "kimcat_s01_002.jpg")   # không có vật đỏ -> tách hỏng
 
+        (raw / KHAY).mkdir()
+        for s in (1, 2, 3):
+            anh.save(raw / KHAY / f"lachay_s{s:02d}_001.jpg")   # vật lạ
+
         def tach(im):
             a = np.asarray(im).astype(int)
             return Image.fromarray(((a[..., 0] - a[..., 1] > 80) * 255).astype(np.uint8))
         dem, hong = ghep(raw, nen, d / "out", 2, tach)
-        assert dem == {"kim_cat": 2, KHAY: 6}, dem
+        assert dem == {"kim_cat": 2, KHAY: 5}, dem
+        moi = [np.asarray(Image.open(f)).astype(int) for f in (d / "out" / KHAY).glob("lachay_s01_*.jpg") if f.name != "lachay_s01_001.jpg"]
+        assert sum((a[..., 0] - a[..., 1] > 60).mean() > 0.01 for a in moi) == 3, "3 ảnh có vật lạ ghép, 2 ảnh nền trống"
         assert [f.name for f in hong] == ["kimcat_s01_002.jpg"], hong
         ten = sorted(f.name for f in (d / "out" / "kim_cat").iterdir())
         assert ten == [f"kimcat_s01_00{i}.jpg" for i in (1, 2, 3, 4)] + ["kimcat_s02_001.jpg", "kimcat_s03_001.jpg"], ten
@@ -199,6 +284,24 @@ def tu_kiem_tra():
             raise AssertionError("phải từ chối ghi đè thư mục đã có dữ liệu")
         except SystemExit:
             pass
+        # nền khay: tìm được vùng khay, vật ghép nằm trong đó
+        khay = Image.new("RGB", (900, 1200), (200, 200, 200))
+        khay.paste((150, 0, 0), (150, 300, 750, 900))
+        khay.save(nen / "khay_1.jpg")
+        ghep(raw, nen, d / "out2", 1, tach)
+        assert khung_cua(nen / "khay_1.jpg").is_file()
+        rng = np.random.default_rng(0)
+        vat = Image.new("RGBA", (300, 80), (0, 0, 255, 255))
+        for _ in range(20):
+            anh, khung = lay_nen([nen / "khay_1.jpg"], rng)
+            if khung is None:
+                continue
+            a = np.asarray(ghep_mot(vat, anh, rng, khung)).astype(int)
+            xanh = a[..., 2] - a[..., 0] > 100
+            assert xanh.any() and (np.asarray(khung) > 128)[xanh].mean() > 0.85, "vật phải nằm trong lòng khay"
+        # tách dính cả khay (mảng trắng xám) thì bỏ
+        Image.new("RGB", (640, 360), (200, 200, 200)).save(d / "khay_dinh.jpg")
+        assert cat_vat(d / "khay_dinh.jpg", lambda im: Image.fromarray(np.pad(np.full((100, 100), 255, np.uint8), ((100, 160), (100, 440))))) is None
     print("tu kiem tra dat")
 
 

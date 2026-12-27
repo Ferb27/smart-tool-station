@@ -1,6 +1,6 @@
 # Hướng dẫn chụp ảnh huấn luyện AI
 
-Dành cho TV4 (chụp, việc T21) và TV5 (duyệt, việc T22). Mục tiêu: bộ ảnh để TV1 huấn luyện mô hình phân loại 7 lớp. **Không cần vẽ khung hay dùng phần mềm gán nhãn**: ảnh nằm trong thư mục nào thì ảnh có nhãn đó.
+Dành cho TV4 (chụp, việc T21) và TV5 (duyệt, việc T22). Mục tiêu: bộ ảnh để TV1 huấn luyện mô hình phân loại 6 lớp. **Không cần vẽ khung hay dùng phần mềm gán nhãn**: ảnh nằm trong thư mục nào thì ảnh có nhãn đó.
 
 ## 1. Nguyên tắc
 
@@ -11,10 +11,10 @@ Nếu không dựng được nền và giá như trạm thật (chụp ở nhà)
 | Giữ cố định (không đổi trong cả đợt chụp) | Thay đổi giữa các phiên |
 |---|---|
 | Đúng điện thoại sẽ dùng khi demo | Vị trí vật trên khay (giữa, lệch trái, phải, trước, sau) |
-| Giá đỡ điện thoại: độ cao và góc nhìn xuống khay (đánh dấu vị trí giá bằng băng keo) | Hướng đặt vật (xoay nhiều góc) |
+| Tripod giữ điện thoại: độ cao và góc nhìn xuống khay (đánh dấu vị trí giá bằng băng keo) | Hướng đặt vật (xoay nhiều góc) |
 | Khay và nền khay, một màu | Ánh sáng phòng (bật hoặc tắt đèn trần, gần cửa sổ hay không) |
 | Đèn khay bật khi chụp | Cách xếp pin (1 - 4 cell) |
-| Độ phân giải ảnh, chế độ chụp (không dùng HDR, filter, zoom) | |
+| Độ phân giải ảnh, chế độ chụp (không dùng HDR, filter) | |
 
 Tắt khóa màn hình, giữ ứng dụng camera ở nền trước. Nếu ứng dụng IP camera có lấy nét tự động thì để nguyên chế độ đó như khi demo.
 
@@ -24,17 +24,16 @@ Mỗi lớp **ít nhất 150 ảnh**, chia thành **ít nhất 5 phiên**, mỗi
 
 Một phiên là một lần dựng lại khay: đổi ánh sáng phòng, đặt lại vật, đổi cách bày. Trong một phiên, đổi vị trí và hướng vật sau mỗi vài ảnh.
 
-## 3. Bảy lớp cần chụp
+## 3. Sáu lớp cần chụp
 
 | Thư mục | Chụp gì | Lưu ý |
 |---|---|---|
 | `kim_cat` | Kìm cắt, một cái trên khay | Xoay nhiều hướng, cả mặt trên lẫn nghiêng, kìm mở và kìm khép |
-| `kim_bam_cos` | Kìm bấm cos | Như kìm cắt; hai loại này dễ nhầm nhau, chụp kỹ |
 | `bo_tua_vit` | Bộ tua vít (cả bộ) | Nếu bộ gồm nhiều món rời, đặt đủ bộ như lúc trả thật |
 | `mo_let` | Mỏ lết 6 inch (150 mm), một cái trên khay | Xoay nhiều hướng, cả mặt ngửa lẫn úp; chụp cả lúc hàm khép và lúc vặn hàm mở rộng; hình dáng dài dễ nhầm với kìm nên đừng chỉ chụp cán |
 | `nhip` | Nhíp | Vật nhỏ, đặt đủ gần giữa khay và cả mép khay |
-| `pin_18650` | 1, 2, 3, 4 cell | Mỗi số lượng khoảng 1/4 số ảnh; xếp song song, chồng, cách nhau, lệch hướng |
-| `khay_trong_vat_la` | Khay trống, điện thoại, ví, chìa khóa, bút, ví dụ vật cá nhân khác | Khay trống chiếm khoảng 1/3 số ảnh; vật lạ không được là dụng cụ trong 6 lớp kia |
+| `pin_aa` | 1, 2, 3, 4 cell | Mỗi số lượng khoảng 1/4 số ảnh; xếp song song, chồng, cách nhau, lệch hướng |
+| `khay_trong_vat_la` | Khay trống, điện thoại, ví, chìa khóa, bút, ví dụ vật cá nhân khác | Khay trống chiếm khoảng 1/3 số ảnh; vật lạ không được là dụng cụ trong 5 lớp kia |
 
 Mỗi ảnh chỉ có **một loại** vật phẩm (trừ lớp pin có nhiều cell, và lớp vật lạ có thể có vài vật).
 
@@ -45,14 +44,13 @@ Mỗi lớp chụp 6 phiên, mỗi phiên 30 ảnh (dư khoảng 20 % so với m
 | Lớp | Cách bày trong 30 ảnh của một phiên | Lưu ý riêng |
 |---|---|---|
 | `kim_cat` | 6 vị trí (giữa, bốn góc, sát mép) × 5 hướng (0°, 45°, 90°, 135°, 180°); nửa số ảnh kìm khép, nửa kìm mở; vài ảnh nằm nghiêng trên cạnh | Chụp cả hai mặt (úp, ngửa). Giữ phần cán và phần lưỡi cùng nằm trong khung |
-| `kim_bam_cos` | Giống kìm cắt: cùng 6 vị trí, 5 hướng, khép và mở | Hai lớp kìm dễ nhầm nhau: chụp rõ phần đầu kìm (lưỡi cắt so với hàm có khuôn ép cos), đừng chỉ chụp cán |
 | `bo_tua_vit` | Cả bộ trong hộp (đóng và mở); cả bộ bày rời cạnh nhau; cán nằm sấp; vài ảnh có 1 - 2 cây lệch ra ngoài | Bày đúng như lúc trả thật. Nếu lúc trả luôn để trong hộp thì phần lớn ảnh là hộp |
 | `mo_let` | 6 vị trí × 5 hướng; nửa số ảnh hàm khép, nửa hàm mở rộng (vặn núm); cả mặt ngửa (thấy chữ 6"-150mm) lẫn mặt úp; vài ảnh nằm nghiêng trên cạnh | Phần hàm và núm vặn là chỗ để phân biệt với kìm, nên giữ cả đầu mỏ lết trong khung. Màu kim loại xám sẫm dễ chìm vào nền tối: dùng nền sáng |
 | `nhip` | 6 vị trí × 5 hướng, cả vị trí sát mép; nhíp khép và nhíp hơi hé | Vật nhỏ và mảnh: giá phải đủ thấp để nhíp chiếm đủ lớn trong ảnh, nên kiểm tra ảnh mẫu trước khi chụp cả đợt |
-| `pin_18650` | 1, 2, 3, 4 cell, mỗi số khoảng 7 - 8 ảnh: song song sát nhau, cách nhau, chồng lên, chéo nhau; đầu cực lúc hướng lên, lúc úp | Một cell dễ bị nhầm với "vật lạ": chụp nhiều ảnh 1 cell ở nhiều hướng |
+| `pin_aa` | 1, 2, 3, 4 cell, mỗi số khoảng 7 - 8 ảnh: song song sát nhau, cách nhau, chồng lên, chéo nhau; đầu cực lúc hướng lên, lúc úp | Một cell dễ bị nhầm với "vật lạ": chụp nhiều ảnh 1 cell ở nhiều hướng. Trộn đủ hãng và màu pin AA sẽ dùng thật; một viên AA nặng gần bằng nhíp nên chỉ camera phân biệt được |
 | `khay_trong_vat_la` | 10 ảnh khay trống (đổi sáng, có bóng đổ nhẹ, có bụi hoặc một ít vụn giấy); 20 ảnh vật lạ: điện thoại, ví, chìa khóa, bút, kẹp giấy, chai nhỏ, thẻ nhựa (bọc kín, không để lộ thông tin) | Vật lạ **không được** là kìm, tua vít, nhíp hay pin. Một ảnh có thể có hai ba vật lạ |
 
-Thứ tự chụp gợi ý: kim_cat, kim_bam_cos, bo_tua_vit, mo_let, nhip, pin_18650, rồi khay_trong_vat_la. Mỗi lần chỉ đổi một lớp, để dụng cụ các lớp khác ra khỏi khung.
+Thứ tự chụp gợi ý: kim_cat, bo_tua_vit, mo_let, nhip, pin_aa, rồi khay_trong_vat_la. Mỗi lần chỉ đổi một lớp, để dụng cụ các lớp khác ra khỏi khung.
 
 ### Chụp bằng script thay vì chụp tay
 
@@ -77,11 +75,10 @@ Chụp lớp nào thì lưu thẳng vào thư mục lớp đó, ngay từ đầu
 ```
 dataset_raw/
   kim_cat/        kimcat_s01_001.jpg  kimcat_s01_002.jpg ... kimcat_s05_030.jpg
-  kim_bam_cos/    kimbam_s01_001.jpg ...
   bo_tua_vit/     tuavit_s01_001.jpg ...
   mo_let/         molet_s01_001.jpg ...
   nhip/           nhip_s01_001.jpg ...
-  pin_18650/      pin_s01_001.jpg ...
+  pin_aa/      pin_s01_001.jpg ...
   khay_trong_vat_la/  lachay_s01_001.jpg ...
 ```
 
@@ -97,7 +94,7 @@ Mở từng thư mục bằng File Explorer, chế độ xem ảnh lớn. Xóa:
 - ảnh vật bị cắt mất một phần ở mép khung;
 - ảnh trùng gần giống nhau (chụp liền hai ba tấm cùng một vị trí, giữ một);
 - ảnh có dụng cụ của lớp khác lẫn vào (trừ lớp vật lạ);
-- ảnh nằm sai thư mục (kìm cắt nằm trong thư mục kìm bấm cos): chuyển về đúng thư mục.
+- ảnh nằm sai thư mục (kìm cắt nằm trong thư mục mỏ lết): chuyển về đúng thư mục.
 
 Nhờ TV2 và TV3 kiểm chéo, mỗi người hai lớp, vì người chụp dễ bỏ sót lỗi của chính mình. Sau khi duyệt vẫn phải còn **≥ 150 ảnh mỗi lớp**; thiếu thì quay lại chụp thêm một phiên.
 
@@ -107,7 +104,7 @@ Nhờ TV2 và TV3 kiểm chéo, mỗi người hai lớp, vì người chụp d�
 
 ## 5b. Chụp ở nhà, không dựng được nền của trạm: ghép nền
 
-`tools/ghep_nen.py` tách dụng cụ khỏi ảnh rồi dán lên nhiều nền, góc và cỡ khác nhau, để mô hình không dựa vào nền mà đoán. Cách này giảm rủi ro chứ không bảo đảm: điểm test trên ảnh chụp ở nhà sẽ cao hơn thực tế.
+`tools/ghep_nen.py` tách dụng cụ và vật lạ khỏi ảnh rồi dán lên nhiều nền, góc và cỡ khác nhau, để mô hình không dựa vào nền mà đoán. Cách này giảm rủi ro chứ không bảo đảm: điểm test trên ảnh chụp ở nhà sẽ cao hơn thực tế.
 
 Cài một lần (môi trường riêng để không đụng gói khác):
 
@@ -120,9 +117,11 @@ Tải `BiRefNet-general-epoch_244.onnx` (khoảng 930 MB) từ https://github.co
 
 1. Chụp dụng cụ trên nền nào cũng được, càng trơn và khác màu dụng cụ càng tách sạch. Chép vào `D:/Project/smart-tool-data/anh_dt/<lớp>`, rồi `python tools/nhap_anh.py --src D:/Project/smart-tool-data/anh_dt/kim_cat --lop kim_cat --chia 3 --out D:/Project/smart-tool-data/dataset_raw` cho từng lớp dụng cụ.
 2. Chạy `python tools/loc_anh.py --raw D:/Project/smart-tool-data/dataset_raw` **trước khi** nhập lớp khay trống (nền mỗi nơi một khác nên không dùng làm nền so sánh được). Sau đó mở thư mục từng lớp, bỏ ảnh chụp lỡ (không có dụng cụ): script không nhận ra hết.
-3. Nền của trạm là tấm formex trắng (đặt trên module cân). Tạo nền giả formex gần sạch kèm nền đủ kiểu: `python tools/tao_nen_formex.py` (ra `D:/Project/smart-tool-data/anh_dt/nen`; cần bản quét bụi, xước CC0 của ambientCG.com trong `D:/Project/smart-tool-data/anh_dt/_nguon_nen`). Có ảnh khay trống chụp từ camera trạm thì chép thêm vào `nen`. Chụp khoảng 30 ảnh vật lạ vào `D:/Project/smart-tool-data/anh_dt/khay_trong_vat_la` rồi nhập bằng `nhap_anh.py ... --lop khay_trong_vat_la --chia 3`.
-4. `D:/Project/smart-tool-data/model_tach_nen/venv/Scripts/python tools/ghep_nen.py --raw D:/Project/smart-tool-data/dataset_raw --nen D:/Project/smart-tool-data/anh_dt/nen --out D:/Project/smart-tool-data/dataset_ghep`. Chỉ phiên train được ghép thêm (mặc định 2 ảnh ghép cho mỗi ảnh thật); phiên val và test giữ ảnh thật. Muốn chạy lại thì xóa `D:/Project/smart-tool-data/dataset_ghep` trước.
+3. Nền của trạm là tấm formex trắng (đặt trên module cân). Tạo nền giả formex gần sạch kèm nền đủ kiểu: `python tools/tao_nen_formex.py` (ra `D:/Project/smart-tool-data/anh_dt/nen`; cần bản quét bụi, xước CC0 của ambientCG.com trong `D:/Project/smart-tool-data/anh_dt/_nguon_nen`). Có ảnh khay trống chụp từ camera trạm thì chép thêm vào `nen`. Chụp khoảng 100 ảnh vật lạ (8 - 10 món: điện thoại, ví, chìa khóa, bút, kẹp giấy, chai nhỏ, thẻ nhựa đã che thông tin) trên nền trơn vào `D:/Project/smart-tool-data/anh_dt/khay_trong_vat_la` rồi nhập bằng `nhap_anh.py ... --lop khay_trong_vat_la --chia 3`.
+4. `D:/Project/smart-tool-data/model_tach_nen/venv/Scripts/python tools/ghep_nen.py --raw D:/Project/smart-tool-data/dataset_raw --nen D:/Project/smart-tool-data/anh_dt/nen --out D:/Project/smart-tool-data/dataset_ghep`. Chỉ phiên train được ghép thêm (mặc định 2 ảnh ghép cho mỗi ảnh thật); phiên val và test giữ ảnh thật. Lớp `khay_trong_vat_la` được cân bằng theo lớp dụng cụ đông nhất: khoảng 2/3 là vật lạ tách ra rồi ghép lên nền trong `nen`, còn lại là nền trống. Muốn chạy lại thì xóa `D:/Project/smart-tool-data/dataset_ghep` trước.
 5. `python tools/chia_tap.py --raw D:/Project/smart-tool-data/dataset_ghep --out D:/Project/smart-tool-data/dataset_ai`, rồi tải `dataset.zip` lên Colab.
+
+**Nền khay nhựa và bộ đo (người dùng chốt 27/12: đồ trả đặt trong khay nhựa trong, lót trắng bên dưới).** Vật chụp trên giấy trắng như trước, `ghep_nen.py` tách ra rồi dán lên nền; món trắng thì lót giấy màu cho tách sạch. Riêng pin AA chụp ngay trong khay vì lăn: một phần chụp gần chỉ thấy đáy khay (để tách được), phần còn lại chụp cao như demo. `ghep_nen.py` tự tìm vùng khay của ảnh nền tên `khay*` và chỉ đặt vật trong lòng khay. Chỉ cần thêm ảnh pin AA và vật lạ (bước 3); 4 dụng cụ cũ dùng lại ảnh đã chụp. Chụp khay trống trên giấy trắng, xoay nhiều hướng, vài kiểu sáng (đã có 53 ảnh) và khoảng 10 ảnh khay trống đúng như demo, chép vào `D:/Project/smart-tool-data/anh_dt/nen_formex` (chép vào `nen` trước khi ghép). Chụp bằng IP Webcam đúng như demo khoảng 20 ảnh mỗi lớp vào `D:/Project/smart-tool-data/anh_tram/test/<lớp>`: không train, chỉ để đo. Khi demo, zoom IP Webcam cho khay gần kín khung và để trống `CAMERA_CROP`.
 
 ## 6. Chia tập
 

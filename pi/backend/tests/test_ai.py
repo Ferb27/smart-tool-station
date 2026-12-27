@@ -130,6 +130,15 @@ def test_tflite_classifier_preprocess_and_decode(tmp_path):
     assert fake.seen.min() == 127                      # pixel 255 -> 127 (trừ 128)
 
 
+def test_tflite_model_with_other_class_list_raises(tmp_path):
+    class Cu(FakeInterpreter):
+        def get_tensor(self, i):
+            return np.zeros((1, len(ai.CLASSES) + 1), dtype=np.int8)     # model 7 lớp cũ
+    with pytest.raises(ai.AiError) as e:
+        ai.TfliteClassifier(tmp_path / "none.tflite", interpreter=Cu()).classify(make_jpeg((0, 0, 0)))
+    assert e.value.code == "model_missing"
+
+
 def test_tflite_missing_model_raises(tmp_path):
     clf = ai.TfliteClassifier(tmp_path / "none.tflite")
     assert not clf.ready
@@ -139,7 +148,7 @@ def test_tflite_missing_model_raises(tmp_path):
 
 
 def test_classes_match_dataset_folders():
-    assert ai.CLASSES == sorted(ai.CLASSES)            # Keras xếp lớp theo tên thư mục A-Z
+    assert ai.CLASSES == sorted(ai.CLASSES) and len(ai.CLASSES) == 6            # Keras xếp lớp theo tên thư mục A-Z
 
 
 def test_http_camera_rejects_non_jpeg(monkeypatch):
@@ -212,12 +221,12 @@ def test_api_classify_end_to_end(tmp_path):
     with TestClient(app) as client:
         login_manager(client)
         a = app.state.ai
-        a.camera, a.classifier, a.lamp_settle = FakeCamera(), FakeClassifier("pin_18650", 0.95), 0
+        a.camera, a.classifier, a.lamp_settle = FakeCamera(), FakeClassifier("pin_aa", 0.95), 0
         sent = []
         app.state.rules.publish = lambda topic, payload: sent.append((topic, payload))
         a.lamp = app.state.rules.lamp                   # đường thật: Rules.lamp -> _kiosk(lamp=...)
         r = client.post("/api/ai/classify", json={"eid": "E9-1"})
-        assert r.status_code == 200 and r.json()["label"] == "pin_18650"
+        assert r.status_code == 200 and r.json()["label"] == "pin_aa"
         assert [p["lamp"] for t, p in sent] == [1, 0] and all(t == "lab/kioskA/cmd" for t, p in sent)
         assert sent[0][1]["cid"] != sent[1][1]["cid"]
         img = client.get("/api/ai/image/E9-1")

@@ -1,7 +1,7 @@
 # Huấn luyện MobileNetV2 trên máy có GPU (WSL), cùng cấu hình với train_colab.ipynb.
 # Cài: python3 -m venv ~/venv-ai && ~/venv-ai/bin/pip install "tensorflow[and-cuda]" pillow
 # Chạy: ~/venv-ai/bin/python pi/ai/train.py --data /mnt/d/Project/smart-tool-data/dataset_ai/dataset --out /mnt/d/Project/smart-tool-data/model_ai
-# Lớp = các thư mục có trong val/ (đủ 7 lớp thì dùng được cho backend; ít hơn chỉ là bản chạy thử).
+# Lớp = các thư mục có trong val/ (đủ 6 lớp thì dùng được cho backend; ít hơn chỉ là bản chạy thử).
 # Ra: model.keras (train tiếp được), model_int8.tflite, model_fp32.tflite, lop.txt. Chỉ đọc train/ và val/, chưa đụng test/.
 import argparse
 import sys
