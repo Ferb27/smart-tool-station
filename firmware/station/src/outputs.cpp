@@ -62,6 +62,9 @@ void unlockBox() {
 
 bool boxIsUnlocked() { return unlocked; }
 
+// chỉ để tìm góc LOCK_ANGLE/OPEN_ANGLE lúc lắp hộp, không đổi trạng thái khóa
+void servoTest(int angle) { moveServo(constrain(angle, 0, 180)); }
+
 void lampSet(bool on) {
   lamp = on;
   digitalWrite(LAMP_PIN, on ? HIGH : LOW);

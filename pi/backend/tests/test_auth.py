@@ -142,7 +142,11 @@ def test_roles_are_separated(client):
                         ("post", "/api/tools/1/clear_fault"), ("post", "/api/users/1/enroll"),
                         ("post", "/api/ai/classify")]:
         assert getattr(s, method)(url).status_code == 403, url
-    assert s.post("/api/tools/1/fault").status_code == 200          # sinh viên được báo hỏng
+    assert s.post("/api/tools/1/fault").status_code == 403          # chưa mượn thì không báo hỏng được
+    client.app.state.db.execute("INSERT INTO transactions (user_id, tool_id, status, borrowed_at)"
+                                " SELECT id, 1, 'returned', 'x' FROM users WHERE mssv='20221234'")
+    assert s.post("/api/tools/1/fault").status_code == 200          # đã mượn: được báo hỏng
+    assert client.get("/docs").status_code == 404 and client.get("/openapi.json").status_code == 404
     assert client.post("/api/borrow", json={"tool_id": 1}).status_code == 403   # quản lý không mượn
 
 
@@ -301,3 +305,37 @@ def test_clear_debt_is_manager_only(client):
     assert client.post("/api/transactions/9999/clear_debt").status_code == 404
     assert client.post(f"/api/transactions/{tx}/clear_debt").json() == {"ok": True, "cleared": 1}
     assert client.app.state.db.query("SELECT debt_qty FROM transactions WHERE id=?", (tx,))[0]["debt_qty"] == 0
+
+
+def test_manual_return_is_manager_only(client):
+    login_manager(client)
+    uid = client.post("/api/users", json={"mssv": "20221234", "name": "Khoa", "pin": "123456"}).json()["id"]
+    tx = client.app.state.db.execute(
+        "INSERT INTO transactions (user_id, tool_id, qty, status) VALUES (?, 1, 1, 'borrowed')", (uid,))
+    s = student_client(client.app)
+    assert s.post(f"/api/transactions/{tx}/return").status_code == 403
+    assert client.post(f"/api/transactions/{tx}/return").json() == {"ok": True, "qty": 1}
+    assert client.post(f"/api/transactions/{tx}/return").status_code == 409
+
+
+def test_resolve_anomaly_is_manager_only(client):
+    login_manager(client)
+    uid = client.post("/api/users", json={"mssv": "20221234", "name": "Khoa", "pin": "123456"}).json()["id"]
+    tx = client.app.state.db.execute(
+        "INSERT INTO transactions (user_id, tool_id, qty, status) VALUES (?, 1, 1, 'anomaly')", (uid,))
+    s = student_client(client.app)
+    assert s.post(f"/api/transactions/{tx}/resolve/borrowed").status_code == 403
+    assert client.post(f"/api/transactions/{tx}/resolve/returned").status_code == 422
+    client.app.state.rules.job = {"started": float("inf")}              # hộp đang mở
+    assert client.post(f"/api/transactions/{tx}/resolve/borrowed").json()["detail"]["error"] == "busy"
+    client.app.state.rules.job = None
+    assert client.post(f"/api/transactions/{tx}/resolve/borrowed").json() == {"ok": True, "status": "borrowed"}
+    assert client.post(f"/api/transactions/{tx}/resolve/cancelled").status_code == 409
+
+
+def test_only_manager_changes_borrow_time(client):
+    assert client.post("/api/settings", json={"borrow_minutes": 5}).status_code == 401
+    login_manager(client)
+    assert client.post("/api/settings", json={"borrow_minutes": 0}).status_code == 422
+    assert client.post("/api/settings", json={"borrow_minutes": 5}).status_code == 200
+    assert client.get("/api/state").json()["borrow_minutes"] == 5

@@ -2,6 +2,7 @@
 // Gọi esp-mqtt chạy ở tác vụ riêng, nên lệnh nhận được chỉ xếp vào hàng đợi,
 // phần xử lý (LCD, servo...) làm trong netLoop() ở vòng loop chính.
 #include <WiFi.h>
+#include <ESPmDNS.h>
 #include <Preferences.h>
 #include <mqtt_client.h>
 #include "modules.h"
@@ -9,12 +10,17 @@
 #include "secrets.h"
 #include "version.h"
 
+#ifndef MQTT_MDNS_HOST
+#define MQTT_MDNS_HOST ""    // tên Pi trong secrets.h; rỗng thì chỉ dùng MQTT_URI
+#endif
+
 #define TOPIC_STATUS   "lab/ctrl/status"
 #define TOPIC_KIOSK_CMD "lab/kioskA/cmd"
 #define TOPIC_BOX_CMD   "lab/cabB/cmd"
 #define TOPIC_OTA       "lab/ctrl/ota"
 #define LCD_HOLD_MS 10000     // chữ backend gửi giữ 10 s rồi về màn hình chờ
 #define WIFI_RETRY_MS 10000   // mất Wi-Fi quá lâu thì gọi kết nối lại
+#define FIND_PI_MS 15000      // chưa nối được broker ngần này thì tìm lại Pi theo tên
 
 static esp_mqtt_client_handle_t client = nullptr;
 static EidGenerator *eid = nullptr;
@@ -26,6 +32,7 @@ static volatile bool mqttUp = false;
 static volatile bool justConnected = false;
 static unsigned bootCount = 0;
 static char lastUnlockCid[32] = "";      // lệnh unlock đang chờ, để báo ok:false nếu hết 30 s
+static char brokerUri[64] = MQTT_URI;
 
 struct Incoming {
   char topic[32];
@@ -74,13 +81,28 @@ void netInit() {
   WiFi.mode(WIFI_STA);
   WiFi.setHostname("tram-esp32");
   WiFi.setAutoReconnect(true);
+  WiFi.setSleep(true);           // modem sleep: sóng nghỉ giữa các nhịp beacon (mặc định của Arduino, ghi rõ)
   WiFi.begin(WIFI_SSID, WIFI_PASSWORD);          // không chờ: servo đã khóa từ đầu, cân và thẻ chạy tiếp
   Serial.printf("Wi-Fi: dang ket noi %s, boot #%u\n", WIFI_SSID, bootCount);
 }
 
+// Đổi mạng (ví dụ hotspot điện thoại) thì Pi đổi địa chỉ: hỏi <tên>.local. Trả true nếu địa chỉ vừa đổi.
+// Chờ tối đa 2 s, chỉ gọi lúc chưa nối được broker.
+static bool findBroker() {
+  if (!MQTT_MDNS_HOST[0]) return false;
+  IPAddress ip = MDNS.queryHost(MQTT_MDNS_HOST, 2000);
+  if ((uint32_t)ip == 0) return false;           // không thấy: giữ địa chỉ đang có
+  char uri[sizeof brokerUri];
+  snprintf(uri, sizeof uri, "mqtt://%s:1883", ip.toString().c_str());
+  if (strcmp(uri, brokerUri) == 0) return false;
+  strcpy(brokerUri, uri);
+  Serial.printf("Tim thay Pi: %s\n", brokerUri);
+  return true;
+}
+
 static void startMqtt() {
   esp_mqtt_client_config_t cfg = {};
-  cfg.uri = MQTT_URI;
+  cfg.uri = brokerUri;
   cfg.client_id = "esp32-tram";
   cfg.username = MQTT_USER;
   cfg.password = MQTT_PASSWORD;
@@ -127,10 +149,19 @@ static void handleIncoming(const Incoming &in) {
   if (strcmp(in.topic, TOPIC_OTA) == 0) { otaHandle(in.payload); return; }
   bool isBox = strcmp(in.topic, TOPIC_BOX_CMD) == 0;
   const char *ackTopic = isBox ? "lab/cabB/ack" : "lab/kioskA/ack";
-  // lệnh cân dạng chữ như trên Serial, để hiệu chuẩn khi không cắm USB; chỉ user backend publish được topic này
+  // lệnh dạng chữ (cân như trên Serial, "servo <góc>"), để thử khi không cắm USB; chỉ user backend publish được topic này
   String line = in.payload;
-  if (!isBox && (line == "weights" || line.startsWith("cal "))) {
-    String reply = scalesCommand(line);
+  if (!isBox && (line == "weights" || line == "temp" || line.startsWith("eco ") || line.startsWith("cal ") || line.startsWith("servo "))) {
+    String reply;
+    if (line.startsWith("servo ")) {
+      int angle = constrain(line.substring(6).toInt(), 0, 180);
+      servoTest(angle);
+      reply = String("servo ") + angle;
+    } else if (line == "temp" || line.startsWith("eco ")) {
+      reply = powerCommand(line);
+    } else {
+      reply = scalesCommand(line);
+    }
     Serial.println(reply);
     char b[200];
     snprintf(b, sizeof b, "{\"cid\":\"can\",\"ok\":true,\"msg\":\"%s\"}", reply.c_str());
@@ -165,9 +196,22 @@ void netLoop() {
     WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
   }
 
+  static unsigned long brokerOkAt = 0;
   if (!mqttStarted && WiFi.status() == WL_CONNECTED) {
     Serial.printf("Wi-Fi da noi, IP %s\n", WiFi.localIP().toString().c_str());
+    MDNS.begin("tram-esp32");
+    findBroker();
     startMqtt();
+    brokerOkAt = millis();
+  }
+  if (mqttUp) brokerOkAt = millis();
+  else if (mqttStarted && WiFi.status() == WL_CONNECTED && millis() - brokerOkAt >= FIND_PI_MS) {
+    if (findBroker()) {
+      esp_mqtt_client_stop(client);
+      esp_mqtt_client_set_uri(client, brokerUri);
+      esp_mqtt_client_start(client);
+    }
+    brokerOkAt = millis();
   }
   if (justConnected) {                           // vừa nối broker (kể cả nối lại)
     justConnected = false;

@@ -16,6 +16,6 @@ Mục tiêu: **không mở sai hộp, không ghi trùng, lỗi pin báo đúng.*
 
 ## Việc chưa có cách xử lý tự động (ghi nhận để báo cáo)
 
-- **Pi khởi động lại giữa lúc trả đồ** (hộp đang mở để cất đồ vào): giao dịch vẫn là `borrowed`, người đó sẽ bị coi là chưa trả dù đã cất. Quản lý cần xem hộp và hiện chưa có nút "ghi đã trả" thủ công trên web.
+- **Pi khởi động lại giữa lúc trả đồ** (hộp đang mở để cất đồ vào): giao dịch vẫn là `borrowed`, người đó bị coi là chưa trả dù đã cất. Hệ thống không tự đoán: quản lý kiểm hộp rồi bấm "Ghi đã trả" ở tab Giao dịch (kho được cộng lại; test `test_manual_return_after_restart_mid_return`). Web chưa có nút cho quản lý mở hộp.
 - **Pi khởi động lại giữa lúc mượn**: giao dịch thành `anomaly`, quản lý phải kiểm kho và sửa tay; kho không tự trừ.
 - Mất mạng giữa chừng không làm mất sự kiện đã gửi (QoS 1) nhưng sự kiện sinh ra **trước khi ESP32 nối được Wi-Fi** thì bị bỏ (đã ghi ở các điểm tồn đọng).

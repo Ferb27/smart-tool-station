@@ -90,6 +90,33 @@ void test_autozero_only_when_near_empty() {
   assert(fabsf(u.grams() - 3.0f) < 0.2f);
 }
 
+void test_boot_zero() {
+  Scale s = makeScale(); s.bootZeroG = BOOT_ZERO_G;
+  feed(s, 8.0f, 30, 0);
+  assert(fabsf(s.grams()) < 0.2f);                  // lệch 8 g lúc bật: đặt về 0
+  feed(s, 20.0f, 30, 0);
+  assert(fabsf(s.grams() - 12.0f) < 0.2f);          // chỉ một lần: vật đặt sau giữ nguyên (20 - 8)
+  Scale t = makeScale(); t.bootZeroG = BOOT_ZERO_G;
+  feed(t, 184.0f, 30, 0);
+  assert(fabsf(t.grams() - 184.0f) < 0.2f);         // vật nặng để sẵn: không xóa
+  feed(t, 10.0f, 30, 0);
+  assert(fabsf(t.grams() - 10.0f) < 0.2f);          // đã xét rồi, không đặt 0 nữa
+}
+
+void test_tray_heals_itself() {
+  Scale s = makeScale(); s.autoHeal = true;
+  feed(s, 22.0f, 600, 0);
+  assert(fabsf(s.grams() - 22.0f) < 0.2f);          // mới 1 phút: vẫn coi là vật trên khay
+  feed(s, 22.0f, 700, 0);
+  assert(fabsf(s.grams()) < 0.2f);                  // đứng yên quá 2 phút: đặt 0
+  feed(s, 0.0f, 80, 0);                             // lấy vật ra: số âm, 5 s sau đặt 0 lại
+  assert(fabsf(s.grams()) < 0.2f);
+  assert(s.calZeroRaw == ZERO);                     // điểm 0 hiệu chuẩn giữ nguyên
+  Scale box = makeScale();                          // hộp: đồ nằm lâu vẫn giữ nguyên
+  feed(box, 240.0f, 2000, 0);
+  assert(fabsf(box.grams() - 240.0f) < 0.2f);
+}
+
 void test_tray_reporter() {
   TrayReporter r;
   unsigned long t = 1000;
@@ -126,6 +153,8 @@ int main() {
   test_stable_after_step();
   test_noise_gives_resolution_under_1g();
   test_autozero_only_when_near_empty();
+  test_boot_zero();
+  test_tray_heals_itself();
   test_tray_reporter();
   test_box_reporter();
   puts("Tat ca test cua scale_logic dat");

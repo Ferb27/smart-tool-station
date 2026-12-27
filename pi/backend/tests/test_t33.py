@@ -59,6 +59,7 @@ def test_overdue_reminded_once_per_day(db):
     clock[0] += 2 * 3600                  # qua 24 giờ
     assert n.scan_overdue() == 1
     assert [a["kind"] for a in db.query("SELECT kind FROM alerts")] == ["overdue", "overdue"]
+    assert db.query("SELECT message FROM alerts")[0]["message"].endswith("hạn 09:00 ngày 06/12")
 
 
 def test_returned_not_reminded(db):
@@ -73,7 +74,7 @@ def test_send_pending_marks_sent_and_skips_no_ai(db):
     tg = Recorder()
     n = Notifier(db, {"telegram": tg}, clock=lambda: NOW)
     assert n.send_pending() == 1
-    assert "debt" in tg.sent[0][0]
+    assert tg.sent[0] == ("[Trạm dụng cụ] Trả thiếu", "m\n(09:59 ngày 06/12)")
     assert n.send_pending() == 0          # không gửi lại
 
 
@@ -174,3 +175,23 @@ def test_shutdown_needs_manager_confirm_and_idle_box(tmp_path):
         assert calls == [1]
         app.state.run_shutdown = lambda: 1                          # sudo từ chối
         assert client.post("/api/system/shutdown", json={"confirm": True}).status_code == 500
+
+
+def test_zero_box_needs_manager_idle_and_online(tmp_path):
+    app = create_app(db_path=str(tmp_path / "t.db"), mqtt_enabled=False, manager_hash=MANAGER_HASH)
+    with TestClient(app) as client:
+        assert client.post("/api/box/zero").status_code == 401
+        login_manager(client)
+        sent = []
+        app.state.mqtt = None
+        assert client.post("/api/box/zero").status_code == 503
+        app.state.mqtt = type("M", (), {"publish": lambda self, *a: sent.append(a), "stop": lambda self: None})()
+        assert client.post("/api/box/zero").status_code == 503      # ESP32 chưa online
+        app.state.state["status"] = {"value": "online"}
+        app.state.rules.job = {"mode": "borrow"}                    # hộp đang mở
+        assert client.post("/api/box/zero").status_code == 409
+        app.state.rules.job, app.state.rules.recheck = None, {"tx_id": 1}
+        assert sent == []
+        assert client.post("/api/box/zero").status_code == 200
+        assert sent == [("lab/kioskA/cmd", "cal zero box")]
+        assert app.state.rules.recheck is None                      # đổi điểm 0 không phải là lấy/trả đồ

@@ -85,10 +85,10 @@ static void testCidSeen() {
 static void testCellCounter() {
   CellCounter n;
   assert(n.update(500.0f, false) == 0);                // lần đầu: lấy mốc
-  assert(n.update(454.0f, true) == 1);                 // mở: đã lấy 1 cell (46 g)
-  assert(n.update(408.0f, true) == 2);                 // lấy thêm 1 cell
-  assert(n.update(408.0f, false) == 2);                // khóa lại: n = số cell đổi so với lần khóa trước
-  assert(n.update(408.0f, false) == 0);                // mốc mới là 408
+  assert(n.update(486.3f, true) == 1);                 // mở: đã lấy 1 viên (13,7 g)
+  assert(n.update(472.6f, true) == 2);                 // lấy thêm 1 cell
+  assert(n.update(472.6f, false) == 2);                // khóa lại: n = số cell đổi so với lần khóa trước
+  assert(n.update(472.6f, false) == 0);                // mốc mới là 472,6
 }
 
 static void dump() {

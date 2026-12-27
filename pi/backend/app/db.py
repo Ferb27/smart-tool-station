@@ -15,7 +15,7 @@ CREATE TABLE IF NOT EXISTS users (
     created_at TEXT NOT NULL
 );
 
--- Mỗi dụng cụ là một dòng (qty_total = 1). Pin 18650 là một dòng, qty_total = số cell.
+-- Mỗi dụng cụ là một dòng (qty_total = 1). Pin AA là một dòng, qty_total = số cell.
 CREATE TABLE IF NOT EXISTS tools (
     id            INTEGER PRIMARY KEY,
     name          TEXT NOT NULL UNIQUE,
@@ -53,6 +53,12 @@ CREATE TABLE IF NOT EXISTS alerts (
     sent       INTEGER NOT NULL DEFAULT 0
 );
 
+-- Cài đặt quản lý chỉnh trên web (hiện có: borrow_minutes).
+CREATE TABLE IF NOT EXISTS settings (
+    key   TEXT PRIMARY KEY,
+    value TEXT NOT NULL
+);
+
 -- Mỗi sự kiện từ ESP32 có eid duy nhất; eid đã có trong bảng này là bản tin trùng.
 CREATE TABLE IF NOT EXISTS processed_events (
     eid         TEXT PRIMARY KEY,
@@ -80,14 +86,13 @@ CREATE TABLE IF NOT EXISTS ai_results (
 );
 """
 
-# Dữ liệu mẫu (khối lượng từ README gốc mục 2). TẠM: dung sai 5 g và số lượng chờ TV4 cân thật (T11).
+# Dữ liệu mẫu. Khối lượng đo trên cân khay ngày 26/12/2026; dung sai dụng cụ 5 g.
 SEED_TOOLS = [
-    ("Kim cat", "tool", 1, 112.0, 5.0),
-    ("Kim bam cos", "tool", 1, 145.0, 5.0),   # TẠM: số cũ của kìm tuốt dây, cần cân thật
-    ("Bo tua vit", "tool", 1, 236.0, 5.0),
-    ("Mo let", "tool", 1, 190.0, 5.0),   # TẠM: ước lượng cho mỏ lết 6 inch, cần cân thật
-    ("Nhip", "tool", 1, 18.5, 5.0),
-    ("Pin 18650", "battery", 6, 46.0, 2.0),
+    ("Kim cat", "tool", 1, 47.0, 5.0),
+    ("Bo tua vit", "tool", 1, 240.0, 5.0),
+    ("Mo let", "tool", 1, 143.0, 5.0),
+    ("Nhip", "tool", 1, 15.0, 5.0),
+    ("Pin AA", "battery", 6, 13.7, 2.0),
 ]
 
 
@@ -135,8 +140,14 @@ class Database:
             self.conn.execute("UPDATE alerts SET sent=1")
         if not has("transactions", "reminded_at"):
             self.conn.execute("ALTER TABLE transactions ADD COLUMN reminded_at TEXT")
-        # nhóm đổi kìm tuốt dây thành kìm bấm cos: đổi tên dòng cũ, giữ nguyên id cho giao dịch đã ghi
-        self.conn.execute("UPDATE tools SET name='Kim bam cos' WHERE name='Kim tuot day'")
+        # nhóm bỏ kìm bấm cos (tên cũ: kìm tuốt dây). Giữ dòng để còn lịch sử giao dịch; qty_total = 0 là ngừng dùng.
+        self.conn.execute("UPDATE tools SET qty_total=0, qty_available=0 WHERE name IN ('Kim bam cos', 'Kim tuot day')")
+        # đổi pin 18650 sang AA và sửa khối lượng theo số đo thật. Chỉ đổi dòng còn giữ số cũ, không đè số đã chỉnh tay.
+        for old, old_g, new in (("Kim cat", 112.0, "Kim cat"), ("Bo tua vit", 236.0, "Bo tua vit"),
+                                ("Mo let", 190.0, "Mo let"), ("Nhip", 18.5, "Nhip"), ("Pin 18650", 46.0, "Pin AA")):
+            mass = next(t[3] for t in SEED_TOOLS if t[0] == new)
+            self.conn.execute("UPDATE tools SET name=?, unit_mass_g=? WHERE name=? AND unit_mass_g=?",
+                              (new, mass, old, old_g))
         self.conn.commit()
 
     def save_event(self, eid, topic, payload):

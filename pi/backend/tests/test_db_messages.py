@@ -24,13 +24,13 @@ def test_schema_wal_and_seed(tmp_path):
     assert db.query("PRAGMA journal_mode")[0]["journal_mode"] == "wal"
     assert db.query("PRAGMA synchronous")[0]["synchronous"] == 2   # FULL
     pin = db.query("SELECT * FROM tools WHERE kind='battery'")[0]
-    assert (pin["qty_total"], pin["unit_mass_g"]) == (6, 46.0)
-    assert len(db.query("SELECT * FROM tools")) == 6
+    assert (pin["qty_total"], pin["unit_mass_g"]) == (6, 13.7)
+    assert len(db.query("SELECT * FROM tools")) == 5
 
 
 def test_seed_not_duplicated_on_reopen(tmp_path):
     make_db(tmp_path).close()
-    assert len(make_db(tmp_path).query("SELECT * FROM tools")) == 6
+    assert len(make_db(tmp_path).query("SELECT * FROM tools")) == 5
 
 
 def test_card_saved_and_state_updated(tmp_path):
@@ -120,15 +120,31 @@ def test_old_db_gets_mo_let_once(tmp_path):
         db.conn.close()
 
 
-def test_old_db_renames_wire_stripper(tmp_path):
-    """CSDL cũ còn "Kim tuot day" được đổi tên thành "Kim bam cos", giữ nguyên id."""
+def test_old_db_retires_removed_tool_and_keeps_history(tmp_path):
+    """CSDL cũ còn "Kim bam cos": ngừng dùng (số lượng 0) nhưng giữ dòng và giao dịch đã ghi."""
     path = str(tmp_path / "old.db")
     db = Database(path)
-    db.conn.execute("UPDATE tools SET name='Kim tuot day' WHERE name='Kim bam cos'")
-    db.conn.commit()
-    old = db.conn.execute("SELECT id FROM tools WHERE name='Kim tuot day'").fetchone()["id"]
-    db.conn.close()
+    tool = db.execute("INSERT INTO tools (name, kind, qty_total, qty_available, unit_mass_g, tolerance_g)"
+                      " VALUES ('Kim bam cos', 'tool', 1, 1, 145, 5)")
+    user = db.execute("INSERT INTO users (name, created_at) VALUES ('A', 'x')")
+    db.execute("INSERT INTO transactions (user_id, tool_id, status) VALUES (?, ?, 'returned')", (user, tool))
+    db.close()
     db = Database(path)
-    rows = db.conn.execute("SELECT id, name FROM tools WHERE name LIKE 'Kim %' AND name<>'Kim cat'").fetchall()
-    assert [(r["id"], r["name"]) for r in rows] == [(old, "Kim bam cos")]
-    db.conn.close()
+    row = db.query("SELECT g.name, g.qty_total, g.qty_available FROM transactions t JOIN tools g ON g.id = t.tool_id")
+    assert row == [{"name": "Kim bam cos", "qty_total": 0, "qty_available": 0}]
+    db.close()
+
+
+def test_old_db_gets_measured_masses_and_aa_cells(tmp_path):
+    """CSDL cũ còn khối lượng cũ và pin 18650: đổi sang số đo thật; số đã chỉnh tay thì giữ."""
+    path = str(tmp_path / "old.db")
+    db = Database(path)
+    db.execute("UPDATE tools SET unit_mass_g=112 WHERE name='Kim cat'")
+    db.execute("UPDATE tools SET unit_mass_g=20 WHERE name='Nhip'")
+    db.execute("UPDATE tools SET name='Pin 18650', unit_mass_g=46 WHERE name='Pin AA'")
+    db.close()
+    db = Database(path)
+    mass = {r["name"]: r["unit_mass_g"] for r in db.query("SELECT name, unit_mass_g FROM tools")}
+    assert mass["Kim cat"] == 47.0 and mass["Nhip"] == 20 and mass["Pin AA"] == 13.7
+    assert "Pin 18650" not in mass
+    db.close()

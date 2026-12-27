@@ -17,15 +17,18 @@ log = logging.getLogger("tram")
 SESSION_SECONDS = 60      # phiên sau khi quẹt thẻ
 ENROLL_SECONDS = 60       # chế độ đăng ký thẻ mới: chờ quẹt tối đa 60 s
 UNLOCK_SECONDS = 30       # hộp mở tối đa 30 s
-BORROW_HOURS = float(os.getenv("BORROW_HOURS", "2"))   # hạn trả mặc định
+BORROW_HOURS = float(os.getenv("BORROW_HOURS", "2"))   # hạn trả khi quản lý chưa đặt trên web
 MAX_CELLS = 4             # tối đa 4 cell pin mỗi người
 LOW_STOCK = 2             # còn từ 2 cell trở xuống thì cảnh báo
-NOISE_G = 2.0             # khối lượng đổi dưới mức này coi như không lấy gì
+NOISE_G = 6.0             # hộp đổi dưới mức này coi như không lấy gì (cân hộp trôi theo vị trí nắp; dưới nửa viên pin)
+BOX_SLACK_G = 5.0         # dung sai thêm cho dụng cụ khi cân ở HỘP (không quá 1/10 khối lượng món); cân khay giữ nguyên
+SETTLE_SECONDS = 10       # số cân hộp lệch thì chờ ngần này cho người dùng đóng nắp rồi mới kết luận
 TRAY_MIN_G = 5.0          # khay nặng hơn mức này mới coi là có vật cần trả
+CELL_TOL_G = 0.5          # dung sai thêm cho mỗi viên pin; phải nhỏ so với 13,7 g một viên AA
 
 # nhãn của model AI (app/ai.py CLASSES) -> tên trong bảng tools. Đổi tên dụng cụ trong CSDL thì sửa ở đây.
-LABEL_TO_TOOL = {"kim_cat": "Kim cat", "kim_bam_cos": "Kim bam cos", "bo_tua_vit": "Bo tua vit",
-                 "mo_let": "Mo let", "nhip": "Nhip", "pin_18650": "Pin 18650"}
+LABEL_TO_TOOL = {"kim_cat": "Kim cat", "bo_tua_vit": "Bo tua vit", "mo_let": "Mo let",
+                 "nhip": "Nhip", "pin_aa": "Pin AA"}
 
 
 def ascii16(text):
@@ -50,9 +53,23 @@ class Rules:
         self.spawn = spawn or (lambda fn: threading.Thread(target=fn, daemon=True).start())
         self.ai_optional = os.getenv("AI_OPTIONAL") == "1"   # CHỈ để thử phần cứng khi chưa có model
         self.ret = None                 # yêu cầu trả đang chờ AI kiểm tra
+        self.recheck = None             # lần mượn/trả vừa bị hủy hoặc bất thường: xét lại bằng số cân sau khi khóa
         self.tray_handled = False       # vật trên khay đã được xét, chờ lấy ra rồi mới xét lại
         self.boot = int(clock())
         self.count = 0
+        self.state["borrow_minutes"] = self.borrow_seconds() // 60
+
+    # ---------- thời hạn mượn ----------
+    def borrow_seconds(self):
+        rows = self.db.query("SELECT value FROM settings WHERE key='borrow_minutes'")
+        return int(rows[0]["value"]) * 60 if rows else int(BORROW_HOURS * 3600)
+
+    def set_borrow_minutes(self, minutes):
+        """Áp cho các lượt mượn từ lúc này; hạn của lượt đang mượn giữ nguyên."""
+        with self.lock:
+            self.db.execute("INSERT OR REPLACE INTO settings (key, value) VALUES ('borrow_minutes', ?)", (str(minutes),))
+            self.state["borrow_minutes"] = minutes
+            self.on_update()
 
     # ---------- gửi lệnh ----------
     def _cid(self):
@@ -143,6 +160,9 @@ class Rules:
         if self.job or self.ret:
             self._kiosk(["Hop dang mo", "Vui long cho"], beep=2)
             return "busy"
+        if self.session and self.session["user_id"] != user["id"]:     # đồ đặt lên khay là của người quẹt trước
+            self._kiosk(["Dang co nguoi", "Vui long cho"], beep=2)
+            return "busy"
         # Người quá hạn hoặc đang nợ pin vẫn quẹt được để TRẢ đồ, chỉ bị chặn mượn thêm (xem borrow)
         reason = self._blocked_reason(user)
         self.session = {"user_id": user["id"], "name": user["name"], "fault": False, "blocked": reason,
@@ -171,7 +191,7 @@ class Rules:
                 return False, "esp32_offline"
             user = rows[0]
             self.enroll = {"user_id": user_id, "expires": self.clock() + ENROLL_SECONDS}
-            self.session = None
+            self.session = self.ret = None
             self.state.pop("session", None)
             self.state["enroll"] = {"user_id": user_id, "name": user["name"], "status": "waiting",
                                     "expires": iso(self.enroll["expires"])}
@@ -225,20 +245,47 @@ class Rules:
 
     def _box_state(self, data):
         job = self.job
-        if not job or data.get("stable") is not True or not isinstance(data.get("g"), (int, float)):
+        if data.get("stable") is not True or not isinstance(data.get("g"), (int, float)):
             return None
+        if not job:
+            return self._recheck(data)
         # mượn: hộp nhẹ đi; trả: hộp nặng lên
         job["last_delta"] = (data["g"] - job["baseline"]) if job.get("mode") == "return" else (job["baseline"] - data["g"])
         kind, n = self._judge(job, job["last_delta"])
+        if job.get("mode") == "return" and job["tool"]["kind"] == "battery":
+            # có thể đang bỏ từng viên: chỉ xong ngay khi đủ mọi viên đang giữ, thiếu thì chờ đóng tủ hoặc hết giờ
+            held = sum(r["remaining"] for r in self._outstanding(job["user_id"], job["tool"]["id"]))
+            if kind in ("exact", "other_qty") and n == held:
+                return self._finish_return(job, "returned", qty=n)
+            return None
         if kind == "exact":      # đúng món, đúng số lượng: xong ngay
             if job.get("mode") == "return":
                 return self._finish_return(job, "returned", qty=n)
             return self._finish(job, "borrowed", qty=n)
         return None              # chưa khớp: chờ sinh viên chỉnh lại đến hết 30 s
 
+    def _recheck(self, data):
+        """Đóng tủ sớm, mất mạng, hoặc nắp còn mở (cân đọc dư) làm lần mượn/trả bị ghi sai. ESP32 gửi số cân sau khi
+        khóa (hoặc khi nối lại): đã ghi hủy thì ghi theo số đó, đã ghi bất thường thì chỉ sửa khi số khớp đúng."""
+        job = self.recheck
+        if not job or data.get("lock") != "locked":
+            return None
+        returning = job.get("mode") == "return"
+        delta = (data["g"] - job["baseline"]) if returning else (job["baseline"] - data["g"])
+        kind, n = self._judge(job, delta)
+        if job["was"] == "anomaly" and kind != "exact":
+            return None                      # chờ tiếp: nắp chưa đóng hẳn, số còn trôi
+        self.recheck = None
+        if kind == "none":
+            return None
+        finish = self._finish_return if returning else self._finish
+        if kind == "mismatch":
+            return finish(job, "anomaly", note=f"hop doi {delta:.1f} g sau khi khoa")
+        return finish(job, "returned" if returning else "borrowed", qty=n, note="xet lai sau khi khoa")
+
     def _ack(self, data):
         job = self.job
-        if job and data.get("cid") == job["cid"] and data.get("ok") is False:
+        if job and not job.get("verdict_at") and data.get("cid") == job["cid"] and data.get("ok") is False:
             return self._timeout()   # ESP32 không mở được hoặc đã tự khóa
         return None
 
@@ -251,10 +298,10 @@ class Rules:
             return "none", 0
         if tool["kind"] == "battery":
             n = round(delta / tool["unit_mass_g"])
-            if n >= 1 and abs(delta - n * tool["unit_mass_g"]) <= tool["tolerance_g"] + 1.5 * n:
+            if n >= 1 and abs(delta - n * tool["unit_mass_g"]) <= tool["tolerance_g"] + CELL_TOL_G * n:
                 return ("exact" if n == job["qty"] else "other_qty"), n
             return "mismatch", 0
-        if abs(delta - tool["unit_mass_g"]) <= tool["tolerance_g"]:
+        if abs(delta - tool["unit_mass_g"]) <= tool["tolerance_g"] + min(BOX_SLACK_G, tool["unit_mass_g"] / 10):
             return "exact", 1
         return "mismatch", 0
 
@@ -285,7 +332,7 @@ class Rules:
         """Khối lượng m (g) trên khay ứng với bao nhiêu cái của tool? None nếu không khớp dung sai."""
         if tool["kind"] == "battery":
             n = round(m / tool["unit_mass_g"])
-            if n >= 1 and abs(m - n * tool["unit_mass_g"]) <= tool["tolerance_g"] + 1.5 * n:
+            if n >= 1 and abs(m - n * tool["unit_mass_g"]) <= tool["tolerance_g"] + CELL_TOL_G * n:
                 return n
             return None
         return 1 if abs(m - tool["unit_mass_g"]) <= tool["tolerance_g"] else None
@@ -371,7 +418,7 @@ class Rules:
         self.job = {"mode": "return", "user_id": self.session["user_id"], "tool": tool, "qty": n,
                     "baseline": box["g"], "started": started, "last_delta": None,
                     "fault": self.session["fault"], "cid": self._box("unlock")}
-        self.ret = None
+        self.ret = self.recheck = None
         self.session = None
         self.state.pop("session", None)
         self.state["return"] = {"user_id": self.job["user_id"], "tool": tool["name"], "qty": n,
@@ -430,10 +477,11 @@ class Rules:
                         beep=3 if shortage else 1)
         elif status == "anomaly":
             self.alert("anomaly", f"Khoi luong hop lech khi tra {tool['name']}: {note}")
-            self._kiosk(["Khoi luong lech", "Da bao quan ly"], beep=3)
+            self._kiosk(["Chua khop can", "Dong nap hop"], beep=3)     # nắp mở làm cân lệch: đóng nắp thì xét lại
         else:
             self._kiosk(["Da huy tra", "Khong nhan do"])
         self.job = None
+        self.recheck = dict(job, was=status) if status in ("cancelled", "anomaly") else None
         self.state.pop("return", None)
         self.state["last_result"] = {"kind": "return", "status": status, "qty": qty, "tool": tool["name"],
                                      "shortage": shortage, "time": iso(now)}
@@ -458,7 +506,7 @@ class Rules:
             box = self.state.get("box", {})
             if box.get("lock") != "locked" or box.get("stable") is not True or "g" not in box:
                 return False, "box_not_ready"
-            rows = self.db.query("SELECT * FROM tools WHERE id=?", (tool_id,))
+            rows = self.db.query("SELECT * FROM tools WHERE id=? AND qty_total > 0", (tool_id,))
             if not rows:
                 return False, "no_tool"
             tool = rows[0]
@@ -484,6 +532,7 @@ class Rules:
             self.job = {"tx_id": tx_id, "user_id": self.session["user_id"], "tool": tool, "qty": qty,
                         "baseline": box["g"], "started": started, "last_delta": None,
                         "cid": self._box("unlock")}
+            self.recheck = None
             self.session = None
             self.state.pop("session", None)
             self.state["borrow"] = {"user_id": self.job["user_id"], "tool": tool["name"], "qty": qty,
@@ -499,7 +548,53 @@ class Rules:
                 return False, "no_job"
             if user_id != self.job["user_id"]:
                 return False, "not_your_session"
+            if self.job.get("verdict_at"):
+                return True, "checking"
             return True, self._timeout()
+
+    # ---------- quản lý ghi đã trả bằng tay ----------
+    def manual_return(self, tx_id):
+        """Pi khởi động lại giữa lúc trả: đồ đã vào hộp mà giao dịch còn mở. Trả (ok, mã lỗi hoặc số lượng)."""
+        with self.lock:
+            if self.job or self.ret:
+                return False, "busy"
+            row = self.db.query("SELECT user_id, tool_id FROM transactions WHERE id=?", (tx_id,))
+            left = self._outstanding(row[0]["user_id"], row[0]["tool_id"]) if row else []
+            n = next((r["remaining"] for r in left if r["id"] == tx_id), 0)
+            if not n:
+                return False, "not_outstanding"
+            # shortcut: ghi trả đủ phần còn lại; muốn ghi trả một phần pin thì thêm tham số số lượng
+            self.db.execute("UPDATE transactions SET qty_returned=qty_returned+?, debt_qty=0, status='returned',"
+                            " returned_at=COALESCE(returned_at, ?), note='quan ly ghi da tra' WHERE id=?",
+                            (n, iso(self.clock()), tx_id))
+            self.db.execute("UPDATE tools SET qty_available = MIN(qty_total, qty_available + ?) WHERE id=?",
+                            (n, row[0]["tool_id"]))
+            self.recheck = None          # quản lý đã quyết, không tự sửa nữa
+            self.on_update()
+            return True, n
+
+    # ---------- quản lý xử lý giao dịch mượn bị ghi anomaly ----------
+    def resolve_anomaly(self, tx_id, status):
+        """Quản lý kiểm hộp rồi chọn status 'borrowed' (đã mượn) hoặc 'cancelled' (hủy). Trả (ok, mã lỗi hoặc status)."""
+        with self.lock:
+            if self.job or self.ret:
+                return False, "busy"
+            row = self.db.query("SELECT tool_id, qty FROM transactions WHERE id=? AND status='anomaly'", (tx_id,))
+            if not row:
+                return False, "not_anomaly"
+            if status == "borrowed":
+                # shortcut: ghi đúng số đã chọn; pin lấy khác số đó thì cần thêm tham số số lượng
+                now = self.clock()
+                self.db.execute("UPDATE transactions SET status='borrowed', borrowed_at=?, due_at=?,"
+                                " note='quan ly ghi da muon' WHERE id=?",
+                                (iso(now), iso(now + self.borrow_seconds()), tx_id))
+                self.db.execute("UPDATE tools SET qty_available = MAX(0, qty_available - ?) WHERE id=?",
+                                (row[0]["qty"], row[0]["tool_id"]))
+            else:
+                self.db.execute("UPDATE transactions SET status='cancelled', note='quan ly huy' WHERE id=?", (tx_id,))
+            self.recheck = None              # quản lý đã quyết, không tự sửa nữa
+            self.on_update()
+            return True, status
 
     # ---------- kết thúc ----------
     def _finish(self, job, status, qty=0, note=None):
@@ -508,23 +603,24 @@ class Rules:
         if status == "borrowed":
             self.db.execute(
                 "UPDATE transactions SET status='borrowed', qty=?, note=?, borrowed_at=?, due_at=? WHERE id=?",
-                (qty, note, iso(now), iso(now + BORROW_HOURS * 3600), job["tx_id"]))
+                (qty, note, iso(now), iso(now + self.borrow_seconds()), job["tx_id"]))
             self.db.execute("UPDATE tools SET qty_available = qty_available - ? WHERE id=?", (qty, tool["id"]))
             left = tool["qty_available"] - qty
-            self._kiosk(["Da muon xong", "Han " + iso(now + BORROW_HOURS * 3600)[11:16]], beep=1)
-            if note:
+            self._kiosk(["Da muon xong", "Han " + iso(now + self.borrow_seconds())[11:16]], beep=1)
+            if qty != job["qty"]:
                 self.alert("qty_differs", f"{tool['name']}: chon {job['qty']}, lay {qty} ({note})")
             if tool["kind"] == "battery" and left <= LOW_STOCK:
-                self.alert("low_stock", f"Pin 18650 sap het, con {left} cell")
+                self.alert("low_stock", f"Pin AA sap het, con {left} cell")
         elif status == "anomaly":
             self.db.execute("UPDATE transactions SET status='anomaly', note=? WHERE id=?",
                             (note, job["tx_id"]))
             self.alert("anomaly", f"Khoi luong hop lech khi muon {tool['name']}: {note}")
-            self._kiosk(["Khoi luong lech", "Da bao quan ly"], beep=3)
+            self._kiosk(["Chua khop can", "Dong nap hop"], beep=3)     # nắp mở làm cân lệch: đóng nắp thì xét lại
         else:
             self.db.execute("UPDATE transactions SET status='cancelled' WHERE id=?", (job["tx_id"],))
             self._kiosk(["Da huy", "Khong lay do"])
         self.job = None
+        self.recheck = dict(job, was=status) if status in ("cancelled", "anomaly") else None
         self.state.pop("borrow", None)
         self.state["last_result"] = {"tx_id": job["tx_id"], "status": status, "qty": qty,
                                      "time": iso(now)}
@@ -534,6 +630,15 @@ class Rules:
     def _timeout(self):
         """Hết 30 s (hoặc ESP32 báo không mở được): xét khối lượng ổn định cuối cùng."""
         job = self.job
+        delta = job["last_delta"]
+        if not job.get("verdict_at") and delta is not None and self._judge(job, delta)[0] == "mismatch":
+            # nắp còn mở làm cân lệch: khóa, nhắc đóng nắp, chờ số mới rồi mới kết luận
+            job["verdict_at"] = self.clock() + SETTLE_SECONDS
+            self._box("lock")
+            self._kiosk(["Dong nap hop", "Dang kiem tra"], beep=1)
+            self.state[job.get("mode") or "borrow"]["checking"] = True
+            self.on_update()
+            return "checking"
         if job.get("mode") == "return":
             return self._timeout_return(job)
         delta = job["last_delta"]
@@ -556,7 +661,7 @@ class Rules:
                 self.ret = None            # phiên hết thì bỏ kết quả AI nếu còn đang chờ
                 self.state.pop("session", None)
                 self.on_update()
-            if self.job and now - self.job["started"] >= UNLOCK_SECONDS:
+            if self.job and now >= self.job.get("verdict_at", self.job["started"] + UNLOCK_SECONDS):
                 self._timeout()
             if self.enroll and now >= self.enroll["expires"]:
                 self._end_enroll("timeout")
@@ -568,7 +673,7 @@ class Rules:
             if not rows or rows[0]["kind"] != "tool":
                 return False
             self.db.execute("UPDATE tools SET faulty=? WHERE id=?", (1 if faulty else 0, tool_id))
-            if faulty:
+            if faulty and not rows[0]["faulty"]:
                 self.alert("fault", f"{rows[0]['name']} duoc bao hong, cho kiem tra")
             self.on_update()
             return True

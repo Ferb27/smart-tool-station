@@ -4,7 +4,7 @@ import pytest
 
 from app.db import Database, iso
 from app.messages import handle_message
-from app.rules import Rules, ascii16, SESSION_SECONDS, UNLOCK_SECONDS
+from app.rules import Rules, ascii16, SESSION_SECONDS, SETTLE_SECONDS, UNLOCK_SECONDS
 
 
 class Env:
@@ -36,6 +36,12 @@ class Env:
 
     def box(self, g, lock="open", stable=True):
         self.rules.on_event("box", {"g": g, "stable": stable, "lock": lock})
+
+    def expire(self):
+        """Hết 30 s mở hộp, rồi hết cả thời gian chờ đóng nắp nếu số cân lệch."""
+        for seconds in (UNLOCK_SECONDS, SETTLE_SECONDS):
+            self.t += seconds
+            self.rules.tick()
 
     def cmds(self, topic):
         return [p for t, p in self.sent if t == topic]
@@ -107,7 +113,7 @@ def test_borrow_tool_success(env):
     assert ok
     assert env.cmds("lab/cabB/cmd")[-1]["action"] == "unlock"
     assert env.tool("Kim cat")["qty_available"] == 1      # chưa trừ tồn kho khi chưa lấy
-    env.box(500 - 112.0 + 0, "open")                        # kìm cắt nặng 112 g
+    env.box(500 - 47.0 + 0, "open")                        # kìm cắt nặng 47 g
     assert env.cmds("lab/cabB/cmd")[-1]["action"] == "lock"
     assert env.tx()["status"] == "borrowed" and env.tx()["qty"] == 1
     assert env.tool("Kim cat")["qty_available"] == 0
@@ -127,18 +133,17 @@ def test_close_button_ends_job_early(env):
 
 def test_wrong_item_then_corrected_within_30s(env):
     env.start("Kim cat")
-    env.box(500 - 145.0)         # lấy nhầm kìm bấm cos (145 g)
+    env.box(500 - 145.0)         # lấy nhầm món nặng 145 g
     assert env.rules.job is not None
     env.box(500.0)               # đặt lại
-    env.box(500 - 112.0)         # lấy đúng
+    env.box(500 - 47.0)         # lấy đúng
     assert env.tx()["status"] == "borrowed"
 
 
 def test_wrong_item_at_timeout_is_anomaly(env):
     env.start("Kim cat")
     env.box(500 - 145.0)
-    env.t += UNLOCK_SECONDS
-    env.rules.tick()
+    env.expire()
     assert env.tx()["status"] == "anomaly"
     assert env.cmds("lab/cabB/cmd")[-1]["action"] == "lock"
     assert env.tool("Kim cat")["qty_available"] == 1
@@ -162,45 +167,44 @@ def test_not_cancelled_before_30s(env):
 
 
 def test_battery_exact_and_low_stock_alert(env):
-    assert env.start("Pin 18650", 3)[0]
-    env.box(500 - 3 * 46.0 + 1.0)      # lệch 1 g, trong dung sai 2 + 1,5 x 3
+    assert env.start("Pin AA", 3)[0]
+    env.box(500 - 3 * 13.7 + 1.0)      # lệch 1 g, trong dung sai 2 + 0,5 x 3
     assert env.tx()["status"] == "borrowed" and env.tx()["qty"] == 3
-    assert env.tool("Pin 18650")["qty_available"] == 3
+    assert env.tool("Pin AA")["qty_available"] == 3
     env.t += SESSION_SECONDS
     env.swipe()
-    assert env.rules.borrow(env.tool("Pin 18650")["id"], 2) == (False, "over_limit")  # 3 + 2 > 4
-    ok, _ = env.rules.borrow(env.tool("Pin 18650")["id"], 1)
+    assert env.rules.borrow(env.tool("Pin AA")["id"], 2) == (False, "over_limit")  # 3 + 2 > 4
+    ok, _ = env.rules.borrow(env.tool("Pin AA")["id"], 1)
     assert ok
-    env.box(500 - 46.0 - 3 * 46.0)      # hộp đã khóa ở 500; lấy thêm 1 cell
-    env.box(500 - 46.0)
+    env.box(500 - 13.7 - 3 * 13.7)      # hộp đã khóa ở 500; lấy thêm 1 cell
+    env.box(500 - 13.7)
     assert env.tx()["qty"] == 1
     assert "low_stock" in env.alerts()   # còn 2 cell
 
 
 def test_battery_fewer_cells_accepted_at_timeout_with_alert(env):
-    env.start("Pin 18650", 3)
-    env.box(500 - 2 * 46.0)              # chỉ lấy 2 cell
+    env.start("Pin AA", 3)
+    env.box(500 - 2 * 13.7)              # chỉ lấy 2 cell
     assert env.rules.job is not None      # chưa khớp 3 nên chờ
     env.t += UNLOCK_SECONDS
     env.rules.tick()
     assert env.tx()["status"] == "borrowed" and env.tx()["qty"] == 2
-    assert env.tool("Pin 18650")["qty_available"] == 4
+    assert env.tool("Pin AA")["qty_available"] == 4
     assert "qty_differs" in env.alerts()
 
 
 def test_battery_weight_outside_tolerance_is_anomaly(env):
-    env.start("Pin 18650", 2)
-    env.box(500 - 2 * 46.0 - 9.0)        # lệch 9 g > 2 + 3
-    env.t += UNLOCK_SECONDS
-    env.rules.tick()
+    env.start("Pin AA", 2)
+    env.box(500 - 2 * 13.7 - 9.0)        # lệch 9 g, không khớp số viên nào
+    env.expire()
     assert env.tx()["status"] == "anomaly"
 
 
 def test_weight_must_be_stable_to_count(env):
     env.start("Kim cat")
-    env.box(500 - 112.0, stable=False)
+    env.box(500 - 47.0, stable=False)
     assert env.rules.job is not None
-    env.box(500 - 112.0, stable=True)
+    env.box(500 - 47.0, stable=True)
     assert env.rules.job is None
 
 
@@ -223,8 +227,8 @@ def test_borrow_bad_requests(env):
     env.swipe()
     assert env.rules.borrow(999) == (False, "no_tool")
     assert env.rules.borrow(env.tool("Kim cat")["id"], 2) == (False, "bad_qty")
-    assert env.rules.borrow(env.tool("Pin 18650")["id"], 0) == (False, "over_limit")
-    assert env.rules.borrow(env.tool("Pin 18650")["id"], 5) == (False, "over_limit")
+    assert env.rules.borrow(env.tool("Pin AA")["id"], 0) == (False, "over_limit")
+    assert env.rules.borrow(env.tool("Pin AA")["id"], 5) == (False, "over_limit")
 
 
 def test_second_person_blocked_while_box_open(env):
@@ -257,7 +261,7 @@ def test_report_fault_blocks_borrowing_until_cleared(env):
     assert env.rules.borrow(kc) == (False, "tool_faulty")
     assert env.rules.set_fault(kc, False)
     assert env.rules.borrow(kc)[0] is True
-    assert env.rules.set_fault(env.tool("Pin 18650")["id"], True) is False   # pin không báo hỏng
+    assert env.rules.set_fault(env.tool("Pin AA")["id"], True) is False   # pin không báo hỏng
     assert env.rules.set_fault(999, True) is False
 
 
@@ -286,3 +290,68 @@ def test_lcd_literals_fit_16_chars():
     texts = [s for call in re.findall(r"(?:_kiosk|_reject)\(\[(.*?)\]", src) for s in re.findall(r'"([^"]*)"', call)]
     assert len(texts) > 10
     assert [s for s in texts if len(s) > 16] == []
+
+
+def test_closed_too_early_is_fixed_by_weight_after_lock(env):
+    env.start("Kim cat")
+    assert env.rules.close_box(env.user) == (True, "cancelled")   # cân chưa kịp báo
+    env.box(500 - 47.0, "locked")                                  # ESP32 gửi lại số sau khi khóa
+    assert env.tx()["status"] == "borrowed" and env.tool("Kim cat")["qty_available"] == 0
+    env.box(500 - 47.0, "locked")                                  # chỉ xét một lần
+    assert env.tool("Kim cat")["qty_available"] == 0
+
+
+def test_cancelled_stays_cancelled_when_weight_unchanged(env):
+    env.start("Nhip")
+    env.rules.close_box(env.user)
+    env.box(500.0, "locked")
+    env.box(400.0, "locked")                                       # lần gửi sau không đổi kết quả
+    assert env.tx()["status"] == "cancelled"
+
+
+def test_second_card_cannot_take_over_session(env):
+    env.db.execute("INSERT INTO users (mssv, name, card_uid, created_at) VALUES ('2', 'B', 'BBBB0002', 'x')")
+    assert env.swipe() == "session"
+    assert env.swipe("BBBB0002") == "busy"
+    assert env.rules.session["user_id"] == env.user
+
+
+def test_anomaly_from_open_lid_is_fixed_after_lid_closes(env):
+    env.start("Mo let")
+    env.box(500 - 143.0 + 12)                  # nắp mở làm cân đọc dư 12 g
+    env.expire()
+    assert env.tx()["status"] == "anomaly"
+    env.box(500 - 143.0 + 11, "locked")         # nắp đang đóng dở
+    assert env.tx()["status"] == "anomaly"
+    env.box(500 - 143.0, "locked")
+    assert env.tx()["status"] == "borrowed" and env.tool("Mo let")["qty_available"] == 0
+    env.box(500 - 143.0, "locked")             # không trừ kho lần hai
+    assert env.tool("Mo let")["qty_available"] == 0
+
+
+def test_resolved_anomaly_is_not_changed_again(env):
+    env.start("Mo let")
+    env.box(500 - 143.0 + 12)
+    env.expire()
+    assert env.rules.resolve_anomaly(env.tx()["id"], "cancelled") == (True, "cancelled")
+    env.box(500 - 143.0, "locked")
+    assert env.tx()["status"] == "cancelled" and env.tool("Mo let")["qty_available"] == 1
+
+
+def test_mismatch_waits_for_lid_before_judging(env):
+    env.start("Mo let")
+    env.box(500 - 143.0 + 13)                     # nắp mở: lệch 13 g
+    assert env.rules.close_box(env.user) == (True, "checking")
+    assert env.tx()["status"] == "pending" and env.alerts() == []
+    assert env.last_lcd() == ["Dong nap hop", "Dang kiem tra"]
+    assert env.rules.close_box(env.user) == (True, "checking")   # bấm lại không kết luận sớm
+    env.box(500 - 143.0 + 3, "locked")            # đóng nắp: trong dung sai hộp (10 g)
+    assert env.tx()["status"] == "borrowed" and env.alerts() == []
+
+
+def test_manager_sets_borrow_time(env):
+    assert env.state["borrow_minutes"] == 120
+    env.rules.set_borrow_minutes(15)
+    env.start("Kim cat")
+    env.box(500 - 47.0)
+    assert env.tx()["due_at"] == iso(env.t + 15 * 60) and env.state["borrow_minutes"] == 15

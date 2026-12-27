@@ -4,7 +4,7 @@
 Đồ án nhóm 5 người, môn *Kiến trúc và giao thức IoT* (lý thuyết), trường ĐH Sư phạm Kỹ thuật TP. HCM, GVHD PGS-TS Phan Văn Ca.
 Repo: <https://github.com/Ferb27/smart-tool-station> (đang công khai, xem mục "Lưu ý khi đẩy lên GitHub").
 
-> **Cập nhật lần cuối: 26/12/2026.** Mạch phay (bản 6, [hardware/pcb_ban6/](hardware/pcb_ban6/)) đã hàn. ESP32 (firmware 0.3.2) và Pi 4 đã thông qua Wi-Fi + MQTT. Hai cân còn nhiễu nên chưa hiệu chuẩn, model AI mới học 5/7 lớp, chưa có camera trạm, chưa chạy luồng mượn - trả đầu cuối. Mọi con số hiệu năng, công suất và giá chưa ghi là "đo" đều là **mục tiêu hoặc ước tính**.
+> **Cập nhật lần cuối: 26/12/2026.** Mạch phay (bản 6, [hardware/pcb_ban6/](hardware/pcb_ban6/)) đã hàn. ESP32 (firmware 0.3.3) và Pi 4 đã thông qua Wi-Fi + MQTT. Các linh kiện đã thử đạt, hai cân đã hiệu chuẩn, còn thử độ chính xác, model AI đang có còn học kìm bấm cos (đã bỏ) và thiếu pin, vật lạ, chưa có camera trạm, đã chạy một lượt mượn - trả đầu cuối trên thiết bị thật (27/12, mỏ lết). Mọi con số hiệu năng, công suất và giá chưa ghi là "đo" đều là **mục tiêu hoặc ước tính**.
 
 Mục lục: [1. Làm đến đâu](#1-làm-đến-đâu-và-việc-kế-tiếp) · [2. Hệ thống làm gì](#2-hệ-thống-làm-gì) · [3. Thiết kế hiện tại](#3-thiết-kế-hiện-tại-chuẩn) · [4. Linh kiện và chi phí](#4-linh-kiện-và-chi-phí) · [5. Phân công](#5-phân-công-và-kế-hoạch-6-tuần) · [6. Quyết định và lý do](#6-các-quyết-định-chính-và-lý-do) · [7. Chưa kiểm chứng](#7-chưa-kiểm-chứng-và-rủi-ro) · [8. Cấu trúc thư mục](#8-cấu-trúc-thư-mục-và-tài-liệu) · [9. Sinh lại tài liệu](#9-sinh-lại-tài-liệu) · [10. Quy ước làm việc](#10-quy-ước-làm-việc-và-lưu-ý)
 
@@ -16,14 +16,14 @@ Mục lục: [1. Làm đến đâu](#1-làm-đến-đâu-và-việc-kế-tiếp)
 - [x] Đặc tả MQTT ([docs/mqtt_spec.md](docs/mqtt_spec.md)), backend, web quản lý và sinh viên, OTA (chạy thử trên máy thật ngày 23/12)
 - [x] Pi 4 đã cài (Raspberry Pi OS Lite 64-bit, Python 3.13): Mosquitto có user + ACL, backend chạy bằng systemd ([cai_dat_pi.sh](pi/backend/config/cai_dat_pi.sh)), đã đặt mật khẩu quản lý
 - [x] Mạch phay 2 mặt bản 6 đã hàn. Chạy thử ngày 23/12 đạt: Wi-Fi + MQTT, thẻ RC522, nút, OLED, còi, LED, servo (góc 0/90 còn tạm), đăng ký sinh viên, nút "Đóng tủ ngay", cập nhật firmware qua web
-- [x] Thu ảnh 5 lớp dụng cụ, train MobileNetV2 1.0 @224 INT8; suy luận đo trên Pi 4 khoảng 14 ms ([pi/ai/toi_uu_pi4.md](pi/ai/toi_uu_pi4.md))
+- [x] Thu ảnh 5 lớp dụng cụ (khi còn kìm bấm cos), train MobileNetV2 1.0 @224 INT8; suy luận đo trên Pi 4 khoảng 14 ms ([pi/ai/toi_uu_pi4.md](pi/ai/toi_uu_pi4.md))
 
 Đang dở:
 
-- [ ] Cân: nhiễu khoảng 8 - 10 g, lần đo ngày 24/12 số không đổi khi đặt đồ; kiểm cơ khí và dây load cell rồi mới hiệu chuẩn (T25, T26). Cân hộp chưa hiệu chuẩn thì web từ chối mượn
-- [ ] AI: thiếu ảnh pin 18650 và vật lạ, chưa có ảnh từ camera trạm, chưa đo độ chính xác trên trạm
-- [ ] Pi chưa phát hotspot `TramDungCu` (đang dùng Wi-Fi nhà), chưa gắn điện thoại camera, chưa đặt `CAMERA_CROP`
-- [ ] Đèn khay (mỗi LED cần điện trở riêng), khối lượng kìm bấm cos và mỏ lết còn tạm
+- [ ] Cân: cả hai cân đã hiệu chuẩn (26/12); điện thoại trên khay đặt giữa, trái, phải đọc 183,8 - 184,0 g; còn thử trước, sau (T25, T26); firmware 0.3.5 (khay tự đặt 0 lúc bật nguồn, tìm Pi theo tên) đã nạp vào ESP32 ngày 27/12; 0.3.6 (khay tự sửa điểm 0 khi đang chạy) đã nạp; thử hotspot điện thoại đạt (quẹt thẻ, Pi trả lời); web mở được từ xa qua Cloudflare Tunnel khi bật tay
+- [ ] AI: model 6 lớp đã chọn trên 408 ảnh IP Webcam (27/12: đúng dụng cụ 267/271, món lạ lọt 3/113, khay trống 24/24), chưa chép lên Pi và chưa đo trên trạm
+- [ ] Pi chưa phát hotspot `TramDungCu` (đang dùng Wi-Fi nhà), chưa đặt điện thoại camera lên tripod (chiếu từ trên xuống khay)
+- [ ] Đèn khay (mỗi LED cần điện trở riêng), khối lượng mỏ lết còn tạm
 - [ ] Ghép đầu - cuối luồng mượn - trả (T35), kiểm thử và đo đạc, báo cáo cuối, slide, video demo
 
 Trạng thái từng việc của cả nhóm ghi trên Google Sheet phân công (mục 5); việc code, AI và tích hợp ghi ở [docs/HANDOFF.md](docs/HANDOFF.md).
@@ -32,13 +32,13 @@ Trạng thái từng việc của cả nhóm ghi trên Google Sheet phân công 
 
 Sinh viên quẹt thẻ RFID rồi chọn vật phẩm trên web:
 
-- **Dụng cụ cầm tay không dùng điện** (5 loại: kìm cắt 112 g, kìm bấm cos, mỏ lết (hai món này khối lượng còn tạm), bộ tua vít 236 g, nhíp 18,5 g), đặt trong **một hộp chứa đồ có khóa**.
-- **Pin 18650 có mạch bảo vệ** (khoảng 46 g/cell), cho mượn theo số lượng, tối đa 4 cell mỗi người, đặt trong ngăn pin riêng của hộp (có vách ngăn nhựa tách khỏi dụng cụ kim loại). Kho hiện có 6 cell.
+- **Dụng cụ cầm tay không dùng điện** (4 loại: kìm cắt 47 g, mỏ lết 143 g, bộ tua vít 240 g, nhíp 15 g), đặt trong **một hộp chứa đồ có khóa**.
+- **Pin AA** (khoảng 13,7 g/viên, thay pin AA đã mất), cho mượn theo số lượng, tối đa 4 cell mỗi người, đặt trong ngăn pin riêng của hộp (có vách ngăn nhựa tách khỏi dụng cụ kim loại). Kho hiện có 6 cell.
 
 Khi trả, vật phẩm đặt lên khay ở quầy (có load cell, đèn, camera phía trên). Hệ thống kiểm tra hai điều kiện rồi mới mở hộp:
 
-1. **Đúng loại:** camera + mô hình TFLite INT8 (7 lớp) chạy trên Raspberry Pi 4, ảnh không rời mạng nội bộ.
-2. **Đủ số lượng, đủ phụ kiện:** load cell cân khối lượng. Với pin, số cell n = làm tròn(|Δm| / m_unit), m_unit ≈ 46 g, dung sai 2 g + 1,5 g × n.
+1. **Đúng loại:** camera + mô hình TFLite INT8 (6 lớp) chạy trên Raspberry Pi 4, ảnh không rời mạng nội bộ.
+2. **Đủ số lượng, đủ phụ kiện:** load cell cân khối lượng. Với pin, số cell n = làm tròn(|Δm| / m_unit), m_unit ≈ 13,7 g, dung sai 2 g + 0,5 g × n.
 
 Khi mở hộp, hệ thống so độ đổi khối lượng của hộp với món đã chọn trên web (một dụng cụ hoặc n cell pin), vì hộp chỉ có một load cell. Dụng cụ có vấn đề thì người trả bấm nút báo hỏng: món bị khóa chờ quản lý kiểm tra và Telegram báo ngay.
 
@@ -52,7 +52,7 @@ Khi tài liệu khác trong repo nói khác phần này thì lấy phần này, 
 
 - **Một ESP32 DevKit (ESP32-WROOM-32, 38 chân)** điều khiển cả quầy trả và hộp chứa đồ, đặt sát nhau (dây tới hộp chỉ gồm tín hiệu số của HX711, servo, LED, DHT11). Mạch là **PCB phay 2 mặt bản 6, 100 × 120 mm** ([hardware/pcb_ban6/](hardware/pcb_ban6/), dự án KiCad, Gerber và hướng dẫn hàn): ESP32 cắm header, RC522, OLED, HX711 nối header; servo, DHT11, LED hộp nối ra hộp bằng dây. Sơ đồ nguyên lý bản đầu của TV2 ở [hardware/kicad/](hardware/kicad/). Nếu hai thiết bị đặt xa nhau thì tách thành hai ESP32 (đang có sẵn board thứ hai).
 - **Quầy trả:** RC522 (RFID 13,56 MHz, SPI), OLED 1,3 inch SH1106 (I2C, 3,3 V, chạy 100 kHz), load cell 1 kg + HX711 dưới khay, còi active và đèn khay (6 LED trắng, mỗi LED 100 Ω, khoảng 120 mA) qua transistor S8050, nút báo hỏng. Camera là điện thoại dư (mục 3.4).
-- **Hộp chứa đồ:** load cell 1 kg + HX711 dưới tấm đỡ, 1 servo SG90 khóa nắp (một nắp bản lề, chốt servo), LED đỏ (khóa) và xanh (mở) qua 330 Ω, DHT11 (nhiệt độ, độ ẩm). Tổng khối lượng trong hộp kể cả tấm đỡ phải dưới khoảng 0,9 kg để không vượt tải 1 kg (4 dụng cụ khoảng 512 g, 6 cell khoảng 276 g, nên tấm đỡ cần nhẹ).
+- **Hộp chứa đồ:** load cell 1 kg + HX711 dưới tấm đỡ, 1 servo SG90 khóa nắp (một nắp bản lề, chốt servo), LED đỏ (khóa) và xanh (mở) qua 330 Ω, DHT11 (nhiệt độ, độ ẩm). Tổng khối lượng trong hộp kể cả tấm đỡ phải dưới khoảng 0,9 kg để không vượt tải 1 kg (4 dụng cụ khoảng 445 g; 6 pin AA khoảng 82 g).
 - **Raspberry Pi 4 (4 GB):** gateway và Edge AI: Mosquitto, FastAPI + SQLite, dịch vụ AI, phát Wi-Fi riêng.
 
 ### 3.2 Bảng chân ESP32 (khớp `firmware/common/pins.h`)
@@ -124,10 +124,10 @@ Số liệu dưới đây tính cho phương án cũ (LCD 1602, tấm đồng đ
 
 ### 3.7 AI nhận diện (mặc định MobileNetV2 1.0 @ 224 INT8, chốt bằng số đo)
 
-- Bài toán **phân loại ảnh 7 lớp**: kìm cắt, kìm bấm cos, bộ tua vít, mỏ lết, nhíp, pin 18650, khay trống / vật lạ (lớp cuối để chặn việc gán nhầm điện thoại, ví thành dụng cụ). Mỗi lần trả chỉ đặt một loại vật phẩm. TFLite INT8 trên Pi 4 (`ai-edge-litert`; Pi chạy Debian 13 Trixie, Python 3.13 nên không có `tflite-runtime`; `ai.py` nạp `ai_edge_litert`, rồi `tflite_runtime`, rồi `tensorflow`). Chỉ nhận kết quả khi độ tin cậy ≥ 0,8 **và** khối lượng khớp dung sai.
+- Bài toán **phân loại ảnh 6 lớp**: kìm cắt, bộ tua vít, mỏ lết, nhíp, pin AA, khay trống / vật lạ (lớp cuối để chặn việc gán nhầm điện thoại, ví thành dụng cụ). Mỗi lần trả chỉ đặt một loại vật phẩm. TFLite INT8 trên Pi 4 (`ai-edge-litert`; Pi chạy Debian 13 Trixie, Python 3.13 nên không có `tflite-runtime`; `ai.py` nạp `ai_edge_litert`, rồi `tflite_runtime`, rồi `tensorflow`). Chỉ nhận kết quả khi độ tin cậy ≥ 0,8 **và** khối lượng khớp dung sai.
 - **Model mặc định MobileNetV2 hệ số 1,0, ảnh 224 × 224, INT8; chọn cuối cùng bằng số đo (T23):** đạt ≥ 90 % và suy luận ≤ 0,5 s trên Pi thì dừng ở đây; chỉ khi không đạt mới thử EfficientNet-Lite0 hoặc ảnh 320 × 320 (hai con số này là mục tiêu, chưa đo, vì chưa có ảnh để huấn luyện). Mã đã đồng bộ ngày 7/12/2026: `ai.py` (`IMAGE_SIZE = 224`), `make_notebook.py` và `train_colab.ipynb` (`SIZE = 224`, chỉ MobileNetV2 1,0), `pi/ai/README.md`. MobileNetV2 là mạng phân loại nhẹ (tích chập tách theo chiều sâu, khối inverted residual), dùng transfer learning từ ImageNet: thay lớp cuối bằng 6 đầu ra, huấn luyện lớp cuối rồi tinh chỉnh vài lớp gần cuối, lượng tử hóa INT8.
 - **Không dùng YOLO:** YOLO là mạng phát hiện đối tượng (nhiều khung bao + nhãn), cần vẽ khung từng vật trong từng ảnh và nặng hơn trên Pi 4; chỉ đáng dùng nếu cho phép trả nhiều món một lần. Với phân loại, **gán nhãn chỉ là xếp ảnh vào thư mục theo lớp** và loại ảnh xấu, không vẽ khung.
-- Dữ liệu: ít nhất 150 ảnh mỗi lớp × 7 lớp (pin xếp nhiều kiểu 1 - 4 cell; lớp vật lạ gồm khay trống, điện thoại, ví, chìa khóa), đổi vị trí, góc và ánh sáng phòng. Chia train/val/test 70/15/15 **theo phiên chụp** để ảnh cùng cảnh không rơi vào hai tập. Tập kiểm thử riêng chụp sau (30 ảnh mỗi lớp, điều kiện khác). Ảnh để ngoài repo (`pi/ai/dataset/` đã nằm trong `.gitignore`).
+- Dữ liệu: ít nhất 150 ảnh mỗi lớp × 6 lớp (pin xếp nhiều kiểu 1 - 4 cell; lớp vật lạ gồm khay trống, điện thoại, ví, chìa khóa), đổi vị trí, góc và ánh sáng phòng. Chia train/val/test 70/15/15 **theo phiên chụp** để ảnh cùng cảnh không rơi vào hai tập. Tập kiểm thử riêng chụp sau (30 ảnh mỗi lớp, điều kiện khác). Ảnh để ngoài repo (`pi/ai/dataset/` đã nằm trong `.gitignore`).
 
 ### 3.8 Thông số mục tiêu và luật nghiệp vụ
 
@@ -136,7 +136,7 @@ Số liệu dưới đây tính cho phương án cũ (LCD 1602, tấm đồng đ
 | Cân: dải đo / sai số | 0 - 1000 g / ≤ ±2 g, độ phân giải hiển thị 0,1 g (HX711 10 mẫu/s, hiệu chuẩn hai điểm, lọc trung vị + trung bình trượt) |
 | Thời gian ổn định số cân | ≤ 1 s (dao động < 1 g) |
 | Dung sai khối lượng khi trả | ± min(10 g; ½ phụ kiện nhẹ nhất), lưu trong CSDL |
-| Đếm pin 18650 | đúng 100 % với 1 - 4 cell; n = round(\|Δm\| / m_unit); chấp nhận khi \|Δm − n·m_unit\| ≤ 2 g + 1,5 g × n |
+| Đếm pin AA | đúng 100 % với 1 - 4 cell; n = round(\|Δm\| / m_unit); chấp nhận khi \|Δm − n·m_unit\| ≤ 2 g + 0,5 g × n |
 | Nhận diện | ≥ 90 % / suy luận ≤ 0,5 s (mặc định ảnh 224 × 224, Pi 4) |
 | Độ trễ đặt đồ lên khay đến mở hộp | ≤ 3 s (ước tính 1,9 - 2,2 s, chưa đo) |
 | Phát hiện ESP32 mất kết nối | ≤ 60 s (keepalive 30 s, Last Will) |
@@ -147,7 +147,7 @@ Luật: tối đa 4 cell pin mỗi người; còn ≤ 2 cell thì cảnh báo s�
 
 ### 3.9 Giao diện web
 
-Hai giao diện: **trang sinh viên** (điện thoại: thông tin, đang mượn và hạn trả, trạng thái dụng cụ, số pin, lịch sử, báo hỏng) và **trang quản lý** (dashboard 5 tab: tổng quan, cảm biến, giao dịch, kho, thiết lập). Đã viết ở `web-ui/` và **nối với backend thật** (đăng nhập hai vai trò, mượn/trả, đăng ký thẻ, cập nhật tức thời qua WebSocket; thử trên trình duyệt máy tính với backend + ESP32 giả, chưa thử trên điện thoại hay Pi). Ảnh dưới là khung dây thiết kế ban đầu (còn cảnh tủ 2 ngăn), bố cục thực tế có thể khác:
+Hai giao diện: **trang sinh viên** (điện thoại: thông tin, đang mượn và hạn trả, trạng thái dụng cụ, số pin, lịch sử, báo hỏng) và **trang quản lý** (dashboard 5 tab: tổng quan, cảm biến, giao dịch, kho, thiết lập). Đã viết ở `web-ui/` và **nối với backend thật** (đăng nhập hai vai trò, mượn/trả, đăng ký thẻ, cập nhật tức thời qua WebSocket; thử trên trình duyệt máy tính với backend + ESP32 giả, chưa thử trên điện thoại hay Pi). Tab Giao dịch có nút "Ghi đã trả" để quản lý đóng tay giao dịch mà hệ thống không ghi được (Pi khởi động lại giữa lúc trả). Ảnh dưới là khung dây thiết kế ban đầu (còn cảnh tủ 2 ngăn), bố cục thực tế có thể khác:
 
 ![Bố cục giao diện web](docs/images/wf_giaodien.png)
 
@@ -155,9 +155,9 @@ Hai giao diện: **trang sinh viên** (điện thoại: thông tin, đang mượ
 
 Danh sách và giá dưới đây **chưa cập nhật theo OLED và mạch phay**. Nguồn chuẩn: [docs/DanhSachLinhKien.xlsx](docs/DanhSachLinhKien.xlsx) (sinh từ `tools/parts.json`), có bản [Google Sheet](https://docs.google.com/spreadsheets/d/1jxe7KYoajD4tbULfkbwj0lyRBEHPHdZ-VVd3OV9FmpE/edit) cùng nội dung (cột "Link" và "Giá ở shop khác" ghi cách mua). Hai bản được sửa riêng; khi đổi linh kiện thì sửa `tools/parts.json`, sinh lại Excel rồi cập nhật Sheet. Giá đối chiếu ngày 29/11/2026 và cập nhật lại ngày 7/12/2026 (link sản phẩm và giá rẻ nhất) trên Thế Giới IC, IC Dày Rồi, Điện Tử Tuyết Nga, Nshop; giá và tồn kho đổi liên tục, kiểm tra lại khi đặt. Tổng toàn bộ khoảng 3,2 triệu đồng, **cần mua thêm 340.229 đồng** (đã tính tấm đồng đục lỗ và header, giá hai món này ước tính, chưa đối chiếu shop; đã trừ mỏ hàn, thiếc hàn, ống co nhiệt, dây bus, 2 hộp đế pin vì đã có hoặc mượn được).
 
-**Đã có sẵn:** Pi 4 + microSD + nguồn USB-C + tản nhiệt, 2 ESP32 DevKit (dùng 1, 1 dự phòng) + 2 cáp micro USB, LCD 1602 + I2C, LED (6 trắng, đỏ, xanh), 6 pin 18650 có mạch bảo vệ, USB flash, củ sạc 65 W (1 USB-A, 2 USB-C), điện thoại dư + cáp USB-C, 3 nút nhấn, DHT11 (module 3 chân), và (cập nhật 7/12) mỏ hàn, thiếc hàn, ống co nhiệt + dây rút, dây bus đực-cái, 2 hộp đế pin 18650 3 cell. 2 breadboard có sẵn nhưng không dùng cho mạch chính (chỉ để thử nhanh từng module nếu cần).
+**Đã có sẵn:** Pi 4 + microSD + nguồn USB-C + tản nhiệt, 2 ESP32 DevKit (dùng 1, 1 dự phòng) + 2 cáp micro USB, LCD 1602 + I2C, LED (6 trắng, đỏ, xanh), pin AA, USB flash, củ sạc 65 W (1 USB-A, 2 USB-C), điện thoại dư + cáp USB-C, 3 nút nhấn, DHT11 (module 3 chân), và (cập nhật 7/12) mỏ hàn, thiếc hàn, ống co nhiệt + dây rút, dây bus đực-cái, 2 hộp đế pin AA 3 cell. 2 breadboard có sẵn nhưng không dùng cho mạch chính (chỉ để thử nhanh từng module nếu cần).
 
-**Cần mua (đơn giá, shop đề xuất):** RC522 + thẻ 28.728 (Thế Giới IC); mạch đổi mức BSS138 5.745; 2 bộ load cell 1 kg + HX711 39.000/bộ (Tuyết Nga: load cell 26.000, HX711 13.000); còi active 4.560 (Thế Giới IC); S8050D gói 10 con 3.000 (IC Dày Rồi); servo SG90 27.000 (Tuyết Nga); 2 tấm đồng đục lỗ 9 × 15 cm loại 1 mặt đồng 7.000/tấm (Tuyết Nga) và header cái 2,54 mm 3 thanh 2.000/thanh (IC Dày Rồi), 1 thanh header đực 1.596 (Thế Giới IC, cho giắc servo); jack USB-C có dây 7.000; tụ 1000 µF × 2, tụ gốm 100 nF 2 gói (20 con), tụ 10 µF × 5 (Tuyết Nga 500 đ/con), điện trở (gói 100, 330, 470 Ω, 1 kΩ, 5,1 kΩ; 5,1 kΩ cần 2 con), polyfuse 2 A (loại xuyên lỗ), 1N5819, domino × 4, dây điện, dây nguồn; giá đỡ điện thoại 30.000 (tự làm hoặc mua); Formex, xốp EVA, bản lề, ốc vít. Dây điện, domino, Formex... chưa đối chiếu 4 shop (mua tiệm). Đã có hoặc mượn được (nên không tính tiền): mỏ hàn, thiếc hàn, ống co nhiệt, dây bus, 2 hộp đế pin 18650.
+**Cần mua (đơn giá, shop đề xuất):** RC522 + thẻ 28.728 (Thế Giới IC); mạch đổi mức BSS138 5.745; 2 bộ load cell 1 kg + HX711 39.000/bộ (Tuyết Nga: load cell 26.000, HX711 13.000); còi active 4.560 (Thế Giới IC); S8050D gói 10 con 3.000 (IC Dày Rồi); servo SG90 27.000 (Tuyết Nga); 2 tấm đồng đục lỗ 9 × 15 cm loại 1 mặt đồng 7.000/tấm (Tuyết Nga) và header cái 2,54 mm 3 thanh 2.000/thanh (IC Dày Rồi), 1 thanh header đực 1.596 (Thế Giới IC, cho giắc servo); jack USB-C có dây 7.000; tụ 1000 µF × 2, tụ gốm 100 nF 2 gói (20 con), tụ 10 µF × 5 (Tuyết Nga 500 đ/con), điện trở (gói 100, 330, 470 Ω, 1 kΩ, 5,1 kΩ; 5,1 kΩ cần 2 con), polyfuse 2 A (loại xuyên lỗ), 1N5819, domino × 4, dây điện, dây nguồn; giá đỡ điện thoại 30.000 (tự làm hoặc mua); Formex, xốp EVA, bản lề, ốc vít. Dây điện, domino, Formex... chưa đối chiếu 4 shop (mua tiệm). Đã có hoặc mượn được (nên không tính tiền): mỏ hàn, thiếc hàn, ống co nhiệt, dây bus, 2 hộp đế pin AA.
 
 ## 5. Phân công và kế hoạch 6 tuần
 
@@ -177,7 +177,7 @@ Rủi ro phân công: TV1 gánh nhiều việc (tuần 4 có 7 việc); nếu tr
 
 Thứ tự thay đổi thiết kế (từ cũ đến mới):
 
-1. **Bỏ** cảm biến nhiệt cho dụng cụ, cảm biến khói và HC-SR04; chỉ cho mượn dụng cụ nguội và pin 18650 (không cho mượn mỏ hàn, đồng hồ VOM: mỏ hàn còn nóng khoảng 300 °C, VOM không kiểm tra được bằng ảnh và cân).
+1. **Bỏ** cảm biến nhiệt cho dụng cụ, cảm biến khói và HC-SR04; chỉ cho mượn dụng cụ nguội và pin AA (không cho mượn mỏ hàn, đồng hồ VOM: mỏ hàn còn nóng khoảng 300 °C, VOM không kiểm tra được bằng ảnh và cân).
 2. **2 ngăn dụng cụ + hộc pin, 4 load cell, 3 servo → một hộp chứa đồ, 2 load cell, 1 servo.** Hộp thứ hai chỉ lặp lại chức năng; 2 load cell (khay + hộp) giữ được luồng "AI + cân" ở khay. Đổi lại hộp mở là chạm được mọi món, chỉ phát hiện món lấy nhầm bằng độ đổi khối lượng.
 3. **Pi Camera OV5647 → điện thoại dư làm camera IP** (hàng 89k nghi giả, thầy cho phép cho demo).
 4. **Hai ESP32 (Node A và B) → một ESP32.** Tổng 18 chân dùng, còn trống nhiều GPIO; hai thiết bị đặt sát nhau trong demo. Last Will đổi thành `lab/ctrl/status`.
@@ -198,7 +198,8 @@ Thứ tự thay đổi thiết kế (từ cũ đến mới):
 - **Mạch phay bản 6** đã hàn và chạy thử một phần (mục 1). Chưa có mô phỏng trước khi thi công (thầy nói quy trình chuẩn là nguyên lý, mô phỏng, rồi mới thi công).
 - **Sơ đồ KiCad:** sơ đồ đúng với mạch đang dùng nằm trong `hardware/pcb_ban6/du_an_kicad/`; `hardware/kicad/` là bản 6/12 (còn LCD và BSS138), chỉ dùng cho tài liệu tấm đục lỗ và bảng tính linh kiện. Chưa có file báo cáo ERC để đính vào báo cáo cuối.
 - **HX711:** chân RATE (cần 10 mẫu/s) chưa kiểm tra.
-- **Tải load cell của hộp:** tổng khoảng 790 g chưa kể tấm đỡ, sát giới hạn 1 kg; chưa cân thử tấm đỡ thật. Nếu vượt thì đổi hộp sang load cell 5 kg (sai số lớn hơn) hoặc giảm số pin.
+- **Tải load cell của hộp:** tổng khoảng 527 g chưa kể tấm đỡ, còn xa giới hạn 1 kg; chưa cân thử tấm đỡ thật.
+- **Nhíp (15 g) và 1 pin AA (13,7 g) gần bằng nhau:** cân hộp không phân biệt được hai món này; khi trả, camera ở khay phân biệt bằng hình.
 - **Sai số theo vị trí đặt vật trên khay** (một load cell dưới khay lớn) chưa đo; cần thử 5 vị trí. Chưa thử lực khóa của SG90 trên chốt thật (khoảng 1,8 kg·cm).
 - **Jack USB-C** chưa biết có điện trở CC sẵn không; củ sạc 65 W chia công suất giữa các cổng khi dùng nhiều cổng, cần đo 5 V lúc servo và đèn cùng chạy (không tụt dưới 4,7 V). Pi 4 vừa chạy AI, phát Wi-Fi vừa cấp điện cho điện thoại tethering, USB flash và quạt có thể báo thiếu điện: theo dõi `vcgencmd get_throttled`.
 - **Camera điện thoại:** độ trễ lấy ảnh qua Wi-Fi chưa đo; ứng dụng phải giữ ở nền trước, điện thoại có thể nóng và hao pin.

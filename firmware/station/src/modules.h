@@ -6,6 +6,7 @@
 void outputsInitSafe();        // gọi đầu tiên: servo về vị trí khóa, LED đỏ sáng
 void outputsLoop();            // gọi mỗi vòng loop: tự khóa lại sau 30 s, còi, tắt PWM servo
 void unlockBox();
+void servoTest(int angle);      // quay thử servo để tìm góc khóa/mở
 void lockBox();
 bool boxIsUnlocked();
 void lampSet(bool on);
@@ -53,6 +54,7 @@ void netPublishButton();
 void netPublishBox(float g);                   // tự thêm lock, n, retained
 void netPublishEnv(float t, float rh);
 String netStatus();
+String powerCommand(const String &args);   // "temp" | "eco on|off" (main.cpp)
 void onUnlockTimeout();                        // outputs gọi khi hộp tự khóa sau 30 s
 
 // ota.cpp: cập nhật firmware qua Wi-Fi + rollback (T34)

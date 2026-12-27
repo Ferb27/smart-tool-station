@@ -19,7 +19,7 @@ static void loadCal(const char *name, Scale &s, bool &haveZero) {
   String kz = String(name) + "_z", kk = String(name) + "_k";
   prefs.begin("scale", true);
   haveZero = prefs.isKey(kz.c_str());
-  s.zeroRaw = prefs.getLong(kz.c_str(), 0);
+  s.zeroRaw = s.calZeroRaw = prefs.getLong(kz.c_str(), 0);
   s.rawPerGram = prefs.getFloat(kk.c_str(), 0);
   prefs.end();
 }
@@ -58,6 +58,8 @@ void scalesInit() {
   hxBox.begin(HX_BOX_DOUT, HX_BOX_SCK);
   loadCal("tray", tray, haveZeroTray);
   loadCal("box", box, haveZeroBox);
+  tray.bootZeroG = BOOT_ZERO_G;   // khay phải trống lúc bật nguồn; hộp chỉ so độ thay đổi nên không cần
+  tray.autoHeal = true;
   Serial.printf("Can khay: %s, can hop: %s\n",
                 tray.calibrated() ? "da hieu chuan" : "CHUA hieu chuan",
                 box.calibrated() ? "da hieu chuan" : "CHUA hieu chuan");
@@ -122,14 +124,14 @@ String scalesCommand(const String &args) {
   if (!averageRaw(hx, 20, avg)) return "Loi: HX711 khong tra loi";
 
   if (sub == "zero") {
-    s.zeroRaw = avg; s.reset(); haveZero = true;
+    s.zeroRaw = s.calZeroRaw = avg; s.reset(); haveZero = true;
     saveCal(name, s);
     return String("OK diem 0 ") + name + " = " + avg;
   }
   if (sub == "span") {
     if (!haveZero) return "Phai chay cal zero truoc (luc can trong)";
     if (n < 4) return "Dung: cal span tray|box <gam cua vat mau>";
-    if (!s.calibrate(s.zeroRaw, avg, grams)) return "Loi: vat mau 0 g hoac tin hieu qua nho, kiem tra day load cell";
+    if (!s.calibrate(s.calZeroRaw, avg, grams)) return "Loi: vat mau 0 g hoac tin hieu qua nho, kiem tra day load cell";
     saveCal(name, s);
     return String("OK ") + name + " raw/g = " + s.rawPerGram;
   }

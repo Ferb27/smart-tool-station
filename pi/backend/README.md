@@ -13,7 +13,8 @@ Mosquitto, FastAPI (HTTP + WebSocket), SQLite (WAL), paho-mqtt, Telegram bot, em
 - `app/mqtt_client.py`: paho-mqtt, subscribe `lab/#` QoS 1, tự kết nối lại; backend bật trước broker vẫn chạy.
 - `app/main.py`: REST `/api/health`, `/api/state`, `/api/tools`, `/api/events`; WebSocket `/ws` (gửi trạng thái ngay khi nối và mỗi khi đổi); phục vụ `web-ui/` ở `/`. **Chưa có đăng nhập** (T28), chỉ dùng trong mạng kín.
 - `tools/sim_esp32.py`: giả lập ESP32 (online, thẻ, khay, hộp, nhiệt độ, bản tin gửi lặp, Last Will). Dùng được với cả Mosquitto thật trên Pi, thay `mosquitto_pub`.
-- `tests/`: 107 test (CSDL, bản tin, API, WebSocket, luật mượn, broker thật trong tiến trình, mượn và trả đầu-cuối với ESP32 giả, đăng nhập và đăng ký thẻ, đối chiếu payload với mã C++ của firmware, dịch vụ AI với camera và model giả).
+- `tools/thu_linh_kien.py`: web tạm trên cổng 8001 để bấm thử từng linh kiện ESP32 khi lắp ráp.
+- `tests/`: 149 test (CSDL, bản tin, API, WebSocket, luật mượn, broker thật trong tiến trình, mượn và trả đầu-cuối với ESP32 giả, đăng nhập và đăng ký thẻ, đối chiếu payload với mã C++ của firmware, dịch vụ AI với camera và model giả).
 
 ## Luật mượn (T27, `app/rules.py`)
 
@@ -37,7 +38,7 @@ Quẹt thẻ, đặt **một loại** vật lên khay (đặt trước hay sau k
 1. Bật đèn, chụp ảnh, hỏi AI (`app/ai.py`, chạy ở luồng riêng, ảnh lưu theo `eid` của bản tin khay). AI không dùng được (chưa có model, camera lỗi) thì **từ chối** và ghi cảnh báo `ai_unavailable`. Biến `AI_OPTIONAL=1` chỉ để thử phần cứng khi chưa có model: bỏ AI, dựa vào khối lượng, ghi cảnh báo `no_ai`.
 2. Từ chối (LCD báo lý do, không mở hộp) nếu: độ tin cậy dưới 0,8; nhãn "khay trống / vật lạ"; người này không đang giữ món đó; khối lượng khay không khớp dung sai của món (dụng cụ) hoặc `n = round(m / 46)` sai dung sai `2 + 1,5·n` (pin, nên pin lẫn dụng cụ bị chặn); số pin nhiều hơn số đang giữ; hộp chưa sẵn sàng.
 3. Hợp lệ thì mở hộp, **chờ khối lượng hộp tăng đúng món** (cùng quy tắc như lúc lấy, tối đa 30 s, sửa lại được trong thời gian đó), rồi khóa và ghi trả. Hết 30 s mà không tăng thì hủy (vẫn tính là đang giữ); tăng sai thì ghi cảnh báo `anomaly`, không ghi trả.
-4. **Trả thiếu pin:** nhận phần đã trả, phần còn thiếu ghi vào `debt_qty` (giao dịch chuyển sang `returned`), cảnh báo `debt` cho quản lý, người đó bị chặn mượn đến khi hết nợ. Trả bù sau đó cũng đặt lên khay như bình thường và trừ dần nợ; quản lý có thể xóa nợ bằng `POST /api/transactions/<id>/clear_debt`.
+4. **Trả thiếu pin:** nhận phần đã trả, phần còn thiếu ghi vào `debt_qty` (giao dịch chuyển sang `returned`), cảnh báo `debt` cho quản lý, người đó bị chặn mượn đến khi hết nợ. Trả bù sau đó cũng đặt lên khay như bình thường và trừ dần nợ; quản lý có thể xóa nợ bằng `POST /api/transactions/<id>/clear_debt`. Đồ đã vào hộp mà hệ thống chưa ghi (Pi khởi động lại giữa lúc trả) thì quản lý ghi tay bằng `POST /api/transactions/<id>/return` (cộng lại kho, xóa nợ).
 5. **Báo hỏng:** nút ở quầy bấm trong phiên, hoặc bấm lúc hộp đang mở để trả, thì món dụng cụ vừa trả chuyển sang chờ kiểm tra (không cho mượn) và ghi cảnh báo `fault`.
 
 - Một vật trên khay chỉ được xét **một lần**; muốn thử lại phải lấy vật ra (khay trống) rồi đặt lại. Quẹt thẻ lại khi vật còn nằm trên khay thì xét lại ngay.
@@ -64,7 +65,7 @@ Quẹt thẻ, đặt **một loại** vật lên khay (đặt trước hay sau k
 `AiService.identify(eid)`: bật đèn khay (lệnh `lamp` qua MQTT) → chờ `LAMP_SETTLE` (mặc định 0,3 s) → lấy một ảnh JPEG từ `CAMERA_URL` (mặc định `http://192.168.4.12:8080/shot.jpg`, đường dẫn của ứng dụng IP Webcam) → tắt đèn (kể cả khi camera lỗi) → suy luận TFLite → lưu `images/<eid>.jpg` và một dòng bảng `ai_results` → trả `{eid, label, confidence, accepted, capture_ms, infer_ms, image}`. `accepted` là `confidence ≥ 0,8`. Ảnh cũ hơn 30 ngày bị xóa mỗi lần backend khởi động. Thư mục ảnh: biến `IMG_DIR` (mặc định `images/` cạnh file CSDL).
 
 - `POST /api/ai/classify` (body `{"eid": "E12-5"}`, bỏ trống thì tự đặt mã `T-<ms>`) để thử bằng tay; `GET /api/ai/status`; `GET /api/ai/image/<eid>` xem lại ảnh. Lỗi: 502 camera, 503 chưa có model, 409 đang xử lý ảnh khác, 400 eid không hợp lệ.
-- Model đặt ở `pi/ai/model.tflite` (hoặc biến `AI_MODEL`). **Chưa có file này** nên API trả 503 `model_missing` cho đến khi T23 xong. Hợp đồng với T23: đầu vào 224 × 224 × 3 nhận pixel 0 - 255 (chia 255 / chuẩn hóa nằm trong model), đầu ra 7 xác suất theo thứ tự tên thư mục A-Z (`bo_tua_vit`, `khay_trong_vat_la`, `kim_bam_cos`, `kim_cat`, `mo_let`, `nhip`, `pin_18650`).
+- Model đặt ở `pi/ai/model.tflite` (hoặc biến `AI_MODEL`). **Chưa có file này** nên API trả 503 `model_missing` cho đến khi T23 xong. Hợp đồng với T23: đầu vào 224 × 224 × 3 nhận pixel 0 - 255 (chia 255 / chuẩn hóa nằm trong model), đầu ra 6 xác suất theo thứ tự tên thư mục A-Z (`bo_tua_vit`, `khay_trong_vat_la`, `kim_cat`, `mo_let`, `nhip`, `pin_aa`).
 - **Chưa làm (T31):** tự gọi `identify` khi khay ổn định và ghép với cân, mở hộp.
 - **Chưa chạy trên Pi, chưa có số đo:** test dùng camera và interpreter giả (kiểm tra tiền xử lý, giải mã đầu ra INT8, HTTP thật tới một máy chủ ảnh trên localhost). Mục tiêu "suy luận ≤ 0,5 s" chỉ đo được khi có model thật trên Pi; `capture_ms` (gồm chờ đèn) và `infer_ms` được ghi riêng để T25/T40 đo.
 

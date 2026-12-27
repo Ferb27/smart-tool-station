@@ -8,6 +8,7 @@ import os
 import smtplib
 import time
 import urllib.request
+from datetime import datetime
 from email.message import EmailMessage
 
 from .db import iso
@@ -17,6 +18,14 @@ log = logging.getLogger("notify")
 SKIP_KINDS = ("no_ai",)         # chỉ ghi để xem trên web, không đáng nhắn tin
 MAX_AGE = 24 * 3600             # cảnh báo cũ hơn thì bỏ, tránh nhắn lại một loạt sau khi cài kênh
 REMIND_EVERY = 24 * 3600        # nhắc quá hạn tối đa 1 lần/ngày cho mỗi giao dịch
+TITLES = {"overdue": "Quá hạn trả", "debt": "Trả thiếu", "fault": "Báo hỏng", "low_stock": "Pin sắp hết",
+          "qty_differs": "Lấy khác số lượng đã chọn", "anomaly": "Bất thường", "ai_unavailable": "Không nhận diện được",
+          "backup_failed": "Sao lưu thất bại", "ota_ok": "Cập nhật firmware xong", "ota_failed": "Cập nhật firmware lỗi"}
+
+
+def short_time(text):
+    """'2026-12-27T14:05:09' -> '14:05 ngày 27/12'."""
+    return datetime.fromisoformat(text).strftime("%H:%M ngày %d/%m")
 
 
 def telegram_sender(token, chat_id):
@@ -66,7 +75,7 @@ class Notifier:
             (iso(now), iso(now - REMIND_EVERY)))
         for r in rows:
             self.db.execute("INSERT INTO alerts (kind, message, created_at) VALUES ('overdue', ?, ?)",
-                            (f"{r['name']} ({r['mssv']}) qua han tra {r['qty']} {r['tool']}, han {r['due_at']}", iso(now)))
+                            (f"{r['name']} ({r['mssv']}) quá hạn trả {r['qty']} {r['tool']}, hạn {short_time(r['due_at'])}", iso(now)))
             self.db.execute("UPDATE transactions SET reminded_at=? WHERE id=?", (iso(now), r["id"]))
         return len(rows)
 
@@ -84,7 +93,8 @@ class Notifier:
             ok = False
             for name, send in self.senders.items():
                 try:
-                    send(f"[Tram dung cu] {r['kind']}", f"{r['message']}\n({r['created_at']})")
+                    send(f"[Trạm dụng cụ] {TITLES.get(r['kind'], r['kind'])}",
+                         f"{r['message']}\n({short_time(r['created_at'])})")
                     ok = True
                 except Exception as e:
                     log.warning("Gui %s that bai: %s", name, e)

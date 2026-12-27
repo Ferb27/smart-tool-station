@@ -9,10 +9,11 @@ import subprocess
 import time
 from contextlib import asynccontextmanager
 from pathlib import Path
+from typing import Literal
 
 from fastapi import Depends, FastAPI, HTTPException, Request, Response, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from fastapi.staticfiles import StaticFiles
 
 from . import ai as ai_module
@@ -45,6 +46,8 @@ BORROW_ERRORS = {
     "not_your_session": (403, "Phien quet the nay khong phai cua ban"),
     "blocked": (403, "Dang qua han hoac no pin, hay tra do truoc"),
     "no_job": (409, "Hop dang khong mo"),
+    "not_outstanding": (409, "Giao dich nay khong con gi phai tra"),
+    "not_anomaly": (409, "Giao dich nay khong can xu ly"),
 }
 
 COOKIE = "tram_session"
@@ -57,20 +60,28 @@ ENROLL_ERRORS = {"no_user": (404, "Khong co sinh vien nay"), "busy": (409, "Hop 
                  "esp32_offline": (503, "Thiet bi dang offline")}
 
 
+def pi_temp(path="/sys/class/thermal/thermal_zone0/temp"):
+    """Nhiệt độ CPU của Pi (°C); None nếu máy không có tệp này (Windows)."""
+    try:
+        return round(int(Path(path).read_text()) / 1000, 1)
+    except (OSError, ValueError):
+        return None
+
+
 def view_for(state, role):
     """Sinh viên không thấy UID thẻ và tiến trình đăng ký thẻ của người khác."""
     if role == "manager":
         return state
-    return {k: v for k, v in state.items() if k not in ("card", "enroll", "ota")}
+    return {k: v for k, v in state.items() if k not in ("card", "enroll", "ota", "pi")}
 
 
 class StudentLogin(BaseModel):
-    mssv: str
-    pin: str
+    mssv: str = Field(max_length=20)
+    pin: str = Field(max_length=20)
 
 
 class ManagerLogin(BaseModel):
-    password: str
+    password: str = Field(max_length=128)
 
 
 class NewUser(BaseModel):
@@ -86,6 +97,10 @@ class ChangePin(BaseModel):
 
 class Active(BaseModel):
     active: bool
+
+
+class Settings(BaseModel):
+    borrow_minutes: int = Field(ge=1, le=10080)      # 1 phút đến 7 ngày
 
 
 class OtaStart(BaseModel):
@@ -198,10 +213,16 @@ def create_app(db_path=None, mqtt_enabled=True, manager_hash=None):
                 except Exception:
                     logging.exception("Loi trong maintenance")
 
-        async def tick_loop():      # hết phiên, hết 30 s mở hộp
+        async def tick_loop():      # hết phiên, hết 30 s mở hộp, đọc nhiệt độ Pi mỗi 5 s
+            n = 0
             while True:
                 await asyncio.sleep(1)
                 try:
+                    n += 1
+                    t = pi_temp() if n % 5 == 1 else None
+                    if t is not None:
+                        state["pi"] = {"temp": t}
+                        await broadcast()
                     rules.tick()
                     app.state.ota.tick()
                 except Exception:
@@ -216,7 +237,8 @@ def create_app(db_path=None, mqtt_enabled=True, manager_hash=None):
             service.stop()
         db.close()
 
-    app = FastAPI(title="Tram dung cu", lifespan=lifespan)
+    # web mở ra Internet lúc demo: không bày danh sách API cho người lạ
+    app = FastAPI(title="Tram dung cu", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
 
     @app.middleware("http")
     async def no_stale_web(request: Request, call_next):
@@ -327,7 +349,7 @@ def create_app(db_path=None, mqtt_enabled=True, manager_hash=None):
 
     @app.get("/api/tools")
     def get_tools(who=Depends(anyone)):
-        return app.state.db.query("SELECT * FROM tools ORDER BY id")
+        return app.state.db.query("SELECT * FROM tools WHERE qty_total > 0 ORDER BY id")
 
     @app.get("/api/events")
     def get_events(limit: int = 20, who=Depends(manager)):
@@ -353,6 +375,10 @@ def create_app(db_path=None, mqtt_enabled=True, manager_hash=None):
 
     @app.post("/api/tools/{tool_id}/fault")
     def report_fault(tool_id: int, who=Depends(anyone)):
+        if who["role"] == "student" and not app.state.db.query(
+                "SELECT 1 FROM transactions WHERE user_id=? AND tool_id=? AND borrowed_at IS NOT NULL",
+                (who["user_id"], tool_id)):
+            raise HTTPException(403, detail={"error": "not_borrower", "message": "Chi bao hong duoc dung cu ban da muon"})
         if not app.state.rules.set_fault(tool_id, True):
             raise HTTPException(404, detail={"error": "no_tool", "message": "Khong co dung cu nay"})
         return {"ok": True}
@@ -404,6 +430,40 @@ def create_app(db_path=None, mqtt_enabled=True, manager_hash=None):
             raise HTTPException(404, detail={"error": "no_transaction", "message": "Khong co giao dich nay"})
         app.state.db.execute("UPDATE transactions SET debt_qty=0 WHERE id=?", (tx_id,))
         return {"ok": True, "cleared": row[0]["debt_qty"]}
+
+    @app.post("/api/transactions/{tx_id}/return")
+    def manual_return(tx_id: int, who=Depends(manager)):
+        ok, info = app.state.rules.manual_return(tx_id)
+        if not ok:
+            status, message = BORROW_ERRORS[info]
+            raise HTTPException(status, detail={"error": info, "message": message})
+        return {"ok": True, "qty": info}
+
+    @app.post("/api/transactions/{tx_id}/resolve/{status}")
+    def resolve_anomaly(tx_id: int, status: Literal["borrowed", "cancelled"], who=Depends(manager)):
+        ok, info = app.state.rules.resolve_anomaly(tx_id, status)
+        if not ok:
+            code, message = BORROW_ERRORS[info]
+            raise HTTPException(code, detail={"error": info, "message": message})
+        return {"ok": True, "status": info}
+
+    @app.post("/api/box/zero")
+    def zero_box(who=Depends(manager)):
+        # Đặt lại điểm 0 cân hộp (quản lý đã dọn trống hộp); firmware hiểu lệnh chữ "cal zero box"
+        rules = app.state.rules
+        with rules.lock:       # không cho ai bắt đầu mượn/trả giữa lúc kiểm tra và gửi
+            if rules.busy():
+                raise HTTPException(409, detail={"error": "busy", "message": "Dang co nguoi dung tram, doi xong roi thu lai"})
+            if not app.state.mqtt or state.get("status", {}).get("value") != "online":
+                raise HTTPException(503, detail={"error": "esp32_offline", "message": "Thiet bi dang offline"})
+            rules.recheck = None    # số cân sắp nhảy vì đổi điểm 0, không được hiểu là lấy/trả đồ
+            app.state.mqtt.publish("lab/kioskA/cmd", "cal zero box")
+        return {"ok": True}
+
+    @app.post("/api/settings")
+    def save_settings(req: Settings, who=Depends(manager)):
+        app.state.rules.set_borrow_minutes(req.borrow_minutes)
+        return {"ok": True, "borrow_minutes": req.borrow_minutes}
 
     @app.get("/api/alerts")
     def get_alerts(limit: int = 20, who=Depends(manager)):

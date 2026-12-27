@@ -16,7 +16,8 @@ var lichSu = { khay: [], hop: [], nhiet: [], am: [] };
 var LOI_NGUOI_DUNG = {
   bad_mssv: "MSSV gồm 6 - 12 chữ số.", bad_name: "Họ tên dài 1 - 60 ký tự.", bad_pin: "PIN gồm đúng 6 chữ số.",
   mssv_exists: "MSSV này đã có.", esp32_offline: "Thiết bị ở quầy đang offline.", busy: "Hộp đang mở, đợi xong rồi thử lại.",
-  no_user: "Không có sinh viên này."
+  no_user: "Không có sinh viên này.", not_outstanding: "Giao dịch này không còn gì phải trả.",
+  not_anomaly: "Giao dịch này đã được xử lý."
 };
 
 function datHtml(el, html) {
@@ -32,16 +33,29 @@ function so(x, soLe) {
 
 function laPin(t) { return t.kind === "battery"; }
 
+// Dùng khi đồ đã vào hộp mà hệ thống chưa ghi (ví dụ Pi khởi động lại giữa lúc trả)
+function nutDaTra(g, soLuong) {
+  return " <button type=\"button\" class=\"btn-action\" data-return=\"" + g.id + "\" data-mon=\"" +
+         soLuong + " " + esc(g.tool_name) + "\">Ghi đã trả</button>";
+}
+
 function ketQuaGiaoDich(g) {
   if (g.status === "returned" && g.debt_qty > 0) {
-    return "<span class=\"mono is-warn\">▲ ĐÃ TRẢ, NỢ " + g.debt_qty + "</span> " +
-           "<button type=\"button\" class=\"btn-action\" data-cleardebt=\"" + g.id + "\">Xóa nợ</button>";
+    return "<span class=\"mono is-warn\">▲ ĐÃ TRẢ, NỢ " + g.debt_qty + "</span>" + nutDaTra(g, g.debt_qty) +
+           " <button type=\"button\" class=\"btn-action\" data-cleardebt=\"" + g.id + "\">Xóa nợ</button>";
   }
-  var quaHan = g.status === "borrowed" && g.qty > g.qty_returned && giayDen(g.due_at) < 0;
-  if (quaHan) { return "<span class=\"mono is-warn\">▲ QUÁ HẠN</span>"; }
-  var ten = { borrowed: "<span class=\"mono is-muted\">○ ĐANG MƯỢN</span>",
-              cancelled: "<span class=\"mono\">ĐÃ HỦY</span>",
-              anomaly: "<span class=\"mono is-warn\">▲ KHỐI LƯỢNG LỆCH</span>",
+  if (g.status === "borrowed" && g.qty > g.qty_returned) {
+    var muon = giayDen(g.due_at) < 0 ? "<span class=\"mono is-warn\">▲ QUÁ HẠN</span>"
+                                     : "<span class=\"mono is-muted\">○ ĐANG MƯỢN</span>";
+    return muon + nutDaTra(g, g.qty - g.qty_returned);
+  }
+  if (g.status === "anomaly") {
+    var nut = function (to, chu) {
+      return " <button type=\"button\" class=\"btn-action\" data-resolve=\"" + g.id + "\" data-to=\"" + to + "\">" + chu + "</button>";
+    };
+    return "<span class=\"mono is-warn\">▲ KHỐI LƯỢNG LỆCH</span>" + nut("borrowed", "Ghi đã mượn") + nut("cancelled", "Hủy");
+  }
+  var ten = { cancelled: "<span class=\"mono\">ĐÃ HỦY</span>",
               pending: "<span class=\"mono is-muted\">CHỜ LẤY ĐỒ</span>",
               returned: "<span class=\"mono\">ĐÃ TRẢ</span>" };
   return ten[g.status] || esc(g.status);
@@ -91,6 +105,8 @@ function veThietBi() {
   var html =
     "<tr><td>ESP32 (quầy + hộp)</td><td>" + (espOnline ? "<span class=\"mono\">● ONLINE</span>" : "<span class=\"mono is-warn\">▲ OFFLINE</span>") +
     "</td><td class=\"mono\">" + (esp ? gioPhut(esp.time, true) : "chưa nhận") + "</td><td class=\"is-muted\">Last Will lab/ctrl/status</td></tr>" +
+    "<tr><td>Raspberry Pi 4</td><td>" + (live.pi ? "<span class=\"mono" + (live.pi.temp >= 80 ? " is-warn\">▲ " : "\">● ") + so(live.pi.temp, 1) + " °C</span>" : "<span class=\"mono\">—</span>") +
+    "</td><td class=\"mono\">—</td><td class=\"is-muted\">Nhiệt độ CPU, từ 80 °C Pi giảm xung</td></tr>" +
     "<tr><td>Broker MQTT (Pi)</td><td>" + (mqttOk ? "<span class=\"mono\">● ĐÃ NỐI</span>" : "<span class=\"mono is-warn\">▲ CHƯA NỐI</span>") +
     "</td><td class=\"mono\">—</td><td class=\"is-muted\">Mosquitto, backend là một client</td></tr>" +
     "<tr><td>Trình duyệt này</td><td>" + (nhanKetNoi ? "<span class=\"mono\">● WEBSOCKET</span>" : "<span class=\"mono is-warn\">▲ MẤT KẾT NỐI</span>") +
@@ -232,7 +248,7 @@ function veSoDoCamBien() {
   function dat(id, text) { document.getElementById(id).textContent = text; }
   dat("live-khay", tray ? so(tray.m, 1) : "—");
   dat("live-hop", box ? so(box.g, 1) : "—");
-  dat("live-hop-note", box ? (box.lock === "open" ? "đang mở" : "khóa") + " · n = " + box.n + " cell" : "—");
+  dat("live-hop-note", box ? (box.lock === "open" ? "đang mở" : "khóa") : "—");
   dat("weight-updated", gioPhut((tray || box || {}).time, true));
   dat("live-rh", env ? so(env.rh, 1) : "—");
   dat("live-temp", env ? so(env.t, 1) : "—");
@@ -343,6 +359,7 @@ function taiDuLieu() {
 
 function khiCoTrangThai(state) {
   live = state;
+  if (live.borrow_minutes) { document.getElementById("borrow-time-box").textContent = "Đang đặt: " + live.borrow_minutes + " phút."; }
   var dauVan = JSON.stringify([state.session, state.borrow, state.last_result, state.enroll, state.status, state.ota]);
   if (dauVan !== dauVanCu) {
     dauVanCu = dauVan;
@@ -363,6 +380,21 @@ document.getElementById("transactions-body").addEventListener("click", function 
   var id = e.target.getAttribute("data-cleardebt");
   if (id && confirm("Xóa nợ của giao dịch #" + id + "? Người này sẽ mượn lại được.")) {
     goiApi("POST", "/api/transactions/" + id + "/clear_debt").then(taiDuLieu);
+  }
+  var tra = e.target.getAttribute("data-return");
+  if (tra && confirm("Chỉ bấm khi đã kiểm tra hộp và thấy đủ " + e.target.getAttribute("data-mon") +
+                     ". Ghi giao dịch #" + tra + " là đã trả?")) {
+    goiApi("POST", "/api/transactions/" + tra + "/return").then(taiDuLieu).catch(function (loi) {
+      alert(thongBaoLoi(loi));
+    });
+  }
+  var xuLy = e.target.getAttribute("data-resolve"), to = e.target.getAttribute("data-to");
+  if (xuLy && confirm("Chỉ bấm khi đã kiểm tra hộp. " +
+                      (to === "borrowed" ? "Ghi giao dịch #" + xuLy + " là đã mượn?"
+                                         : "Hủy giao dịch #" + xuLy + " (người này không lấy gì)?"))) {
+    goiApi("POST", "/api/transactions/" + xuLy + "/resolve/" + to).then(taiDuLieu).catch(function (loi) {
+      alert(thongBaoLoi(loi));
+    });
   }
 });
 
@@ -409,12 +441,37 @@ document.getElementById("user-form").addEventListener("submit", function (e) {
   });
 });
 
+document.getElementById("borrow-time-form").addEventListener("submit", function (e) {
+  e.preventDefault();
+  var nhan = document.getElementById("borrow-time-feedback");
+  var phut = Number(document.getElementById("borrow-minutes").value);
+  goiApi("POST", "/api/settings", { borrow_minutes: phut }).then(function () {
+    nhan.className = "report-feedback mono";
+    nhan.textContent = "Đã lưu " + phut + " phút.";
+  }).catch(function (loi) {
+    nhan.className = "report-feedback mono is-warn";
+    nhan.textContent = "▲ " + thongBaoLoi(loi);
+  });
+});
+
 document.getElementById("shutdown-btn").addEventListener("click", function () {
   if (!confirm("Tắt trạm? Web sẽ không dùng được cho đến khi cắm lại điện.")) { return; }
   var nhan = document.getElementById("shutdown-feedback");
   goiApi("POST", "/api/system/shutdown", { confirm: true }).then(function () {
     nhan.className = "report-feedback mono";
     nhan.textContent = "Đang tắt. Chờ đèn Pi tắt hẳn rồi rút điện.";
+  }).catch(function (loi) {
+    nhan.className = "report-feedback mono is-warn";
+    nhan.textContent = "▲ " + thongBaoLoi(loi);
+  });
+});
+
+document.getElementById("zero-box-btn").addEventListener("click", function () {
+  if (!confirm("Hộp đã trống hẳn (không còn dụng cụ, pin) và nắp đã đóng? Số cân hiện tại sẽ thành 0 g.")) { return; }
+  var nhan = document.getElementById("zero-box-feedback");
+  goiApi("POST", "/api/box/zero").then(function () {
+    nhan.className = "report-feedback mono";
+    nhan.textContent = "Đã gửi lệnh. Đợi vài giây, số cân hộp phải về gần 0 g.";
   }).catch(function (loi) {
     nhan.className = "report-feedback mono is-warn";
     nhan.textContent = "▲ " + thongBaoLoi(loi);

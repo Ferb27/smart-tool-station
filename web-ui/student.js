@@ -6,7 +6,6 @@ var giaoDich = [];       // /api/transactions (chỉ của mình)
 var nhanKetNoi = false;
 var soLuongPin = 1;
 var HAN_MUC_PIN = 4;
-var HAN_MUON_GIAY = 7200;    // dùng cho thanh tiến trình, trùng BORROW_HOURS mặc định của backend
 var dauVanCu = "";
 
 // Mã lỗi của /api/borrow -> câu tiếng Việt
@@ -17,6 +16,7 @@ var LOI_MUON = {
   esp32_offline: "Thiết bị ở quầy đang offline.",
   box_not_ready: "Hộp chưa sẵn sàng, đợi vài giây rồi thử lại.",
   tool_faulty: "Dụng cụ đang chờ kiểm tra.",
+  not_borrower: "Bạn chỉ báo hỏng được dụng cụ mình đã mượn.",
   bad_qty: "Số lượng không hợp lệ.",
   over_limit: "Vượt hạn mức " + HAN_MUC_PIN + " cell mỗi người.",
   out_of_stock: "Không đủ tồn kho.",
@@ -25,7 +25,7 @@ var LOI_MUON = {
 
 function tenKetQua(st) {
   var ten = { borrowed: "ĐANG MƯỢN", cancelled: "ĐÃ HỦY (KHÔNG LẤY ĐỒ)", anomaly: "KHỐI LƯỢNG LỆCH, ĐÃ BÁO QUẢN LÝ",
-              pending: "CHỜ LẤY ĐỒ", returned: "ĐÃ TRẢ" };
+              pending: "CHỜ LẤY ĐỒ", returned: "ĐÃ TRẢ", checking: "ĐÓNG NẮP ĐỂ KIỂM TRA CÂN" };
   return ten[st] || st;
 }
 
@@ -61,6 +61,7 @@ function veDinhDanh() {
 }
 
 function veThongBao() {
+  if (live.borrow_minutes) { document.getElementById("borrow-time").textContent = "HẠN " + live.borrow_minutes + " PHÚT"; }
   var el = document.getElementById("sv-notice");
   var box = document.getElementById("sv-notice-box");
   var text = "Quẹt thẻ ở quầy để bắt đầu mượn.";
@@ -70,6 +71,9 @@ function veThongBao() {
     canhBao = true;
   } else if (!live.status || live.status.value !== "online") {
     text = "▲ Thiết bị ở quầy đang offline, chưa mượn được.";
+    canhBao = true;
+  } else if ((live.borrow && live.borrow.checking) || (live.return && live.return.checking)) {
+    text = "▲ Đóng nắp hộp: đang kiểm tra khối lượng...";
     canhBao = true;
   } else if (live.return) {
     text = "Hộp đang mở: cất " + live.return.qty + " × " + live.return.tool + " vào hộp rồi đóng nắp. Còn " +
@@ -106,7 +110,7 @@ function veTomTat() {
   for (var i = 0; i < giaoDich.length; i++) {
     var g = giaoDich[i], n = conGiu(g);
     if (n <= 0) { continue; }
-    if (g.tool_name === "Pin 18650") { pin += n; } else { dungCu += n; }
+    if (g.tool_name === "Pin AA") { pin += n; } else { dungCu += n; }
     if (g.status === "borrowed" && giayDen(g.due_at) < 0) { quaHan++; }
   }
   var text = dungCu + " DỤNG CỤ" + (pin > 0 ? " + " + pin + " PIN" : "");
@@ -130,7 +134,8 @@ function veDangMuon() {
     }
     var conLai = giayDen(g.due_at);
     var quaHan = conLai < 0;
-    var phanTram = quaHan ? 100 : Math.min(100, Math.max(4, Math.round((HAN_MUON_GIAY - conLai) / HAN_MUON_GIAY * 100)));
+    var tong = (new Date(g.due_at) - new Date(g.borrowed_at)) / 1000 || 1;
+    var phanTram = quaHan ? 100 : Math.min(100, Math.max(4, Math.round((tong - conLai) / tong * 100)));
     html +=
       "<div class=\"borrow-block" + (quaHan ? " is-overdue" : "") + "\">" +
       "  <div class=\"borrow-top\"><div>" +
@@ -149,7 +154,7 @@ function veDangMuon() {
   datHtml(box, html || "<div class=\"panel\" style=\"padding:14px 16px;\"><span class=\"is-muted\">Hiện không mượn gì.</span></div>");
 }
 
-function laPinGiaoDich(g) { return g.tool_name === "Pin 18650"; }
+function laPinGiaoDich(g) { return g.tool_name === "Pin AA"; }
 
 function veDungCu() {
   var box = document.getElementById("student-tools");

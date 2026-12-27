@@ -5,6 +5,19 @@
 #include "pins.h"
 
 #define ENV_PRINT_MS 10000
+#define CPU_SAVE_MHZ 80     // thấp nhất mà Wi-Fi còn chạy; 240 MHz là thừa cho việc đọc cảm biến
+
+// Tiết kiệm điện, đỡ nóng khi chạy lâu: hạ xung và cho CPU nghỉ giữa các vòng lặp.
+// "eco off" trả về như cũ để đo so sánh.
+static bool eco = true;
+String powerCommand(const String &args) {
+  if (args == "eco on" || args == "eco off") {
+    eco = args == "eco on";
+    setCpuFrequencyMhz(eco ? CPU_SAVE_MHZ : 240);
+  }
+  return String("chip=") + String(temperatureRead(), 1) + " C, cpu " + getCpuFrequencyMhz() + " MHz, eco " +
+         (eco ? "on" : "off") + ", chay " + millis() / 60000 + " phut";
+}
 
 unsigned long lastEnvPrint = 0;
 
@@ -26,6 +39,7 @@ void handleCommand(String line) {
   if (line == "help") printHelp();
   else if (line == "status") printStatus();
   else if (line == "net") Serial.println(netStatus());
+  else if (line == "temp" || line.startsWith("eco ")) Serial.println(powerCommand(line));
   else if (line == "unlock") { unlockBox(); displayShow("Hop dang MO", "Tu khoa sau 30s", 3000); Serial.println("OK mo hop"); }
   else if (line == "lock") { lockBox(); Serial.println("OK khoa hop"); }
   else if (line == "lamp on") { lampSet(true); Serial.println("OK den sang"); }
@@ -56,6 +70,7 @@ void onBoxEvent(float g) {
 
 void setup() {
   outputsInitSafe();             // việc đầu tiên: servo về vị trí khóa, LED đỏ sáng
+  setCpuFrequencyMhz(CPU_SAVE_MHZ);
   Serial.begin(115200);
   otaInit();
   Serial.setTimeout(50);
@@ -104,4 +119,5 @@ void loop() {
   }
 
   if (Serial.available()) handleCommand(Serial.readStringUntil('\n'));
+  if (eco) delay(1);             // nhường CPU cho tác vụ rỗi (lệnh chờ ngắt); HX711 chỉ 10 mẫu/s nên không mất mẫu
 }

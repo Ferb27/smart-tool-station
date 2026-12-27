@@ -48,6 +48,9 @@ def create_user(db, mssv, name, pin, role="student"):
                       (mssv, name, role, hash_secret(pin), now()))
 
 
+DUMMY_HASH = hash_secret("x")
+
+
 class Auth:
     def __init__(self, db, manager_hash=None, clock=time.time):
         self.db = db
@@ -74,7 +77,7 @@ class Auth:
         rows = self.db.query("SELECT * FROM users WHERE mssv=? AND role='student'", (mssv,))
         user = rows[0] if rows else None
         # kiểm tra băm cả khi không có người dùng để thời gian trả lời không lộ MSSV nào tồn tại
-        ok = check_secret(pin, user["pin_hash"] if user else hash_secret("x"))
+        ok = check_secret(pin, user["pin_hash"] if user else DUMMY_HASH)      # một lần băm như khi MSSV có thật
         if not (user and ok and user["active"]):
             self._fail(key)
             return None, "bad_credentials"

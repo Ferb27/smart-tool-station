@@ -32,7 +32,7 @@
   <main class="manager-wrap">
     <!-- TAB 1: TỔNG QUAN -->
     <section class="tab-panel active" id="tab-tong-quan">
-      <section class="metric-strip" aria-label="Tổng quan trạng thái dụng cụ và pin 18650">
+      <section class="metric-strip" aria-label="Tổng quan trạng thái dụng cụ và pin AA">
         <div class="metric-cell">
           <div class="section-label">SẴN CÓ</div>
           <div class="metric-val mono"><span id="stat-available">0</span><span class="metric-denom">/4</span></div>
@@ -54,7 +54,7 @@
           <div class="metric-sub mono" id="stat-check-sub">—</div>
         </div>
         <div class="metric-cell">
-          <div class="section-label">PIN 18650 CÒN</div>
+          <div class="section-label">PIN AA CÒN</div>
           <div class="metric-val mono" id="stat-battery-wrap"><span id="stat-battery">—</span><span class="metric-denom" id="stat-battery-total">/—</span><span class="metric-warn-mark" id="stat-battery-warn"></span></div>
           <div class="metric-sub mono" id="stat-battery-sub">tối đa 4/người</div>
         </div>
@@ -121,6 +121,8 @@
             <div class="readout-head"><span class="line-key key-ink"></span><span class="section-label">HỘP CHỨA ĐỒ</span></div>
             <div class="readout-num mono"><span id="live-hop">—</span> <span class="readout-u">g</span></div>
             <div class="readout-note mono" id="live-hop-note">—</div>
+            <button type="button" class="btn-subtle" id="zero-box-btn">Đặt 0 cân hộp (hộp trống)</button>
+            <span class="report-feedback mono" id="zero-box-feedback" aria-live="polite"></span>
           </div>
           <div class="readout-stamp mono">cập nhật <span id="weight-updated">--:--:--</span></div>
         </div>
@@ -174,7 +176,7 @@
     <section class="tab-panel" id="tab-kho">
       <section class="section-block">
         <div class="section-head">
-          <h2 class="section-label">DỤNG CỤ &amp; PIN 18650</h2>
+          <h2 class="section-label">DỤNG CỤ &amp; PIN AA</h2>
           <span class="section-meta mono">DUNG SAI KHỐI LƯỢNG LƯU TRONG CSDL</span>
         </div>
         <div class="panel">
@@ -251,6 +253,22 @@
             <button type="button" class="btn-subtle" id="shutdown-btn">TẮT HỆ THỐNG</button>
             <span class="report-feedback mono" id="shutdown-feedback"></span>
           </div>
+        </section>
+
+        <section class="panel setup-panel">
+          <div class="setup-head">
+            <h2 class="section-label">THỜI HẠN MƯỢN</h2>
+            <span class="section-meta mono">ÁP CHO LƯỢT MƯỢN MỚI</span>
+          </div>
+          <div class="enroll-status mono" id="borrow-time-box">Đang tải...</div>
+          <form id="borrow-time-form" class="report-form">
+            <label class="field-label" for="borrow-minutes">Số phút (120 = 2 giờ)</label>
+            <input id="borrow-minutes" class="field-input mono" type="number" min="1" max="10080" required>
+            <div class="setup-actions">
+              <button type="submit" class="btn-subtle">LƯU</button>
+              <span class="report-feedback mono" id="borrow-time-feedback"></span>
+            </div>
+          </form>
         </section>
 
         <section class="panel setup-panel">

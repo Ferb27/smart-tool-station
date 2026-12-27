@@ -50,7 +50,7 @@ def test_firmware_reads_backend_commands(exe, tmp_path):
     env = Env(tmp_path)
     env.swipe()                                                   # lệnh LCD + bíp
     env.rules.borrow(env.tool("Kim cat")["id"])                   # lệnh unlock + LCD
-    env.box(500 - 112.0)                                          # lệnh lock + LCD + bíp
+    env.box(500 - 47.0)                                          # lệnh lock + LCD + bíp
     import json
     sent = [json.dumps(p) for _, p in env.sent]
     out = subprocess.run([str(exe), "parse"], input="\n".join(sent) + "\n", capture_output=True,

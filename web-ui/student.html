@@ -51,7 +51,7 @@
     <section class="section-block">
       <div class="section-head">
         <h2 class="section-label">ĐANG MƯỢN</h2>
-        <span class="section-meta mono">HẠN CHUẨN 02:00:00</span>
+        <span class="section-meta mono" id="borrow-time">HẠN CHUẨN</span>
       </div>
       <div id="borrowing-list" class="borrowing-stack"></div>
 
@@ -91,21 +91,21 @@
       </div>
     </section>
 
-    <!-- Danh sách 5 dụng cụ trong trạm -->
+    <!-- Danh sách 4 dụng cụ trong trạm -->
     <section class="section-block">
       <div class="section-head">
         <h2 class="section-label">DỤNG CỤ TRONG TRẠM</h2>
-        <span class="section-meta mono">5 DỤNG CỤ · 1 HỘP</span>
+        <span class="section-meta mono">4 DỤNG CỤ · 1 HỘP</span>
       </div>
       <div class="panel">
         <div id="student-tools" class="tool-rows"></div>
       </div>
     </section>
 
-    <!-- Khối mượn Pin 18650 theo số lượng -->
+    <!-- Khối mượn Pin AA theo số lượng -->
     <section class="section-block">
       <div class="section-head">
-        <h2 class="section-label">PIN 18650</h2>
+        <h2 class="section-label">PIN AA</h2>
         <span class="section-meta mono">TỐI ĐA 4 CELL / NGƯỜI</span>
       </div>
       <div class="panel battery-panel">
@@ -126,7 +126,7 @@
         <div class="battery-borrow-bar">
           <div class="battery-qty-group">
             <span class="meta-k">SỐ LƯỢNG MƯỢN (1–4)</span>
-            <div class="qty-stepper" role="group" aria-label="Chọn số lượng pin 18650">
+            <div class="qty-stepper" role="group" aria-label="Chọn số lượng pin AA">
               <button type="button" class="qty-btn mono" id="pin-qty-minus" aria-label="Giảm số lượng">−</button>
               <span class="qty-val mono" id="pin-qty-val">1</span>
               <button type="button" class="qty-btn mono" id="pin-qty-plus" aria-label="Tăng số lượng">+</button>

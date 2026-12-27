@@ -71,7 +71,7 @@ class FakeEsp32:
 def test_borrow_full_flow(broker, tmp_path, monkeypatch):
     monkeypatch.setenv("MQTT_PORT", str(PORT))
     app = create_app(db_path=str(tmp_path / "t.db"))
-    esp = FakeEsp32(take_grams=112.0)          # lấy kìm cắt
+    esp = FakeEsp32(take_grams=47.0)          # lấy kìm cắt
     try:
         with TestClient(app) as client:
             uid = create_user(app.state.db, "20221234", "Khoa", "123456")
@@ -132,7 +132,7 @@ def test_close_box_api(broker, tmp_path, monkeypatch):
 def test_borrow_then_return_full_flow(broker, tmp_path, monkeypatch):
     monkeypatch.setenv("MQTT_PORT", str(PORT))
     app = create_app(db_path=str(tmp_path / "t.db"))
-    esp = FakeEsp32(take_grams=112.0)
+    esp = FakeEsp32(take_grams=47.0)
     try:
         with TestClient(app) as client:
             uid = create_user(app.state.db, "20221234", "Khoa", "123456")
@@ -152,11 +152,11 @@ def test_borrow_then_return_full_flow(broker, tmp_path, monkeypatch):
             assert wait_for(lambda: client.get("/api/transactions").json()[0]["status"] == "borrowed")
             assert wait_for(lambda: client.get("/api/state").json()["box"]["lock"] == "locked")
 
-            # trả: quẹt thẻ, đặt kìm lên khay (112 g, ổn định), backend hỏi AI rồi mở hộp, hộp nặng thêm 112 g
-            esp.delta = +112.0
+            # trả: quẹt thẻ, đặt kìm lên khay (47 g, ổn định), backend hỏi AI rồi mở hộp, hộp nặng thêm 47 g
+            esp.delta = +47.0
             esp.send("lab/kioskA/card", {"eid": esp.eid(), "uid": "04A1B2C3"})
             assert wait_for(lambda: "session" in client.get("/api/state").json())
-            esp.send("lab/kioskA/tray", {"eid": esp.eid(), "m": 112.3, "stable": True})
+            esp.send("lab/kioskA/tray", {"eid": esp.eid(), "m": 47.3, "stable": True})
             assert wait_for(lambda: client.get("/api/transactions").json()[0]["status"] == "returned")
             assert wait_for(lambda: [t for t in client.get("/api/tools").json() if t["name"] == "Kim cat"][0]["qty_available"] == 1)
             assert wait_for(lambda: [c for t, c in esp.cmds if c.get("action") == "lock"][1:])   # khóa lại sau khi trả

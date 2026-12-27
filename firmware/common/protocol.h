@@ -6,7 +6,7 @@
 #include <string.h>
 #include <ArduinoJson.h>
 
-#define M_UNIT_G 46.0f   // khối lượng một cell pin 18650, cùng giá trị với backend
+#define M_UNIT_G 13.7f   // khối lượng một viên pin AA, cùng giá trị với backend
 
 // eid = E<lần khởi động>-<số thứ tự>, ví dụ E12-345
 class EidGenerator {

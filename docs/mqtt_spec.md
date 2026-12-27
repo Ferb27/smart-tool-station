@@ -21,7 +21,7 @@ Mật khẩu của hai user đặt trong `/etc/tram/env` và file passwd của M
 - Keepalive 30 s. Khi kết nối, ESP32 khai báo Last Will `lab/ctrl/status = "offline"` (retained) và publish `"online"` (retained) ngay khi kết nối xong. Broker phát hiện mất kết nối sau tối đa 45 s (1,5 × keepalive).
 - Khối lượng tính bằng gam, kiểu số thực, làm tròn 0,1 g.
 - Dung sai khối lượng của từng dụng cụ = min(10 g, ½ khối lượng phụ kiện nhẹ nhất), lưu trong CSDL, không dùng phần trăm.
-- Pin 18650: `n = round(|Δm| / m_unit)` (`m_unit` ≈ 46,0 g); chỉ chấp nhận khi `|Δm − n·m_unit| ≤ 2 g + 1,5 g × n`.
+- Pin AA: `n = round(|Δm| / m_unit)` (`m_unit` ≈ 13,7 g); chỉ chấp nhận khi `|Δm − n·m_unit| ≤ 2 g + 0,5 g × n`.
 - **Khi khởi động**: ESP32 đưa servo về vị trí khóa và bật LED đỏ **trước khi vào Wi-Fi**; sau mỗi lần kết nối MQTT (kể cả kết nối lại) publish lại `lab/cabB/slot/1/state` với trạng thái thật để ghi đè bản tin retained cũ. Cân hộp chưa hiệu chuẩn thì publish payload rỗng (retained) lên topic này để xóa bản cũ; backend bỏ trạng thái hộp và không cho mượn.
 - Lệnh `unlock` không hoàn tất trong **30 s** (hộp không được mở, hoặc mở rồi không đóng) thì ESP32 tự khóa lại và gửi `ack` với `"ok":false`.
 
@@ -32,7 +32,7 @@ Mật khẩu của hai user đặt trong `/etc/tram/env` và file passwd của M
 | `lab/kioskA/card` | ESP32 → Pi | không | `{"eid":"E12-1","uid":"04A1B2C3"}` |
 | `lab/kioskA/tray` | ESP32 → Pi | không | `{"eid":"E12-2","m":352.4,"stable":true}` |
 | `lab/kioskA/button` | ESP32 → Pi | không | `{"eid":"E12-3","btn":"fault"}` (nút báo hỏng) |
-| `lab/kioskA/cmd` | Pi → ESP32 | không | `{"cid":"C-88","lcd":["Dat dung cu","len khay"],"lamp":1,"beep":1}`<br>Chế độ đăng ký thẻ: `{"cid":"C-90","mode":"enroll","lcd":["Quet the moi","tai quay"]}`<br>Hiệu chuẩn cân từ xa: gửi chữ thường `weights` hoặc `cal ...` (như trên Serial); ESP32 trả lời ở `lab/kioskA/ack` với `"cid":"can"` và trường `msg`. |
+| `lab/kioskA/cmd` | Pi → ESP32 | không | `{"cid":"C-88","lcd":["Dat dung cu","len khay"],"lamp":1,"beep":1}`<br>Chế độ đăng ký thẻ: `{"cid":"C-90","mode":"enroll","lcd":["Quet the moi","tai quay"]}`<br>Hiệu chuẩn cân từ xa: gửi chữ thường `weights` hoặc `cal ...` (như trên Serial), hoặc `servo <góc 0-180>` để quay thử servo khi lắp hộp, `temp` (nhiệt độ chip, xung CPU) và `eco on\|off` (bật/tắt tiết kiệm điện để đo so sánh); ESP32 trả lời ở `lab/kioskA/ack` với `"cid":"can"` và trường `msg`. |
 | `lab/kioskA/ack` | ESP32 → Pi | không | `{"cid":"C-88","ok":true}` |
 | `lab/cabB/cmd` | Pi → ESP32 | không | `{"cid":"C-89","action":"unlock"}` (`action` ∈ `unlock`, `lock`) |
 | `lab/cabB/ack` | ESP32 → Pi | không | `{"cid":"C-89","ok":true}` |

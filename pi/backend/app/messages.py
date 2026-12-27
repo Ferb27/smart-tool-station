@@ -35,6 +35,8 @@ def handle_message(db, state, topic, payload, rules=None):
     # Last Will / online là chuỗi thường, không phải JSON
     if key == "status":
         state["status"] = {"value": text.strip().strip('"'), "time": now()}
+        if state["status"]["value"] == "online":
+            state.pop("tray", None)     # ESP32 vừa nối lại: số cân khay trước đó không còn tin được
         return "ok"
 
     if key == "box" and not text:        # ESP32 xóa bản retained cũ: cân hộp chưa hiệu chuẩn
