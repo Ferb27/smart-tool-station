@@ -14,7 +14,7 @@ Quy ước trạng thái: ☐ chưa làm · ☑ đã làm và đạt · ✗ đã
 | A4 | Load cell 1 kg | Loại thanh 4 dây, ghi rõ kích thước và cỡ ren vít bắt (M4 hay M5) **trước khi cắt tấm đế**. Hỏi chiều dài dây (thường ngắn, đặt HX711 sát load cell). Cần 2 tấm đế mỗi load cell, một đầu cố định, một đầu chịu tải, có khe hở để thanh uốn. | ☐ |
 | A5 | Module LCD 1602 I2C | Địa chỉ I2C là 0x27 (PCF8574) hay 0x3F (PCF8574A); ghi lại để firmware dùng đúng. Module BSS138 phải có điện trở kéo lên ở cả hai phía (3,3 V và 5 V). | ☐ |
 | A6 | Camera | Cáp CSI 15 chân đúng cho Raspberry Pi 4 (không phải loại 22 chân của Pi Zero). OV5647 lấy nét cố định ở xa; ở khoảng cách khay (khoảng 25–35 cm) cần xoay vòng lấy nét. Hỏi người bán loại có vòng chỉnh lấy nét. | ☐ |
-| A7 | Pin 18650 | Loại có mạch bảo vệ (dài khoảng 68–70 mm, hơi dài hơn pin không bảo vệ 65 mm), đo điện áp ≥ 3,0 V khi nhận, không phồng. Khay đựng phải vừa kích thước thật. | ☐ |
+| A7 | Pin AA | Các viên cùng một loại (cân đếm theo khối lượng 1 viên; đã đo 13,7 g/viên ngày 26/12), không phồng, không chảy nước, đầu cực không rỉ. Khay đựng phải vừa kích thước thật. | ☐ |
 | A8 | Dụng cụ nhóm đã có | Mỏ hàn + thiếc, đồng hồ VOM, dao rọc, keo dán hoặc súng bắn keo (danh sách linh kiện không có keo), tua vít, thước, cân tiểu ly của lab. Thiếu món nào thì bổ sung vào danh sách mua. | ☐ |
 
 ## B. Thử từng module trước khi hàn (cắm tạm lên breadboard hoặc dây nối)
@@ -41,7 +41,7 @@ Làm theo thứ tự này. Chưa đạt mục nào thì chưa hàn mục sau.
 | C2 | Trôi theo thời gian | Để khay có vật mẫu 10 phút, theo dõi giá trị | Trôi ≤ 1 g | ☐ |
 | C3 | Servo, cửa và dây không tác động lên phần cân | Mở/đóng cửa, servo kéo chốt trong lúc đo | Giá trị cân không đổi quá 1 g; servo và bản lề bắt vào khung cố định, không bắt vào tấm đặt vật | ☐ |
 | C4 | Quá tải | Ốc chặn dưới tấm đế cách khoảng 1 mm | Thả nhẹ một dụng cụ nặng nhất từ 5 cm không làm lệch điểm 0 | ☐ |
-| C5 | Đếm pin | Cân 10 cell lấy khối lượng trung bình; thử mượn/trả 1, 2, 3, 4 cell, mỗi mức 20 lần | Đếm đúng 100 % theo công thức dung sai `2 g + 1,5 g × n` | ☐ |
+| C5 | Đếm pin | Cân 10 viên lấy khối lượng trung bình; thử mượn/trả 1, 2, 3, 4 viên, mỗi mức 20 lần | Đếm đúng 100 % theo công thức dung sai `2 g + 0,5 g × n` | ☐ |
 | C6 | Lấy nét camera | Đặt camera ở độ cao thật so với khay, chụp ảnh dụng cụ | Chữ khắc và cạnh dụng cụ rõ nét ở ảnh 640 × 480; nếu mờ thì chỉnh vòng lấy nét | ☐ |
 | C7 | Ánh sáng | Chụp với đèn khay bật, trong phòng sáng và phòng tối | Hai ảnh có độ sáng và bóng đổ gần nhau | ☐ |
 
@@ -73,8 +73,8 @@ Bốn mục trong `docs/mqtt_spec.md` còn chưa được đánh dấu. Đề xu
 3. **Node A có `ack` riêng không**: đề xuất có (`lab/kioskA/ack`, kèm `cid`), để backend biết lệnh LCD/đèn/còi/đăng ký thẻ đã tới nơi.
 4. **Ngưỡng `stable`**: dao động dưới 1 g trong 1 s.
 
-## G. An toàn khi dùng pin lithium
+## G. An toàn khi dùng pin
 
-- Chỉ dùng pin 18650 **có mạch bảo vệ**, không phồng, điện áp ≥ 3,0 V.
+- Chỉ dùng pin AA cùng một loại, không phồng, không chảy nước, không rỉ đầu cực.
 - Khay đựng bằng nhựa, chia ngăn từng cell, không để lẫn kim loại (vít, kìm) trong hộc pin.
 - Không cho mượn pin đã rơi, móp hoặc nóng bất thường; quản lý kiểm tra định kỳ.

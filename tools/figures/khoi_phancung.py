@@ -35,9 +35,9 @@ f.text(670, 202, "Wi-Fi", 18, "middle", italic=True, halo=True)
 f.text(670, 242, "MQTT", 17, "middle", mono=True)
 
 # ---- ngoại vi của ESP32 (3 cột, 2 trục nối) ----
-per = [("RFID RC522", "SPI"), ("LCD 16×2", "I²C · PCF8574"), ("Còi active", "GPIO · S8050"),
+per = [("RFID RC522", "SPI"), ("OLED 1.3″", "I²C · SH1106"), ("Còi active", "GPIO · S8050"),
        ("HX711 + load cell", "khay · DOUT/SCK"), ("Đèn khay", "GPIO · S8050"), ("Nút báo hỏng", "GPIO · ngắt"),
-       ("HX711 + load cell", "hộp · DOUT/SCK"), ("Servo SG90", "PWM 50 Hz (LEDC)"), ("LED đỏ + xanh", "GPIO · 330 Ω"),
+       ("HX711 + load cell", "hộp · DOUT/SCK"), ("Servo SG90", "PWM 50 Hz (LEDC)"), ("LED đỏ + xanh", "GPIO · 330/220 Ω"),
        ("DHT11", "1-wire · GPIO 14"), None, None]
 f.line(330, 260, 330, 272, sw=2.0)
 f.line(220, 272, 440, 272, sw=2.0)
@@ -60,10 +60,6 @@ for i, it in enumerate(per):
 block(700, 316, 205, 62, "Điện thoại camera", "Wi-Fi · HTTP", fill=GREY, size=20)
 f.line(785, 260, 785, 316, sw=2.0, dash=DASH_WIFI, start=True, end=True)
 f.text(799, 294, "JPEG", 18, mono=True, halo=True)
-block(700, 438, 240, 62, "USB flash", "sao lưu mỗi ngày", fill=GREY)
-f.line(920, 260, 920, 438, sw=2.0, end=True)
-f.text(908, 418, "sqlite3 .backup", 17, "end", mono=True, halo=True)
-
 f.legend_h(20, 626, [("line", DASH_WIFI, 2.0, "Không dây (Wi-Fi 802.11n)"), ("line", None, 2.0, "Tín hiệu"),
                      ("line", None, PW, "Cấp nguồn"), ("box", GREY, "Thiết bị ngoài")])
 f.save()

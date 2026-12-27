@@ -41,8 +41,8 @@
 <text x="392" y="205" font-family="'Times New Roman', Times, serif" font-size="18" font-weight="normal" font-style="normal" text-anchor="start" fill="#111111">(3) chuyển tin; tra SQLite</text>
 <line x1="525.00" y1="258.00" x2="247.00" y2="258.00" stroke="#111111" stroke-width="2.0" stroke-dasharray="9 5"/>
 <polygon points="235.00,258.00 248.00,252.50 248.00,263.50" fill="#111111"/>
-<rect x="244.0" y="233.7" width="305.0" height="20.7" fill="#FFFFFF"/>
-<text x="247" y="249" font-family="'Times New Roman', Times, serif" font-size="18" font-weight="normal" font-style="normal" text-anchor="start" fill="#111111">(4) PUBLISH kioskA/cmd — hiện LCD</text>
+<rect x="244.0" y="233.7" width="314.0" height="20.7" fill="#FFFFFF"/>
+<text x="247" y="249" font-family="'Times New Roman', Times, serif" font-size="18" font-weight="normal" font-style="normal" text-anchor="start" fill="#111111">(4) PUBLISH kioskA/cmd — hiện OLED</text>
 <line x1="90.00" y1="302.00" x2="223.00" y2="302.00" stroke="#111111" stroke-width="2.0"/>
 <polygon points="235.00,302.00 222.00,307.50 222.00,296.50" fill="#111111"/>
 <rect x="99.0" y="277.7" width="260.0" height="20.7" fill="#FFFFFF"/>

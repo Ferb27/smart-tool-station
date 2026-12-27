@@ -33,8 +33,8 @@
 <text x="110" y="350" font-family="Consolas, 'Courier New', monospace" font-size="17" font-weight="normal" font-style="normal" text-anchor="middle" fill="#111111">SPI</text>
 <line x1="200.00" y1="331.00" x2="220.00" y2="331.00" stroke="#111111" stroke-width="1.8"/>
 <rect x="240" y="300" width="180" height="62" rx="2" fill="#EDEDED" stroke="#111111" stroke-width="1.4"/>
-<text x="330" y="326" font-family="'Times New Roman', Times, serif" font-size="19" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111111">LCD 16×2</text>
-<text x="330" y="350" font-family="Consolas, 'Courier New', monospace" font-size="17" font-weight="normal" font-style="normal" text-anchor="middle" fill="#111111">I²C · PCF8574</text>
+<text x="330" y="326" font-family="'Times New Roman', Times, serif" font-size="19" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111111">OLED 1.3″</text>
+<text x="330" y="350" font-family="Consolas, 'Courier New', monospace" font-size="17" font-weight="normal" font-style="normal" text-anchor="middle" fill="#111111">I²C · SH1106</text>
 <line x1="220.00" y1="331.00" x2="240.00" y2="331.00" stroke="#111111" stroke-width="1.8"/>
 <rect x="460" y="300" width="180" height="62" rx="2" fill="#EDEDED" stroke="#111111" stroke-width="1.4"/>
 <text x="550" y="326" font-family="'Times New Roman', Times, serif" font-size="19" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111111">Còi active</text>
@@ -62,7 +62,7 @@
 <line x1="220.00" y1="475.00" x2="240.00" y2="475.00" stroke="#111111" stroke-width="1.8"/>
 <rect x="460" y="444" width="180" height="62" rx="2" fill="#EDEDED" stroke="#111111" stroke-width="1.4"/>
 <text x="550" y="470" font-family="'Times New Roman', Times, serif" font-size="19" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111111">LED đỏ + xanh</text>
-<text x="550" y="494" font-family="Consolas, 'Courier New', monospace" font-size="17" font-weight="normal" font-style="normal" text-anchor="middle" fill="#111111">GPIO · 330 Ω</text>
+<text x="550" y="494" font-family="Consolas, 'Courier New', monospace" font-size="17" font-weight="normal" font-style="normal" text-anchor="middle" fill="#111111">GPIO · 330/220 Ω</text>
 <line x1="440.00" y1="475.00" x2="460.00" y2="475.00" stroke="#111111" stroke-width="1.8"/>
 <rect x="20" y="516" width="180" height="62" rx="2" fill="#EDEDED" stroke="#111111" stroke-width="1.4"/>
 <text x="110" y="542" font-family="'Times New Roman', Times, serif" font-size="19" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111111">DHT11</text>
@@ -76,13 +76,6 @@
 <polygon points="785.00,260.00 790.50,273.00 779.50,273.00" fill="#111111"/>
 <rect x="796.0" y="278.7" width="51.2" height="20.7" fill="#FFFFFF"/>
 <text x="799" y="294" font-family="Consolas, 'Courier New', monospace" font-size="18" font-weight="normal" font-style="normal" text-anchor="start" fill="#111111">JPEG</text>
-<rect x="700" y="438" width="240" height="62" rx="2" fill="#EDEDED" stroke="#111111" stroke-width="1.6"/>
-<text x="820.0" y="463.0" font-family="'Times New Roman', Times, serif" font-size="21" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111111">USB flash</text>
-<text x="820.0" y="488.0" font-family="'Times New Roman', Times, serif" font-size="18" font-weight="normal" font-style="normal" text-anchor="middle" fill="#111111">sao lưu mỗi ngày</text>
-<line x1="920.00" y1="260.00" x2="920.00" y2="426.00" stroke="#111111" stroke-width="2.0"/>
-<polygon points="920.00,438.00 914.50,425.00 925.50,425.00" fill="#111111"/>
-<rect x="744.0" y="403.6" width="161.0" height="19.5" fill="#FFFFFF"/>
-<text x="908" y="418" font-family="Consolas, 'Courier New', monospace" font-size="17" font-weight="normal" font-style="normal" text-anchor="end" fill="#111111">sqlite3 .backup</text>
 <text x="20" y="632" font-family="'Times New Roman', Times, serif" font-size="19" font-weight="bold" font-style="normal" text-anchor="start" fill="#111111">Chú giải:</text>
 <line x1="120.00" y1="626.00" x2="170.00" y2="626.00" stroke="#111111" stroke-width="2.0" stroke-dasharray="7 5"/>
 <text x="182" y="632" font-family="'Times New Roman', Times, serif" font-size="18" font-weight="normal" font-style="normal" text-anchor="start" fill="#111111">Không dây (Wi-Fi 802.11n)</text>

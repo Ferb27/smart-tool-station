@@ -7,7 +7,7 @@ lanes = [("RC522 +", "HX711 khay"), ("ESP32", ""), ("Mosquitto", "(Pi 4)"), ("Ba
 msgs = [(0, 1, "(1) UID thẻ — SPI, ISO/IEC 14443A", False),
         (1, 2, "(2) PUBLISH kioskA/card · QoS 1", False),
         (2, 3, "(3) chuyển tin; tra SQLite", False),
-        (3, 1, "(4) PUBLISH kioskA/cmd — hiện LCD", True),
+        (3, 1, "(4) PUBLISH kioskA/cmd — hiện OLED", True),
         (0, 1, "(5) khay: khối lượng ổn định", False),
         (1, 3, "(6) PUBLISH kioskA/tray {m}", False),
         (3, 4, "(7) lấy ảnh HTTP; suy luận INT8", False),

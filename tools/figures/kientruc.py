@@ -12,7 +12,7 @@ for y, h, label in bands:
 # ---- tầng ứng dụng ----
 apps = [(100, "Web sinh viên", "Mượn, hạn trả, báo hỏng", "trên điện thoại"),
         (470, "Web quản lý", "Dashboard, tồn kho,", "cảnh báo, đăng ký thẻ"),
-        (840, "Thông báo", "Telegram · Email", "(nhắc quá hạn, sự cố)")]
+        (840, "Thông báo quản lý", "Telegram", "(quá hạn, sự cố)")]
 for x, t, a, b in apps:
     f.rect(x, 46, 320, 112, fill=GREY)
     f.lines(x + 160, 80, [(t, 23, True, False), (a, 20, False, False), (b, 20, False, False)], step=27)
@@ -22,7 +22,7 @@ f.rect(100, 232, 1060, 192, fill="#FFFFFF", sw=2.4, rx=3)
 f.text(630, 264, "Raspberry Pi 4 (4 GB) — gateway và Edge AI", 23, "middle", bold=True)
 f.line(100, 276, 1160, 276, sw=1.2)
 mods = [("Mosquitto", "Broker MQTT 3.1.1"), ("FastAPI + SQLite", "REST · WebSocket"),
-        ("Luật nghiệp vụ", "mượn/trả · hạn mức"), ("Dịch vụ AI", "TFLite INT8 · 7 lớp")]
+        ("Luật nghiệp vụ", "mượn/trả · hạn mức"), ("Dịch vụ AI", "TFLite INT8 · 6 lớp")]
 MX = [120, 382, 644, 906]
 for x, (t, s) in zip(MX, mods):
     f.rect(x, 302, 232, 96)
@@ -34,11 +34,11 @@ for x in MX[:3]:
 DY = 530
 f.rect(100, DY, 500, 160, fill=GREY)
 f.lines(350, DY + 34, [("ESP32 DevKit (một board)", 22, True, False), ("Quầy trả + hộp chứa đồ", 20, False, False),
-                       ("RC522 · LCD 16×2 · 2 cân · servo khóa", 19, False, False),
+                       ("RC522 · OLED 1.3″ · 2 cân · servo khóa", 19, False, False),
                        ("LED · DHT11 · còi · đèn khay · nút báo hỏng", 19, False, False)], step=28)
 f.rect(872, DY, 288, 160, fill=GREY)
 f.lines(1016, DY + 34, [("Điện thoại (camera IP)", 22, True, False), ("Wi-Fi · HTTP · JPEG", 19, False, False),
-                        ("đặt phía trên khay trả,", 19, False, False), ("đèn chiếu sáng cố định", 19, False, False)], step=28)
+                        ("đặt phía trên khay trả,", 19, False, False), ("đèn khay bật khi chụp", 19, False, False)], step=28)
 
 # ---- liên kết ----
 # ứng dụng <-> Pi qua WLAN (nét đứt); thông báo ra Internet (nét chấm gạch)
@@ -46,7 +46,7 @@ for x in (260, 630):
     f.line(x, 160, x, 230, sw=2.0, dash=DASH_WIFI, start=True, end=True)
     f.text(x + 14, 188, "HTTP · WebSocket", 18, italic=True, halo="#FAFAFA")
 f.line(1000, 230, 1000, 160, sw=2.0, dash=DASH_4G, end=True)
-f.text(1014, 188, "HTTPS (qua 4G)", 18, italic=True, halo="#FAFAFA")
+f.text(1014, 188, "HTTPS (Internet)", 18, italic=True, halo="#FAFAFA")
 # Pi <-> thiết bị
 f.line(350, 426, 350, DY - 2, sw=2.0, dash=DASH_WIFI, start=True, end=True)
 f.text(364, 486, "Wi-Fi · MQTT", 18, italic=True, halo="#FAFAFA")
@@ -54,5 +54,5 @@ f.line(1022, 426, 1022, DY - 2, sw=2.0, dash=DASH_WIFI, start=True, end=True)
 f.text(1036, 486, "Wi-Fi · HTTP", 18, italic=True, halo="#FAFAFA")
 
 f.legend_h(100, 754, [("line", DASH_WIFI, 2.0, "Không dây (Wi-Fi 802.11n)"), ("line", None, 2.0, "Có dây / cục bộ"),
-                      ("line", DASH_4G, 2.0, "Mạng di động 4G"), ("box", GREY, "Thiết bị ngoài")])
+                      ("line", DASH_4G, 2.0, "Internet"), ("box", GREY, "Thiết bị ngoài")])
 f.save()

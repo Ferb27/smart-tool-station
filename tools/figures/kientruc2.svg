@@ -15,9 +15,9 @@
 <text x="630" y="107" font-family="'Times New Roman', Times, serif" font-size="20" font-weight="normal" font-style="normal" text-anchor="middle" fill="#111111">Dashboard, tồn kho,</text>
 <text x="630" y="134" font-family="'Times New Roman', Times, serif" font-size="20" font-weight="normal" font-style="normal" text-anchor="middle" fill="#111111">cảnh báo, đăng ký thẻ</text>
 <rect x="840" y="46" width="320" height="112" rx="2" fill="#EDEDED" stroke="#111111" stroke-width="1.6"/>
-<text x="1000" y="80" font-family="'Times New Roman', Times, serif" font-size="23" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111111">Thông báo</text>
-<text x="1000" y="107" font-family="'Times New Roman', Times, serif" font-size="20" font-weight="normal" font-style="normal" text-anchor="middle" fill="#111111">Telegram · Email</text>
-<text x="1000" y="134" font-family="'Times New Roman', Times, serif" font-size="20" font-weight="normal" font-style="normal" text-anchor="middle" fill="#111111">(nhắc quá hạn, sự cố)</text>
+<text x="1000" y="80" font-family="'Times New Roman', Times, serif" font-size="23" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111111">Thông báo quản lý</text>
+<text x="1000" y="107" font-family="'Times New Roman', Times, serif" font-size="20" font-weight="normal" font-style="normal" text-anchor="middle" fill="#111111">Telegram</text>
+<text x="1000" y="134" font-family="'Times New Roman', Times, serif" font-size="20" font-weight="normal" font-style="normal" text-anchor="middle" fill="#111111">(quá hạn, sự cố)</text>
 <rect x="100" y="232" width="1060" height="192" rx="3" fill="#FFFFFF" stroke="#111111" stroke-width="2.4"/>
 <text x="630" y="264" font-family="'Times New Roman', Times, serif" font-size="23" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111111">Raspberry Pi 4 (4 GB) — gateway và Edge AI</text>
 <line x1="100.00" y1="276.00" x2="1160.00" y2="276.00" stroke="#111111" stroke-width="1.2"/>
@@ -32,7 +32,7 @@
 <text x="760" y="365" font-family="'Times New Roman', Times, serif" font-size="19" font-weight="normal" font-style="normal" text-anchor="middle" fill="#111111">mượn/trả · hạn mức</text>
 <rect x="906" y="302" width="232" height="96" rx="2" fill="#FFFFFF" stroke="#111111" stroke-width="1.6"/>
 <text x="1022" y="337" font-family="'Times New Roman', Times, serif" font-size="21" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111111">Dịch vụ AI</text>
-<text x="1022" y="365" font-family="'Times New Roman', Times, serif" font-size="19" font-weight="normal" font-style="normal" text-anchor="middle" fill="#111111">TFLite INT8 · 7 lớp</text>
+<text x="1022" y="365" font-family="'Times New Roman', Times, serif" font-size="19" font-weight="normal" font-style="normal" text-anchor="middle" fill="#111111">TFLite INT8 · 6 lớp</text>
 <line x1="364.00" y1="350.00" x2="370.00" y2="350.00" stroke="#111111" stroke-width="1.8"/>
 <polygon points="382.00,350.00 369.00,355.50 369.00,344.50" fill="#111111"/>
 <polygon points="352.00,350.00 365.00,344.50 365.00,355.50" fill="#111111"/>
@@ -45,13 +45,13 @@
 <rect x="100" y="530" width="500" height="160" rx="2" fill="#EDEDED" stroke="#111111" stroke-width="1.6"/>
 <text x="350" y="564" font-family="'Times New Roman', Times, serif" font-size="22" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111111">ESP32 DevKit (một board)</text>
 <text x="350" y="592" font-family="'Times New Roman', Times, serif" font-size="20" font-weight="normal" font-style="normal" text-anchor="middle" fill="#111111">Quầy trả + hộp chứa đồ</text>
-<text x="350" y="620" font-family="'Times New Roman', Times, serif" font-size="19" font-weight="normal" font-style="normal" text-anchor="middle" fill="#111111">RC522 · LCD 16×2 · 2 cân · servo khóa</text>
+<text x="350" y="620" font-family="'Times New Roman', Times, serif" font-size="19" font-weight="normal" font-style="normal" text-anchor="middle" fill="#111111">RC522 · OLED 1.3″ · 2 cân · servo khóa</text>
 <text x="350" y="648" font-family="'Times New Roman', Times, serif" font-size="19" font-weight="normal" font-style="normal" text-anchor="middle" fill="#111111">LED · DHT11 · còi · đèn khay · nút báo hỏng</text>
 <rect x="872" y="530" width="288" height="160" rx="2" fill="#EDEDED" stroke="#111111" stroke-width="1.6"/>
 <text x="1016" y="564" font-family="'Times New Roman', Times, serif" font-size="22" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111111">Điện thoại (camera IP)</text>
 <text x="1016" y="592" font-family="'Times New Roman', Times, serif" font-size="19" font-weight="normal" font-style="normal" text-anchor="middle" fill="#111111">Wi-Fi · HTTP · JPEG</text>
 <text x="1016" y="620" font-family="'Times New Roman', Times, serif" font-size="19" font-weight="normal" font-style="normal" text-anchor="middle" fill="#111111">đặt phía trên khay trả,</text>
-<text x="1016" y="648" font-family="'Times New Roman', Times, serif" font-size="19" font-weight="normal" font-style="normal" text-anchor="middle" fill="#111111">đèn chiếu sáng cố định</text>
+<text x="1016" y="648" font-family="'Times New Roman', Times, serif" font-size="19" font-weight="normal" font-style="normal" text-anchor="middle" fill="#111111">đèn khay bật khi chụp</text>
 <line x1="260.00" y1="172.00" x2="260.00" y2="218.00" stroke="#111111" stroke-width="2.0" stroke-dasharray="7 5"/>
 <polygon points="260.00,230.00 254.50,217.00 265.50,217.00" fill="#111111"/>
 <polygon points="260.00,160.00 265.50,173.00 254.50,173.00" fill="#111111"/>
@@ -64,8 +64,8 @@
 <text x="644" y="188" font-family="'Times New Roman', Times, serif" font-size="18" font-weight="normal" font-style="italic" text-anchor="start" fill="#111111">HTTP · WebSocket</text>
 <line x1="1000.00" y1="230.00" x2="1000.00" y2="172.00" stroke="#111111" stroke-width="2.0" stroke-dasharray="14 4 3 4"/>
 <polygon points="1000.00,160.00 1005.50,173.00 994.50,173.00" fill="#111111"/>
-<rect x="1011.0" y="172.7" width="134.0" height="20.7" fill="#FAFAFA"/>
-<text x="1014" y="188" font-family="'Times New Roman', Times, serif" font-size="18" font-weight="normal" font-style="italic" text-anchor="start" fill="#111111">HTTPS (qua 4G)</text>
+<rect x="1011.0" y="172.7" width="152.0" height="20.7" fill="#FAFAFA"/>
+<text x="1014" y="188" font-family="'Times New Roman', Times, serif" font-size="18" font-weight="normal" font-style="italic" text-anchor="start" fill="#111111">HTTPS (Internet)</text>
 <line x1="350.00" y1="438.00" x2="350.00" y2="516.00" stroke="#111111" stroke-width="2.0" stroke-dasharray="7 5"/>
 <polygon points="350.00,528.00 344.50,515.00 355.50,515.00" fill="#111111"/>
 <polygon points="350.00,426.00 355.50,439.00 344.50,439.00" fill="#111111"/>
@@ -82,7 +82,7 @@
 <line x1="511.00" y1="754.00" x2="561.00" y2="754.00" stroke="#111111" stroke-width="2.0"/>
 <text x="573" y="760" font-family="'Times New Roman', Times, serif" font-size="18" font-weight="normal" font-style="normal" text-anchor="start" fill="#111111">Có dây / cục bộ</text>
 <line x1="736.00" y1="754.00" x2="786.00" y2="754.00" stroke="#111111" stroke-width="2.0" stroke-dasharray="14 4 3 4"/>
-<text x="798" y="760" font-family="'Times New Roman', Times, serif" font-size="18" font-weight="normal" font-style="normal" text-anchor="start" fill="#111111">Mạng di động 4G</text>
-<rect x="961" y="746" width="34" height="16" rx="1" fill="#EDEDED" stroke="#111111" stroke-width="1.2"/>
-<text x="1007" y="760" font-family="'Times New Roman', Times, serif" font-size="18" font-weight="normal" font-style="normal" text-anchor="start" fill="#111111">Thiết bị ngoài</text>
+<text x="798" y="760" font-family="'Times New Roman', Times, serif" font-size="18" font-weight="normal" font-style="normal" text-anchor="start" fill="#111111">Internet</text>
+<rect x="900" y="746" width="34" height="16" rx="1" fill="#EDEDED" stroke="#111111" stroke-width="1.2"/>
+<text x="946" y="760" font-family="'Times New Roman', Times, serif" font-size="18" font-weight="normal" font-style="normal" text-anchor="start" fill="#111111">Thiết bị ngoài</text>
 </svg>

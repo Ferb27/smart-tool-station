@@ -13,8 +13,8 @@ markmap:
 - Môn Kiến trúc và giao thức IoT, ĐH SPKT TP.HCM, GVHD PGS-TS Phan Văn Ca
 - Nhóm 5 người (TV1 nhóm trưởng, viết toàn bộ code)
 - Cho mượn
-  - 4 dụng cụ không dùng điện: kìm cắt 112 g, kìm bấm cos (chưa cân), bộ tua vít 236 g, nhíp 18,5 g
-  - Pin 18650 (khoảng 46 g/cell), tối đa 4 cell mỗi người, kho 6 cell
+  - 4 dụng cụ không dùng điện: kìm cắt 47 g, mỏ lết 143 g, bộ tua vít 240 g, nhíp 15 g
+  - Pin AA (13,7 g/viên), tối đa 4 viên mỗi người, kho 6 viên
 
 ## Luồng sử dụng
 - Mượn
@@ -29,7 +29,7 @@ markmap:
   - Điều kiện 1: AI đúng loại, độ tin cậy ≥ 0,8
   - Điều kiện 2: cân khớp dung sai
     - Dụng cụ: ± min(10 g; ½ phụ kiện nhẹ nhất)
-    - Pin: n = round(Δm / 46), sai số ≤ 2 + 1,5·n g
+    - Pin: n = round(Δm / 13,7), sai số ≤ 2 + 0,5·n g
   - Mở hộp, chờ khối lượng hộp tăng đúng món
   - Trả thiếu pin thì ghi nợ, chặn mượn, báo quản lý
 - Báo hỏng
@@ -118,8 +118,8 @@ markmap:
 - Mới biên dịch và thử logic trên máy tính
 
 ## AI nhận diện
-- Phân loại 7 lớp
-  - kìm cắt, kìm bấm cos, bộ tua vít, mỏ lết, nhíp, pin 18650
+- Phân loại 6 lớp
+  - kìm cắt, bộ tua vít, mỏ lết, nhíp, pin AA
   - khay trống / vật lạ
 - MobileNetV2 1.0, ảnh 224 × 224, TFLite INT8
 - Mục tiêu ≥ 90 % và ≤ 0,5 s trên Pi
