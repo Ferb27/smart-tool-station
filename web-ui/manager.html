@@ -273,6 +273,43 @@
 
         <section class="panel setup-panel">
           <div class="setup-head">
+            <h2 class="section-label">CAMERA</h2>
+            <span class="section-meta mono">ĐỔI MẠNG THÌ NHẬP LẠI</span>
+          </div>
+          <form id="camera-form" class="report-form">
+            <label class="field-label" for="camera-url">Địa chỉ app IP Webcam đang hiện</label>
+            <input id="camera-url" class="field-input mono" maxlength="200" placeholder="192.168.43.5:8080" required>
+            <div class="setup-actions">
+              <button type="submit" class="btn-subtle">LƯU VÀ THỬ</button>
+              <button type="button" class="btn-subtle" id="camera-view">XEM ẢNH</button>
+              <span class="report-feedback mono" id="camera-feedback"></span>
+            </div>
+          </form>
+          <img id="camera-preview" alt="Ảnh từ camera trạm" style="max-width:100%" hidden>
+        </section>
+
+        <section class="panel setup-panel">
+          <div class="setup-head">
+            <h2 class="section-label">DEBUG</h2>
+            <span class="section-meta mono">CHỈ ĐỂ CHẠY THỬ</span>
+          </div>
+          <div class="setup-actions" id="debug-buttons">
+            <button type="button" class="btn-subtle" data-debug="lamp_on">BẬT ĐÈN</button>
+            <button type="button" class="btn-subtle" data-debug="lamp_off">TẮT ĐÈN</button>
+            <button type="button" class="btn-subtle" data-debug="beep">BÍP</button>
+            <button type="button" class="btn-subtle" data-debug="unlock">MỞ HỘP</button>
+            <button type="button" class="btn-subtle" data-debug="lock">KHÓA HỘP</button>
+            <button type="button" class="btn-subtle" id="ai-test-btn">CHỤP THỬ AI</button>
+          </div>
+          <div class="setup-actions">
+            <button type="button" class="btn-subtle" data-debug="reset">XÓA DỮ LIỆU MƯỢN TRẢ</button>
+          </div>
+          <span class="report-feedback mono" id="debug-feedback" aria-live="polite"></span>
+          <img id="ai-test-image" alt="Ảnh AI vừa chụp" style="max-width:100%" hidden>
+        </section>
+
+        <section class="panel setup-panel">
+          <div class="setup-head">
             <h2 class="section-label">FIRMWARE ESP32</h2>
             <span class="section-meta mono">CẬP NHẬT QUA WI-FI</span>
           </div>

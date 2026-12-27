@@ -5,11 +5,13 @@ import json
 import logging
 import os
 import shlex
+import socket
 import subprocess
 import time
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Literal
+from urllib.parse import urlsplit
 
 from fastapi import Depends, FastAPI, HTTPException, Request, Response, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse
@@ -68,6 +70,16 @@ def pi_temp(path="/sys/class/thermal/thermal_zone0/temp"):
         return None
 
 
+def lan_ip():
+    """Địa chỉ của Pi trên mạng đang dùng; None nếu chưa có mạng. UDP connect không gửi gói nào."""
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+        try:
+            s.connect(("8.8.8.8", 80))
+            return s.getsockname()[0]
+        except OSError:
+            return None
+
+
 def view_for(state, role):
     """Sinh viên không thấy UID thẻ và tiến trình đăng ký thẻ của người khác."""
     if role == "manager":
@@ -101,6 +113,20 @@ class Active(BaseModel):
 
 class Settings(BaseModel):
     borrow_minutes: int = Field(ge=1, le=10080)      # 1 phút đến 7 ngày
+
+
+class CameraSetting(BaseModel):
+    url: str = Field(min_length=1, max_length=200)
+
+
+def camera_url(text):
+    """'192.168.43.5' hoặc 'http://192.168.43.5:8080' (như IP Webcam hiện) -> địa chỉ ảnh chụp. Sai thì ValueError."""
+    text = text.strip()
+    u = urlsplit(text if "://" in text else "http://" + text)
+    if u.scheme != "http" or not u.hostname or " " in u.netloc:
+        raise ValueError(text)
+    path = "/shot.jpg" if u.path in ("", "/") else u.path
+    return f"http://{u.hostname}:{u.port or 8080}{path}"
 
 
 class OtaStart(BaseModel):
@@ -153,6 +179,9 @@ def create_app(db_path=None, mqtt_enabled=True, manager_hash=None):
         rules.recover_pending()
         app.state.ai = ai_module.from_env(db, rules.lamp, Path(db_path).resolve().parent / "images")
         app.state.ai.purge()
+        saved = db.query("SELECT value FROM settings WHERE key='camera_url'")   # đặt trên web thì thắng CAMERA_URL
+        if saved:
+            app.state.ai.camera.url = saved[0]["value"]
         app.state.ota = rules.ota = ota_module.Ota(
             rules, state, os.getenv("OTA_DIR", str(Path(db_path).resolve().parent / "ota")),
             os.getenv("OTA_BASE_URL", "http://192.168.4.1:8000"))
@@ -194,7 +223,11 @@ def create_app(db_path=None, mqtt_enabled=True, manager_hash=None):
         app.state.run_shutdown = run_shutdown
 
         def maintenance():      # chạy ở luồng riêng vì gửi tin và sao lưu có thể chậm
-            nonlocal last_scan, last_daily
+            nonlocal last_scan, last_daily, last_ip
+            ip = lan_ip()
+            if ip and ip != last_ip:      # vừa bật hoặc đổi mạng: báo quản lý địa chỉ web (Telegram)
+                last_ip = ip
+                rules.alert("web_address", f"Mo web tram tai http://{ip}:8000")
             if time.time() - last_scan >= 300:         # quét quá hạn mỗi 5 phút
                 last_scan = time.time()
                 notifier.scan_overdue()
@@ -203,7 +236,7 @@ def create_app(db_path=None, mqtt_enabled=True, manager_hash=None):
             if datetime.now().hour >= 2 and last_daily != today:      # 02:00; bật máy muộn vẫn chạy bù
                 last_daily = today
                 daily_job()
-        last_scan, last_daily = 0, None
+        last_scan, last_daily, last_ip = 0, None, None
 
         async def maintenance_loop():
             while True:
@@ -460,10 +493,51 @@ def create_app(db_path=None, mqtt_enabled=True, manager_hash=None):
             app.state.mqtt.publish("lab/kioskA/cmd", "cal zero box")
         return {"ok": True}
 
+    @app.post("/api/debug/{action}")
+    def debug(action: Literal["reset", "lamp_on", "lamp_off", "beep", "unlock", "lock"], who=Depends(manager)):
+        rules = app.state.rules
+        with rules.lock:
+            if rules.busy():
+                raise HTTPException(409, detail={"error": "busy", "message": "Dang co nguoi dung tram, doi xong roi thu lai"})
+            if action == "reset":
+                folder = Path(db_path).resolve().parent / "sao-luu-debug"
+                folder.mkdir(exist_ok=True)
+                saved = backup_module.backup_db(db_path, folder, keep=50)     # sao lưu trước khi xóa
+                rules.reset_data()
+                return {"ok": True, "backup": saved.name}
+            if not app.state.mqtt or state.get("status", {}).get("value") != "online":
+                raise HTTPException(503, detail={"error": "esp32_offline", "message": "Thiet bi dang offline"})
+            rules.test_output(action)
+        return {"ok": True}
+
     @app.post("/api/settings")
     def save_settings(req: Settings, who=Depends(manager)):
         app.state.rules.set_borrow_minutes(req.borrow_minutes)
         return {"ok": True, "borrow_minutes": req.borrow_minutes}
+
+    @app.post("/api/camera")
+    def save_camera(req: CameraSetting, who=Depends(manager)):
+        # Đổi mạng (hotspot) thì điện thoại camera đổi địa chỉ. Chỉ lưu khi lấy được ảnh thật.
+        camera = app.state.ai.camera
+        try:
+            url = camera_url(req.url)
+            ai_module.HttpCamera(url, crop=camera.crop).grab()
+        except ValueError:
+            raise HTTPException(400, detail={"error": "bad_url", "message": "Dia chi dang 192.168.43.5 hoac http://192.168.43.5:8080"})
+        except ai_module.AiError as e:
+            raise HTTPException(502, detail={"error": e.code, "message": f"Khong lay duoc anh, giu dia chi cu. {e}"})
+        app.state.db.execute("INSERT OR REPLACE INTO settings (key, value) VALUES ('camera_url', ?)", (url,))
+        camera.url = url
+        return {"ok": True, "camera_url": url}
+
+    @app.get("/api/camera/image")
+    def camera_image(who=Depends(manager)):
+        # ảnh đúng như AI thấy (đã cắt), để kiểm camera còn nối và khay nằm trong khung
+        try:
+            jpeg = app.state.ai.camera.grab()
+        except ai_module.AiError as e:
+            raise HTTPException(502, detail={"error": e.code, "message": str(e)})
+        return Response(jpeg, media_type="image/jpeg", headers={"Cache-Control": "no-store"})
 
     @app.get("/api/alerts")
     def get_alerts(limit: int = 20, who=Depends(manager)):

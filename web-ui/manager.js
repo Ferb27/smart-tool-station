@@ -441,6 +441,69 @@ document.getElementById("user-form").addEventListener("submit", function (e) {
   });
 });
 
+function baoCamera(chu, loi) {
+  var nhan = document.getElementById("camera-feedback");
+  nhan.className = "report-feedback mono" + (loi ? " is-warn" : "");
+  nhan.textContent = chu;
+}
+
+function xemCamera() {
+  var anh = document.getElementById("camera-preview");
+  anh.hidden = true;
+  baoCamera("Đang lấy ảnh...");
+  anh.onload = function () { anh.hidden = false; baoCamera("Camera đang nối. Kiểm tra cả khay nằm trong ảnh."); };
+  anh.onerror = function () { baoCamera("▲ Không lấy được ảnh. Kiểm tra IP Webcam và địa chỉ.", true); };
+  anh.src = "/api/camera/image?t=" + Date.now();
+}
+
+document.getElementById("camera-view").addEventListener("click", xemCamera);
+
+document.getElementById("camera-form").addEventListener("submit", function (e) {
+  e.preventDefault();
+  var o = document.getElementById("camera-url");
+  baoCamera("Đang thử...");
+  goiApi("POST", "/api/camera", { url: o.value }).then(function (kq) {
+    o.value = kq.camera_url;
+    xemCamera();
+  }).catch(function (loi) {
+    baoCamera("▲ " + thongBaoLoi(loi), true);
+  });
+});
+
+// ---------- debug ----------
+function baoDebug(chu, loi) {
+  var nhan = document.getElementById("debug-feedback");
+  nhan.className = "report-feedback mono" + (loi ? " is-warn" : "");
+  nhan.textContent = chu;
+}
+
+document.getElementById("tab-thiet-lap").addEventListener("click", function (e) {
+  var viec = e.target.getAttribute("data-debug");
+  if (!viec) { return; }
+  if (viec === "reset" && !confirm("Xóa toàn bộ lịch sử mượn trả và cảnh báo, đặt kho về đầy? " +
+      "Giữ sinh viên và thẻ. Dữ liệu cũ được sao lưu trên Pi. Hãy cất đủ đồ vào hộp trước.")) { return; }
+  goiApi("POST", "/api/debug/" + viec).then(function (kq) {
+    baoDebug(kq.backup ? "Đã xóa. Bản sao lưu: " + kq.backup : "Đã gửi lệnh.");
+    if (kq.backup) { taiDuLieu(); }
+  }).catch(function (loi) {
+    baoDebug("▲ " + thongBaoLoi(loi), true);
+  });
+});
+
+document.getElementById("ai-test-btn").addEventListener("click", function () {
+  var anh = document.getElementById("ai-test-image");
+  anh.hidden = true;
+  baoDebug("Đang chụp...");
+  goiApi("POST", "/api/ai/classify", {}).then(function (kq) {
+    baoDebug("Nhận ra: " + kq.label + " (" + Math.round(kq.confidence * 100) + " %), chụp " +
+             kq.capture_ms + " ms, nhận diện " + kq.infer_ms + " ms.");
+    anh.src = "/api/ai/image/" + encodeURIComponent(kq.eid);
+    anh.hidden = false;
+  }).catch(function (loi) {
+    baoDebug("▲ " + thongBaoLoi(loi), true);
+  });
+});
+
 document.getElementById("borrow-time-form").addEventListener("submit", function (e) {
   e.preventDefault();
   var nhan = document.getElementById("borrow-time-feedback");

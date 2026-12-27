@@ -355,3 +355,18 @@ def test_manager_sets_borrow_time(env):
     env.start("Kim cat")
     env.box(500 - 47.0)
     assert env.tx()["due_at"] == iso(env.t + 15 * 60) and env.state["borrow_minutes"] == 15
+
+
+@pytest.mark.parametrize("before_borrow, taken", [(True, True), (False, True), (False, False)])
+def test_fault_button_while_borrowing(env, before_borrow, taken):
+    env.swipe()
+    if before_borrow:
+        env.rules.on_event("button", {"btn": "fault"})
+    assert env.rules.borrow(env.tool("Kim cat")["id"])[0]
+    if not before_borrow:
+        assert env.rules.on_event("button", {"btn": "fault"}) == "fault_flag"
+    if taken:
+        env.box(500 - 47.0)
+    else:
+        env.expire()
+    assert env.tool("Kim cat")["faulty"] == 1 and env.alerts().count("fault") == 1

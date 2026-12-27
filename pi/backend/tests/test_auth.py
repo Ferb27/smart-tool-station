@@ -339,3 +339,23 @@ def test_only_manager_changes_borrow_time(client):
     assert client.post("/api/settings", json={"borrow_minutes": 0}).status_code == 422
     assert client.post("/api/settings", json={"borrow_minutes": 5}).status_code == 200
     assert client.get("/api/state").json()["borrow_minutes"] == 5
+
+
+def test_manager_sets_camera_address(client, monkeypatch):
+    from app import ai
+
+    def grab(self):
+        if "10.0.0.9" not in self.url:
+            raise ai.AiError("camera_error", "timeout")
+        return b"\xff\xd8anh"
+    monkeypatch.setattr(ai.HttpCamera, "grab", grab)
+    assert client.post("/api/camera", json={"url": "10.0.0.9"}).status_code == 401
+    login_manager(client)
+    ok = client.post("/api/camera", json={"url": " http://10.0.0.9:8080/ "}).json()
+    assert ok["camera_url"] == "http://10.0.0.9:8080/shot.jpg"
+    assert client.post("/api/camera", json={"url": "10.0.0.8"}).status_code == 502     # không nối được: giữ cái cũ
+    for bad in ("ftp://10.0.0.9", "10.0.0.9:abc", "   "):
+        assert client.post("/api/camera", json={"url": bad}).status_code == 400
+    assert client.app.state.ai.camera.url == ok["camera_url"]
+    assert client.app.state.db.query("SELECT value FROM settings WHERE key='camera_url'")[0]["value"] == ok["camera_url"]
+    assert client.get("/api/camera/image").content == b"\xff\xd8anh"

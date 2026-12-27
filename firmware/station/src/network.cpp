@@ -40,8 +40,9 @@ struct Incoming {
 };
 
 static void publish(const char *topic, const char *payload, bool retain = false) {
-  if (!client) return;
-  esp_mqtt_client_publish(client, topic, payload, 0, 1, retain);   // QoS 1; mất kết nối thì xếp hàng chờ
+  // mất Pi thì bỏ, không gửi: publish lúc đang nối lại chặn cả vòng loop tới 10 s (nút trễ, còi kêu mãi)
+  if (!client || !mqttUp) return;
+  esp_mqtt_client_publish(client, topic, payload, 0, 1, retain);   // QoS 1
 }
 
 static void mqttEvent(void *args, esp_event_base_t base, int32_t id, void *data) {

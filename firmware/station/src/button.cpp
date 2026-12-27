@@ -1,27 +1,20 @@
-// Nút báo hỏng (GPIO4, nối xuống GND): ngắt + chống dội 50 ms.
+// Nút báo hỏng (GPIO4, nối xuống GND): chỉ tính khi chân đứng ở mức thấp đủ 50 ms,
+// nên dội lúc nhấn/nhả và xung nhiễu ngắn không bị tính.
 #include "modules.h"
 #include "pins.h"
 
 #define DEBOUNCE_MS 50
 
-static volatile bool pressed = false;
-static volatile unsigned long lastPress = 0;
-
-static void IRAM_ATTR onPress() {
-  unsigned long now = millis();
-  if (now - lastPress > DEBOUNCE_MS) {
-    pressed = true;
-    lastPress = now;
-  }
-}
-
 void buttonInit() {
   pinMode(BUTTON_PIN, INPUT_PULLUP);
-  attachInterrupt(digitalPinToInterrupt(BUTTON_PIN), onPress, FALLING);
 }
 
 bool buttonPressed() {
-  if (!pressed) return false;
-  pressed = false;
-  return true;
+  static bool raw = HIGH, state = HIGH;
+  static unsigned long since = 0;
+  bool level = digitalRead(BUTTON_PIN);
+  if (level != raw) { raw = level; since = millis(); }
+  if (raw == state || millis() - since < DEBOUNCE_MS) return false;
+  state = raw;
+  return state == LOW;
 }

@@ -20,7 +20,8 @@ MAX_AGE = 24 * 3600             # cảnh báo cũ hơn thì bỏ, tránh nhắn 
 REMIND_EVERY = 24 * 3600        # nhắc quá hạn tối đa 1 lần/ngày cho mỗi giao dịch
 TITLES = {"overdue": "Quá hạn trả", "debt": "Trả thiếu", "fault": "Báo hỏng", "low_stock": "Pin sắp hết",
           "qty_differs": "Lấy khác số lượng đã chọn", "anomaly": "Bất thường", "ai_unavailable": "Không nhận diện được",
-          "backup_failed": "Sao lưu thất bại", "ota_ok": "Cập nhật firmware xong", "ota_failed": "Cập nhật firmware lỗi"}
+          "backup_failed": "Sao lưu thất bại", "ota_ok": "Cập nhật firmware xong", "ota_failed": "Cập nhật firmware lỗi",
+          "web_address": "Địa chỉ web của trạm"}
 
 
 def short_time(text):

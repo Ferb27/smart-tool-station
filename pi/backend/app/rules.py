@@ -71,6 +71,26 @@ class Rules:
             self.state["borrow_minutes"] = minutes
             self.on_update()
 
+    # ---------- khung Debug trên web ----------
+    def reset_data(self):
+        """Xóa lịch sử mượn - trả và cảnh báo, đặt kho về đầy. Giữ sinh viên, thẻ, cài đặt. Gọi khi trạm không bận."""
+        for sql in ("DELETE FROM transactions", "DELETE FROM alerts",
+                    "UPDATE tools SET qty_available=qty_total, faulty=0"):
+            self.db.execute(sql)
+        self.recheck = None
+        self.tray_handled = False
+        for key in ("borrow", "return", "last_result", "session"):
+            self.state.pop(key, None)
+        self.on_update()
+
+    def test_output(self, action):
+        """Bật/tắt từng đầu ra để thử phần cứng."""
+        if action in ("unlock", "lock"):
+            self.recheck = None          # mở hộp để thử: số cân đổi sau đó không phải mượn/trả
+            self._box(action)
+        else:
+            self._kiosk(**{"lamp_on": {"lamp": True}, "lamp_off": {"lamp": False}, "beep": {"beep": 1}}[action])
+
     # ---------- gửi lệnh ----------
     def _cid(self):
         self.count += 1
@@ -230,8 +250,8 @@ class Rules:
     def _button(self, data):
         if data.get("btn") != "fault":
             return "ignored"
-        if not self.session and self.job and self.job.get("mode") == "return":
-            self.job["fault"] = True         # bấm nút sau khi khay được chấp nhận, trong lúc hộp mở
+        if not self.session and self.job:
+            self.job["fault"] = True         # bấm trong lúc hộp mở (đang mượn hoặc đang trả)
             self._kiosk(["Da ghi bao hong", ""], beep=1)
             return "fault_flag"
         if not self.session:
@@ -531,7 +551,7 @@ class Rules:
             started = self.clock()
             self.job = {"tx_id": tx_id, "user_id": self.session["user_id"], "tool": tool, "qty": qty,
                         "baseline": box["g"], "started": started, "last_delta": None,
-                        "cid": self._box("unlock")}
+                        "fault": self.session["fault"], "cid": self._box("unlock")}
             self.recheck = None
             self.session = None
             self.state.pop("session", None)
@@ -619,6 +639,8 @@ class Rules:
         else:
             self.db.execute("UPDATE transactions SET status='cancelled' WHERE id=?", (job["tx_id"],))
             self._kiosk(["Da huy", "Khong lay do"])
+        if job["fault"]:        # kể cả khi không lấy: thấy hỏng nên để lại (pin thì set_fault bỏ qua)
+            self.set_fault(tool["id"], True)
         self.job = None
         self.recheck = dict(job, was=status) if status in ("cancelled", "anomaly") else None
         self.state.pop("borrow", None)
