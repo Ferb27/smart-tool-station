@@ -67,6 +67,7 @@ def test_return_tool_full_flow(env):
     assert env.tool("Kim cat")["qty_available"] == 1
     assert env.last_lcd() == ["Da tra xong", "Cam on"]
     assert env.state["last_result"]["kind"] == "return" and "return" not in env.state
+    assert env.told()[-1] == "Nguyễn Minh Khoa (1) trả 1 Kim cat"
 
 
 def test_item_already_on_tray_before_swipe(env):
@@ -228,7 +229,7 @@ def test_return_battery_short_writes_debt_then_repays(env):
     env.rules.tick()
     tx = env.tx()
     assert tx["status"] == "returned" and tx["qty_returned"] == 2 and tx["debt_qty"] == 1
-    assert "debt" in env.alerts() and env.last_lcd() == ["Con thieu pin", "Da bao quan ly"]
+    assert "debt" in env.alerts() and env.last_lcd() == ["Thieu 1 pin", "Da bao quan ly"]
     assert env.tool("Pin AA")["qty_available"] == 5
     set_box(env, g + 2 * 13.7)
     # đang nợ: quẹt thẻ được nhưng chưa mượn được
@@ -253,6 +254,58 @@ def test_return_more_batteries_than_held(env):
     env.swipe()
     tray(env, 2 * 13.7)
     assert env.last_lcd()[0] == "Nhieu hon da giu" and env.rules.job is None
+    assert "qty_differs" in env.alerts()
+
+
+def test_return_short_is_reminded_and_can_be_completed(env):
+    g = borrow_done(env, "Pin AA", 4, 4 * 13.7)
+    with_ai(env, "pin_aa")
+    env.swipe()
+    tray(env, 2 * 13.7)                                          # đang mượn 4, chỉ đặt 2 lên khay
+    assert env.last_lcd() == ["Thieu 2 pin", "Bo not trong 30s"] and env.rules.state["return"]["missing"] == 2
+    env.box(g + 3 * 13.7, "open")
+    assert env.last_lcd() == ["Thieu 1 pin", "Bo not vao hop"]
+    env.box(g + 4 * 13.7, "open")                                # bỏ nốt: trả đủ, không phải bất thường
+    assert env.tx()["status"] == "returned" and env.tx()["debt_qty"] == 0
+    assert env.last_lcd() == ["Da tra xong", "Cam on"] and "qty_differs" not in env.alerts()
+
+
+def test_return_last_battery_after_timeout_clears_debt(env):
+    g = borrow_done(env, "Pin AA", 3, 3 * 13.7)
+    with_ai(env, "pin_aa")
+    env.swipe()
+    tray(env, 2 * 13.7)
+    env.box(g + 2 * 13.7, "open")
+    env.t += UNLOCK_SECONDS
+    env.rules.tick()
+    assert env.tx()["debt_qty"] == 1
+    env.box(g + 3 * 13.7, "locked")                              # hết giờ mới bỏ nốt, nắp còn mở
+    assert env.tx()["debt_qty"] == 0 and env.tool("Pin AA")["qty_available"] == 6
+    assert env.last_lcd() == ["Da tra xong", "Cam on"] and env.rules.state["last_result"]["shortage"] == 0
+
+
+def test_return_puts_more_into_box_than_held(env):
+    g = borrow_done(env, "Pin AA", 2, 2 * 13.7)
+    with_ai(env, "pin_aa")
+    env.swipe()
+    tray(env, 2 * 13.7)
+    env.box(g + 1 * 13.7, "open")
+    env.box(g + 4 * 13.7, "open")               # bỏ một lúc 4 viên: nhắc ngay khi hộp còn mở
+    assert env.rules.state["return"]["taken"] == 4 and env.last_lcd() == ["Bo du: 4 pin", "Chi tra 2 pin"]
+    env.expire()
+    assert env.tx()["status"] == "borrowed" and "anomaly" in env.alerts()
+    assert env.last_lcd() == ["Bo 4, giu 2", "Da bao quan ly"]
+
+
+def test_return_battery_added_after_box_locked_tells_manager(env):
+    g = borrow_done(env, "Pin AA", 2, 2 * 13.7)
+    with_ai(env, "pin_aa")
+    env.swipe()
+    tray(env, 2 * 13.7)
+    env.box(g + 2 * 13.7, "open")               # đủ số: chấm xong ngay
+    env.box(g + 4 * 13.7, "locked")             # nắp còn mở, bỏ thêm 2 viên
+    assert env.tx()["status"] == "returned" and env.tool("Pin AA")["qty_available"] == 6
+    assert "qty_differs" in env.alerts() and env.last_lcd() == ["Bo du: 4 pin", "Da bao quan ly"]
 
 
 def test_return_battery_with_odd_weight_rejected(env):

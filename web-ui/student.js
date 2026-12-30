@@ -18,6 +18,7 @@ var LOI_MUON = {
   tool_faulty: "Dụng cụ đang chờ kiểm tra.",
   not_borrower: "Bạn chỉ báo hỏng được dụng cụ mình đã mượn.",
   bad_qty: "Số lượng không hợp lệ.",
+  bad_duration: "Thời gian mượn vượt mức quản lý đặt, hãy chọn lại.",
   over_limit: "Vượt hạn mức " + HAN_MUC_PIN + " cell mỗi người.",
   out_of_stock: "Không đủ tồn kho.",
   blocked: "Bạn đang quá hạn hoặc nợ pin: hãy trả đồ trước, chưa mượn thêm được."
@@ -61,7 +62,7 @@ function veDinhDanh() {
 }
 
 function veThongBao() {
-  if (live.borrow_minutes) { document.getElementById("borrow-time").textContent = "HẠN " + live.borrow_minutes + " PHÚT"; }
+  if (live.borrow_minutes) { document.getElementById("borrow-time").textContent = "TỐI ĐA " + live.borrow_minutes + " PHÚT"; }
   var el = document.getElementById("sv-notice");
   var box = document.getElementById("sv-notice-box");
   var text = "Quẹt thẻ ở quầy để bắt đầu mượn.";
@@ -74,6 +75,16 @@ function veThongBao() {
     canhBao = true;
   } else if ((live.borrow && live.borrow.checking) || (live.return && live.return.checking)) {
     text = "▲ Đóng nắp hộp: đang kiểm tra khối lượng...";
+    canhBao = true;
+  } else if ((live.borrow && live.borrow.taken) || (live.return && live.return.taken)) {
+    var du = live.borrow || live.return;
+    var can = live.borrow ? du.qty : du.held;
+    text = "▲ Đang " + (live.borrow ? "lấy ra " : "bỏ vào ") + du.taken + " viên, nhiều hơn số " + can +
+      (live.borrow ? " đã chọn. Cất lại " : " đang mượn. Lấy lại ") + (du.taken - can) + " viên.";
+    canhBao = true;
+  } else if (live.return && live.return.missing) {
+    text = "▲ Còn thiếu " + live.return.missing + " viên so với số đang mượn: bỏ nốt vào hộp. Còn " +
+      Math.max(0, giayDen(live.return.deadline)) + " giây.";
     canhBao = true;
   } else if (live.return) {
     text = "Hộp đang mở: cất " + live.return.qty + " × " + live.return.tool + " vào hộp rồi đóng nắp. Còn " +
@@ -96,6 +107,11 @@ function veThongBao() {
   } else if (live.last_result && live.last_result.kind === "return" && live.last_result.status === "returned" &&
              live.last_result.shortage > 0) {
     text = "▲ Đã nhận phần trả, còn thiếu " + live.last_result.shortage + " cell: đã ghi nợ và báo quản lý.";
+    canhBao = true;
+  } else if (live.last_result && (live.last_result.status === "borrowed" || live.last_result.status === "returned") &&
+             live.last_result.qty !== live.last_result.expected) {
+    text = "▲ Số pin " + (live.last_result.kind === "return" ? "bỏ vào" : "lấy ra") + " là " + live.last_result.qty +
+      ", khác số " + live.last_result.expected + ": đã ghi lại và báo quản lý.";
     canhBao = true;
   }
   el.textContent = text;
@@ -181,6 +197,21 @@ function veDungCu() {
       "  <span class=\"tool-row-status\">" + trangThai + "</span></div>";
   }
   datHtml(box, html);
+  veGio(chonDuoc);
+}
+
+// Chọn thời gian mượn: từng giờ một, cao nhất là mức quản lý đặt (chọn sẵn mức đó). Dùng cho cả pin.
+function veGio(chonDuoc) {
+  var toiDa = live.borrow_minutes || 0;
+  var html = "";
+  for (var p = 60; p < toiDa; p += 60) {
+    html += "<option value=\"" + p + "\">" + p / 60 + " giờ</option>";
+  }
+  if (toiDa) {
+    html += "<option value=\"" + toiDa + "\" selected>" + (toiDa % 60 ? toiDa + " phút" : toiDa / 60 + " giờ") + " (tối đa)</option>";
+  }
+  datHtml(document.getElementById("borrow-hours"), html);
+  document.getElementById("borrow-hours-box").hidden = !(chonDuoc && toiDa > 60);
 }
 
 function timPin() {
@@ -215,7 +246,11 @@ function vePin() {
     elDue.className = "meta-v mono" + (conLai < 0 ? " is-warn" : "");
   }
   document.getElementById("pin-qty-val").textContent = soLuongPin;
-  document.getElementById("borrow-pin-btn").disabled = !(phienCuaToi() && !live.borrow && pin.qty_available > 0);
+  // như nút mượn dụng cụ: chỉ hiện sau khi quẹt thẻ (ô báo lỗi cạnh đó vẫn giữ)
+  var chonDuoc = phienCuaToi() && !live.borrow;
+  var nut = document.getElementById("borrow-pin-btn");
+  nut.hidden = document.querySelector(".battery-qty-group").hidden = !chonDuoc;
+  nut.disabled = pin.qty_available < 1;
 }
 
 function veLichSu() {
@@ -283,7 +318,8 @@ function khiCoTrangThai(state) {
 
 // ---------- thao tác ----------
 function muonDungCu(toolId, qty, nhanPhanHoi) {
-  goiApi("POST", "/api/borrow", { tool_id: toolId, qty: qty }).then(function () {
+  var phut = Number(document.getElementById("borrow-hours").value) || null;
+  goiApi("POST", "/api/borrow", { tool_id: toolId, qty: qty, minutes: phut }).then(function () {
     nhanPhanHoi.className = "report-feedback mono";
     nhanPhanHoi.textContent = "Hộp đang mở, hãy lấy đồ trong 30 giây.";
   }).catch(function (loi) {

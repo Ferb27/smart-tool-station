@@ -40,7 +40,7 @@ Khi trả, vật phẩm đặt lên khay ở quầy (có load cell, đèn, camer
 1. **Đúng loại:** camera + mô hình TFLite INT8 (6 lớp) chạy trên Raspberry Pi 4, ảnh không rời mạng nội bộ.
 2. **Đủ số lượng, đủ phụ kiện:** load cell cân khối lượng. Với pin, số cell n = làm tròn(|Δm| / m_unit), m_unit ≈ 13,7 g, dung sai 2 g + 0,5 g × n.
 
-Khi mở hộp, hệ thống so độ đổi khối lượng của hộp với món đã chọn trên web (một dụng cụ hoặc n cell pin), vì hộp chỉ có một load cell. Dụng cụ có vấn đề thì người trả bấm nút báo hỏng: món bị khóa chờ quản lý kiểm tra và Telegram báo ngay.
+Khi mở hộp, hệ thống so độ đổi khối lượng của hộp với món đã chọn trên web (một dụng cụ hoặc n cell pin), vì hộp chỉ có một load cell. Số pin lấy ra khác số đã chọn, hoặc trả thiếu/dư so với số đang mượn, thì màn hình và web nhắc ngay khi hộp còn mở; cuối lượt vẫn lệch thì ghi theo số thực và nhắn Telegram cho quản lý. Lúc hộp khóa và trạm rảnh mà cân hộp âm quá 3 g trong 30 giây thì Pi tự đặt 0 lại. Dụng cụ có vấn đề thì người trả bấm nút báo hỏng: món bị khóa chờ quản lý kiểm tra và Telegram báo ngay. Bấm khi chưa quẹt thẻ thì trạm chưa biết món nào: chỉ báo quản lý (web và Telegram), không khóa món.
 
 ![Kiến trúc hệ thống](docs/images/kientruc2.png)
 
@@ -143,7 +143,7 @@ Số liệu dưới đây tính cho phương án cũ (LCD 1602, tấm đồng đ
 | Nhiệt độ / độ ẩm | báo cáo đã duyệt ghi ±0,5 °C / ±5 %RH (DHT22); **DHT11 thực tế khoảng ±2 °C / ±5 %RH**, đánh giá theo DHT11; cảnh báo khi độ ẩm > 70 % |
 | Công suất | dưới 10 W (ước tính 4,8 - 8,8 W tùy kịch bản, chưa đo; xem mục 3.3) |
 
-Luật: tối đa 4 cell pin mỗi người; còn ≤ 2 cell thì cảnh báo sắp hết; trả thiếu pin thì ghi nợ và báo quản lý; trả pin phải đặt riêng, không lẫn dụng cụ; nhắc quá hạn (quét 5 phút, tối đa 1 lần/ngày) qua Telegram/Email; đăng nhập sinh viên bằng MSSV + PIN 6 số (băm pbkdf2), quản lý bằng mật khẩu, cookie phiên 8 giờ; đăng ký thẻ mới qua quầy (chế độ enroll, chặn UID trùng).
+Luật: tối đa 4 cell pin mỗi người; còn ≤ 2 cell thì cảnh báo sắp hết; trả thiếu pin thì ghi nợ và báo quản lý; trả pin phải đặt riêng, không lẫn dụng cụ; nhắc quá hạn (quét 5 phút, tối đa 1 lần/ngày) qua Telegram/Email; mỗi lần mượn, trả xong cũng nhắn quản lý (không liệt kê vào Cảnh báo trên web); người mượn chọn số giờ trên web, tối đa bằng thời hạn quản lý đặt; đăng nhập sinh viên bằng MSSV + PIN 6 số (băm pbkdf2), quản lý bằng mật khẩu, cookie phiên 8 giờ; đăng ký thẻ mới qua quầy (chế độ enroll, chặn UID trùng).
 
 ### 3.9 Giao diện web
 

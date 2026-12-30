@@ -57,7 +57,11 @@ class Env:
         return self.db.query("SELECT * FROM transactions ORDER BY id DESC")[0]
 
     def alerts(self):
-        return [a["kind"] for a in self.db.query("SELECT * FROM alerts")]
+        """Chỉ cảnh báo; tin mượn/trả xong xem bằng told()."""
+        return [a["kind"] for a in self.db.query("SELECT * FROM alerts WHERE kind NOT IN ('borrow_ok', 'return_ok')")]
+
+    def told(self):
+        return [a["message"] for a in self.db.query("SELECT * FROM alerts WHERE kind IN ('borrow_ok', 'return_ok')")]
 
 
 @pytest.fixture
@@ -120,6 +124,7 @@ def test_borrow_tool_success(env):
     assert env.tx()["due_at"] == iso(env.t + 2 * 3600)
     assert env.rules.job is None and "borrow" not in env.state
     assert env.last_lcd()[0] == "Da muon xong"
+    assert len(env.told()) == 1 and env.told()[0].startswith("Nguyễn Minh Khoa (1) mượn 1 Kim cat, hạn ")
 
 
 def test_close_button_ends_job_early(env):
@@ -193,6 +198,30 @@ def test_battery_fewer_cells_accepted_at_timeout_with_alert(env):
     assert "qty_differs" in env.alerts()
 
 
+def test_battery_more_cells_warns_on_screen_and_tells_manager(env):
+    env.start("Pin AA", 2)
+    env.box(500 - 4 * 13.7)
+    assert env.state["borrow"]["taken"] == 4 and env.last_lcd() == ["Lay du: 4 pin", "Chi muon 2 pin"]
+    env.t += UNLOCK_SECONDS
+    env.rules.tick()
+    assert env.tx()["qty"] == 4 and env.tool("Pin AA")["qty_available"] == 2
+    assert env.last_lcd() == ["Lay 4, chon 2", "Da bao quan ly"]
+    msg = env.db.query("SELECT message FROM alerts WHERE kind='qty_differs'")[0]["message"]
+    assert msg.startswith("Nguyễn Minh Khoa (1) chọn 2 Pin AA nhưng lấy 4")
+
+
+def test_battery_taken_after_box_locked_is_counted(env):
+    env.start("Pin AA", 2)
+    env.box(500 - 2 * 13.7)                      # đủ số: chấm xong ngay
+    env.box(500 - 4 * 13.7, "locked")            # nắp còn mở, lấy thêm 2 viên
+    assert env.tx()["qty"] == 4 and env.tool("Pin AA")["qty_available"] == 2
+    assert env.alerts().count("qty_differs") == 1
+    env.box(500 - 4 * 13.7, "locked")
+    env.t += UNLOCK_SECONDS
+    env.box(500 - 5 * 13.7, "locked")            # quá thời gian theo dõi
+    assert env.tx()["qty"] == 4 and env.alerts().count("qty_differs") == 1
+
+
 def test_battery_weight_outside_tolerance_is_anomaly(env):
     env.start("Pin AA", 2)
     env.box(500 - 2 * 13.7 - 9.0)        # lệch 9 g, không khớp số viên nào
@@ -247,7 +276,10 @@ def test_esp32_ack_failure_ends_job(env):
 
 
 def test_fault_button_sets_flag_only_with_session(env):
-    assert env.rules.on_event("button", {"btn": "fault"}) == "ignored"
+    for _ in range(2):                                      # chưa quẹt thẻ: báo quản lý một lần, không khóa món
+        assert env.rules.on_event("button", {"btn": "fault"}) == "fault_unknown"
+    assert env.alerts() == ["fault"] and env.last_lcd() == ["Da bao quan ly", "Chua ro mon nao"]
+    assert env.db.query("SELECT COUNT(*) AS n FROM tools WHERE faulty=1")[0]["n"] == 0
     env.swipe()
     assert env.rules.on_event("button", {"btn": "fault"}) == "fault_flag"
     assert env.state["session"]["fault"] is True
@@ -289,7 +321,7 @@ def test_lcd_literals_fit_16_chars():
     src = (Path(__file__).resolve().parents[1] / "app" / "rules.py").read_text(encoding="utf-8")
     texts = [s for call in re.findall(r"(?:_kiosk|_reject)\(\[(.*?)\]", src) for s in re.findall(r'"([^"]*)"', call)]
     assert len(texts) > 10
-    assert [s for s in texts if len(s) > 16] == []
+    assert [s for s in texts if len(re.sub(r"\{[^}]*\}", "00", s)) > 16] == []   # {n} in ra tối đa 2 chữ số
 
 
 def test_closed_too_early_is_fixed_by_weight_after_lock(env):
@@ -370,3 +402,42 @@ def test_fault_button_while_borrowing(env, before_borrow, taken):
     else:
         env.expire()
     assert env.tool("Kim cat")["faulty"] == 1 and env.alerts().count("fault") == 1
+
+
+def test_box_negative_while_idle_zeroes_itself(env):
+    zeros = lambda: env.cmds("lab/kioskA/cmd").count("cal zero box")
+
+    def read(g, lock="locked"):     # ngoài test, handle_message ghi số này vào state
+        env.state["box"] = {"g": g, "stable": True, "lock": lock}
+
+    def wait(seconds):
+        for _ in range(2):          # nhịp đầu ghi mốc, nhịp sau xét thời gian
+            env.rules.tick()
+            env.t += seconds
+
+    read(-9.0)
+    wait(29)
+    assert zeros() == 0             # chưa đủ 30 s
+    env.rules.tick()
+    env.t += 2
+    env.rules.tick()
+    assert zeros() == 1
+    for g, lock in ((-2.0, "locked"), (-9.0, "open"), (150.0, "locked")):
+        read(g, lock)
+        wait(60)
+    read(-9.0)
+    env.swipe()                     # có người đang dùng trạm
+    env.rules.tick()
+    env.t += 31
+    env.rules.tick()
+    assert zeros() == 1
+
+
+def test_borrower_chooses_duration_up_to_managers_limit(env):
+    env.swipe()
+    kim = env.tool("Kim cat")["id"]
+    for minutes in (0, 121):                                  # mặc định tối đa 2 giờ
+        assert env.rules.borrow(kim, minutes=minutes) == (False, "bad_duration")
+    assert env.rules.borrow(kim, minutes=60)[0]
+    env.box(500 - 47.0)
+    assert env.tx()["due_at"] == iso(env.t + 3600)

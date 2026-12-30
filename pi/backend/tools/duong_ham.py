@@ -8,8 +8,9 @@ import urllib.request
 from pathlib import Path
 
 HOME = Path.home()
-HOST_RE = re.compile(r"https://((?!api\.)[a-z0-9-]+\.trycloudflare\.com)")
+HOST_RE = re.compile(r"https://((?!api\.)[a-z0-9.-]+\.trycloudflare\.com)")   # tên có thể có nhiều nhãn: a-b.z1.
 assert HOST_RE.search("|  https://a-b-c.trycloudflare.com  |")[1] == "a-b-c.trycloudflare.com"
+assert HOST_RE.search("|  https://a-b.z1.trycloudflare.com  |")[1] == "a-b.z1.trycloudflare.com"
 assert not HOST_RE.search('Post "https://api.trycloudflare.com/tunnel": timeout')
 
 

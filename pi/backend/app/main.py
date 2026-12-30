@@ -43,6 +43,7 @@ BORROW_ERRORS = {
     "no_tool": (404, "Khong co dung cu nay"),
     "tool_faulty": (409, "Dung cu dang cho kiem tra"),
     "bad_qty": (400, "So luong khong hop le"),
+    "bad_duration": (400, "Thoi gian muon khong hop le"),
     "over_limit": (409, "Vuot han muc 4 cell moi nguoi"),
     "out_of_stock": (409, "Khong du ton kho"),
     "not_your_session": (403, "Phien quet the nay khong phai cua ban"),
@@ -153,6 +154,7 @@ class ClassifyRequest(BaseModel):
 class BorrowRequest(BaseModel):
     tool_id: int
     qty: int = 1
+    minutes: int | None = None     # không gửi thì lấy mức quản lý đặt
 
 
 def create_app(db_path=None, mqtt_enabled=True, manager_hash=None):
@@ -198,7 +200,8 @@ def create_app(db_path=None, mqtt_enabled=True, manager_hash=None):
                 password=os.getenv("MQTT_PASSWORD", ""),
                 rules=rules,
             )
-            rules.publish = lambda topic, payload: service.publish(topic, json.dumps(payload))
+            rules.publish = lambda topic, payload: service.publish(
+                topic, payload if isinstance(payload, str) else json.dumps(payload))   # chuỗi = lệnh chữ cho ESP32
             service.start()
         app.state.mqtt = service
         notifier = notify_module.Notifier(db, notify_module.senders_from_env())
@@ -392,7 +395,7 @@ def create_app(db_path=None, mqtt_enabled=True, manager_hash=None):
 
     @app.post("/api/borrow")
     def borrow(req: BorrowRequest, who=Depends(student)):
-        ok, info = app.state.rules.borrow(req.tool_id, req.qty, user_id=who["user_id"])
+        ok, info = app.state.rules.borrow(req.tool_id, req.qty, user_id=who["user_id"], minutes=req.minutes)
         if not ok:
             status, message = BORROW_ERRORS[info]
             raise HTTPException(status, detail={"error": info, "message": message})
@@ -542,7 +545,8 @@ def create_app(db_path=None, mqtt_enabled=True, manager_hash=None):
     @app.get("/api/alerts")
     def get_alerts(limit: int = 20, who=Depends(manager)):
         limit = max(1, min(limit, 200))
-        return app.state.db.query("SELECT * FROM alerts ORDER BY id DESC LIMIT ?", (limit,))
+        return app.state.db.query("SELECT * FROM alerts WHERE kind NOT IN ('borrow_ok', 'return_ok')"
+                                  " ORDER BY id DESC LIMIT ?", (limit,))
 
     @app.post("/api/ota/start")
     def ota_start(req: OtaStart, who=Depends(manager)):
