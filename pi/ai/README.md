@@ -1,6 +1,6 @@
 # Edge AI trên Raspberry Pi 4
 
-Trạng thái: **chưa có dữ liệu, chưa có model.** Phần chạy suy luận (T30) đã viết trong backend, xem `pi/backend/app/ai.py` và mục "Dịch vụ AI" của `pi/backend/README.md`; nó đợi file `pi/ai/model.tflite` từ T23.
+Trạng thái: model đang chạy trên trạm là `model.tflite` (MobileNetV2 INT8, 6 lớp, bản F_s1, ngưỡng 0,8, `CAMERA_CROP=0,0,0.76,1`). Ảnh và dataset không nằm trong repo công khai này.
 
 Phụ trách: TV1 huấn luyện và viết dịch vụ suy luận (T23, T30); TV4 cài camera điện thoại và thu ảnh (T13, T21); TV5 gán nhãn (T22).
 
